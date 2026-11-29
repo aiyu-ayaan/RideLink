@@ -142,4 +142,15 @@ class DisplayTelemetryTest {
         assertEquals(300, t.tripB)
         assertEquals(null, t.averageEconomy)
     }
+
+    @Test fun musicButtonsFrom5A6B() {
+        fun f(vararg b: Int) = ByteArray(b.size) { b[it].toByte() }
+        assertEquals(MusicCommand.PLAY, MusicCommand.from(f(0x5A, 0x6B, 0x00)))
+        assertEquals(MusicCommand.TOGGLE, MusicCommand.from(f(0x5A, 0x6B, 0x02, 0x00)))
+        assertEquals(MusicCommand.PREVIOUS, MusicCommand.from(f(0x5A, 0x6B, 0x04)))
+        assertEquals(MusicCommand.VOLUME_DOWN, MusicCommand.from(f(0x5A, 0x6B, 0x06)))
+        assertEquals(null, MusicCommand.from(f(0x5A, 0x6B, 0x07)))
+        assertEquals(null, MusicCommand.from(f(0x5A, 0x10, 0x00)))
+        assertEquals(null, MusicCommand.from(f(0x5A, 0x6B)))
+    }
 }

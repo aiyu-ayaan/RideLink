@@ -341,6 +341,15 @@ Reject with SMS (3) rejects, then (if enabled) texts the newest call-log number 
 Settings message (`SEND_SMS` + `READ_CALL_LOG`). Voice assistant (4) opens `ACTION_VOICE_COMMAND` / `ACTION_ASSIST`
 at any time; needs the "display over other apps" grant to start from the background.
 
+### Music buttons from the display, `5A 6B` (`NtorqClusterDataReceiver` -> `BluetoothUtil.processMusicControls`)
+`5A 6B <cmd>`, one frame per press: 0 play, 1 pause, 2 play/pause toggle (pause when music is playing), 3 next,
+4 previous, 5 volume up, 6 volume down (music stream, `adjustStreamVolume`). Stock sends media key events through
+`AudioManager.dispatchMediaKeyEvent`; on super-premium bikes it drops next / previous repeats within 300 ms and sends
+previous twice (200 ms apart) when the last previous was more than 3 s ago, so the press goes back a track instead of
+restarting it. RideLink does the same for every model, gated by the "music on the display" setting. Sent by the older
+Ntorq (U716 / U577), the Raider and the iQube (with `5A 54`) displays; the SmartXonnect has none, Jupiter-family
+(2025+ Ntorq) support is unknown (development/docs/vehicles/FEATURES.md).
+
 ## SmartXonnect LCD (vehicle code 9, legacy app: `TVSMMapActivity`, `N109U347N251DataSenderToCluster`, `N251ClusterDataReceiver`)
 Account code "9" (`nTorq251`) covers the legacy Ntorq trims; the theme id comes from the account
 (`N251Theme`: Default 0, Marvel 2/3/4, Racing 2.0 = 5 = Race XP (`u458_ntroq_tile_bg`), U445B 6, Spiderman 7, Thor 8).

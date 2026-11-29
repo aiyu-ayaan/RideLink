@@ -186,3 +186,19 @@ enum class CallButton(val code: Int) {
         }
     }
 }
+
+/**
+ * Music buttons on the display: `5A 6B <command>` (older Ntorq U716 / U577, Raider, U388). One frame per press.
+ * NtorqClusterDataReceiver forwards DID 0x6B to BluetoothUtil.processMusicControls, which reads byte 2.
+ */
+enum class MusicCommand(val code: Int) {
+    PLAY(0), PAUSE(1), TOGGLE(2), NEXT(3), PREVIOUS(4), VOLUME_UP(5), VOLUME_DOWN(6);
+
+    companion object {
+        fun from(frame: ByteArray): MusicCommand? {
+            if (frame.size < 3 || frame[0] != 0x5A.toByte() || frame[1] != 0x6B.toByte()) return null
+            val code = frame[2].toInt() and 0xFF
+            return entries.firstOrNull { it.code == code }
+        }
+    }
+}
