@@ -208,7 +208,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         Settings(
             deviceAddress = p[K.address],
             deviceName = p[K.name],
-            model = p[K.model]?.let { runCatching { ClusterModel.valueOf(it) }.getOrNull() },
+            model = ClusterModel.byName(p[K.model]),
             riderName = p[K.rider] ?: "",
             displayLine1 = p[K.line1] ?: "",
             displayLine2 = p[K.line2] ?: "",

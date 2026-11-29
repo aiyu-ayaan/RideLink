@@ -190,12 +190,8 @@ class ClusterController @Inject constructor(
     val demo: StateFlow<Boolean> = _demo.asStateFlow()
     private var demoJob: Job? = null
 
-    /**
-     * A display that proves it is a SmartXonnect LCD wins over a manual pick: its frames only exist in that protocol,
-     * and the 2025+ format leaves its turn arrow blank.
-     */
-    private fun model(s: Settings) =
-        _detected.value?.takeIf { it.family == ClusterFamily.SMARTXONNECT } ?: s.model ?: _detected.value ?: ClusterModel.DEFAULT
+    /** See [ClusterModel.resolve]. */
+    private fun model(s: Settings) = ClusterModel.resolve(s.model, _detected.value)
 
     /**
      * The rider's model pick, the only source of the [FrameCrypto] keys. Cached because every frame needs it.
@@ -361,7 +357,9 @@ class ClusterController @Inject constructor(
     fun start() {
         if (session?.isActive == true) return
         session = scope.launch {
-            val address = settings.current().deviceAddress ?: return@launch
+            val s = settings.current()
+            val address = s.deviceAddress ?: return@launch
+            link.mtu = model(s).mtu
             link.connect(address)
             link.state.collect { state ->
                 if (state is LinkState.Ready) onReady()
@@ -836,7 +834,7 @@ class ClusterController @Inject constructor(
 
     private suspend fun sendSocial() {
         val s = settings.current()
-        if (s.showSocial && link.state.value is LinkState.Ready) {
+        if (s.showSocial && model(s).capabilities.socialCounts && link.state.value is LinkState.Ready) {
             send(ClusterProtocol.socialCounts(model(s), _social.value, 0, if (s.carbon) lastRideCarbonKg() else 0))
         }
     }
@@ -1113,7 +1111,8 @@ class ClusterController @Inject constructor(
                 // XOR leaves bytes 0 and 1 plain, so detect() below reads either; everything else needs the plain frame.
                 val frame = FrameCrypto.xor(raw, picked?.rxXor)
                 log(frame, ok = true, rx = true, wire = raw)
-                ClusterModel.detect(frame)?.let { found ->
+                // Other families send DIDs that look like an Ntorq's; only an Ntorq (or Auto) pick listens to detect().
+                ClusterModel.detect(frame)?.takeIf { picked?.isNtorq != false }?.let { found ->
                     if (_detected.value != found) {
                         _detected.value = found
                         note("Display detected: ${found.name} (from ${"%02x %02x".format(frame[0], frame[1])})")
@@ -1132,6 +1131,10 @@ class ClusterController @Inject constructor(
                 val after = before.merge(frame)
                 if (after !== before) {
                     _telemetry.value = after
+                    after.vehicleModel?.takeIf { it != before.vehicleModel }?.let { code ->
+                        note("Display model code 0x%02x (5A 11 [9]), software %d".format(code, after.softwareVersion ?: 0))
+                        settings.current().deviceAddress?.let { garage.setDisplayCode(it, code) }
+                    }
                     after.speedKmh?.let { _speed.value = it }
                     if ((after.speedKmh ?: 0) >= RideMath.MOVING_KMH) lastMovingAt = System.currentTimeMillis()
                     onSwitchStatus(before.switchStatus, after.switchStatus)

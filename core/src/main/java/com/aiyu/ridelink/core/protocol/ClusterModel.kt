@@ -6,7 +6,37 @@ package com.aiyu.ridelink.core.protocol
  * Race XP "Racing 2.0" and Marvel): its own nav control and status layouts in TVSMMapActivity and
  * N109U347N251DataSenderToCluster.
  */
-enum class ClusterFamily { NTORQ, JUPITER, SMARTXONNECT }
+enum class ClusterFamily { NTORQ, JUPITER, SMARTXONNECT, N360, APACHE, RONIN, IQUBE }
+
+/** Product line, for grouping the model picker. Families cut across it (a Jupiter can run the Ntorq 2025+ protocol). */
+enum class Series { NTORQ, RAIDER, RONIN, APACHE, JUPITER, IQUBE }
+
+/**
+ * What a display can show or report (development/docs/vehicles/FEATURES.md). Defaults come from the family; a few
+ * models override them. Every frame and screen that needs one of these checks it, so a rider never sees a feature
+ * their display cannot show.
+ */
+data class Capabilities(
+    val music: Boolean,
+    /** Weather + AQI screen (`5B 5D` after the `5B 4C 00 78` switch). */
+    val weather: Boolean,
+    /** Place name `5B 5C`. */
+    val location: Boolean,
+    /** Chat counts `5B 9C`. */
+    val socialCounts: Boolean,
+    /** SMS sender `5B 53`. */
+    val smsSender: Boolean,
+    /** False for EVs: no fuel tile, fuel log, refuel detection or low-fuel prompt. */
+    val fuel: Boolean = true,
+    /** EV battery percent and distance to empty. */
+    val battery: Boolean = false,
+    val gear: Boolean = false,
+    val rideMode: Boolean = false,
+    val leanAngle: Boolean = false,
+    val lapTimer: Boolean = false,
+    /** Birthday / purchase-day greeting `5A 7E`. */
+    val birthday: Boolean = false,
+)
 
 /**
  * Turn types, named after the Mappls TurnTypeConstants the stock tables are keyed on.
@@ -48,7 +78,18 @@ enum class WeatherKind { CLEAR, CLEAR_NIGHT, CLOUDY, FOG, RAIN, SNOW, THUNDERSTO
  * frames sent to / received from the display, null when the display uses plain frames (stock
  * BleEngine.writeCharacteristicToCentral and its receive switch, INVENTORY.md section 5).
  */
-enum class ClusterModel(val vehicleId: Int, val family: ClusterFamily, val txXor: Int? = null, val rxXor: Int? = null) {
+enum class ClusterModel(
+    val vehicleId: Int,
+    val family: ClusterFamily,
+    val txXor: Int? = null,
+    val rxXor: Int? = null,
+    /** Account theme; with [vehicleId] it picks the model (BikeVariantsComponentImplement.getBikeType). */
+    val theme: Int = 0,
+    /** [vehicleId] is in the EV account numbering (BluetoothConstants.VEHICLE_TYPE_*), which collides with the ICE one. */
+    val ev: Boolean = false,
+    /** MTU to request after connecting, null = do not ask (stock U368HelperService). INVENTORY.md section 4. */
+    val mtu: Int? = ClusterProtocol.MTU,
+) {
     NTORQ_SMARTXONNECT(9, ClusterFamily.SMARTXONNECT),
     NTORQ_U716(34, ClusterFamily.NTORQ, txXor = 0xEB),
     NTORQ_U577_BASE(37, ClusterFamily.NTORQ),
@@ -87,7 +128,7 @@ enum class ClusterModel(val vehicleId: Int, val family: ClusterFamily, val txXor
             WeatherKind.CLEAR_NIGHT -> 11
             WeatherKind.HAIL -> 16
         }
-        ClusterFamily.NTORQ, ClusterFamily.SMARTXONNECT -> when (kind) {
+        else -> when (kind) {
             WeatherKind.CLOUDY -> 1
             WeatherKind.CLEAR, WeatherKind.CLEAR_NIGHT -> 2
             WeatherKind.THUNDERSTORM, WeatherKind.HAIL -> 3
@@ -97,21 +138,74 @@ enum class ClusterModel(val vehicleId: Int, val family: ClusterFamily, val txXor
         }
     }
 
-    /** TFT displays (2025+ family and the U577 premium) have the weather, location and music screens. */
-    val hasTft: Boolean get() = family == ClusterFamily.JUPITER || this == NTORQ_U577_PREMIUM
+    /** Family defaults from FEATURES.md, then the per-model exceptions. */
+    val capabilities: Capabilities get() = when (family) {
+        // TFT 2025+ family: weather, place, music, chat counts. No SMS sender in the unified sender.
+        ClusterFamily.JUPITER -> Capabilities(music = true, weather = true, location = true, socialCounts = true, smsSender = false)
+        // Only the U577 premium TFT has the weather and place screens.
+        ClusterFamily.NTORQ -> (this == NTORQ_U577_PREMIUM).let {
+            Capabilities(music = true, weather = it, location = it, socialCounts = true, smsSender = false)
+        }
+        // Stock sends no music to the SmartXonnect LCD, where 5B 63 is the second text line, not the artist.
+        ClusterFamily.SMARTXONNECT ->
+            Capabilities(music = false, weather = false, location = true, socialCounts = true, smsSender = true, birthday = true)
+        // Weather (5B 5D on the Raider) has its own layout, not read yet; music is TFT only (see N360 notes).
+        ClusterFamily.N360 -> Capabilities(
+            music = true, weather = false, location = true, socialCounts = true, smsSender = true, gear = true, birthday = true,
+        )
+        // Legacy Apache senders have no 5B 9C or music method; the unified ones are unconfirmed.
+        ClusterFamily.APACHE -> Capabilities(
+            music = false, weather = false, location = true, socialCounts = false, smsSender = false,
+            gear = true, rideMode = true, leanAngle = true, lapTimer = true, birthday = true,
+        )
+        // U368SendDataToCluster has no music, social or weather frames.
+        ClusterFamily.RONIN -> Capabilities(
+            music = false, weather = false, location = true, socialCounts = false, smsSender = true, gear = true, rideMode = true,
+        )
+        ClusterFamily.IQUBE -> Capabilities(
+            music = false, weather = false, location = false, socialCounts = false, smsSender = false, fuel = false, battery = true,
+        )
+    }
 
-    /** The SmartXonnect LCD takes the place name (stock sendCurrentLocation) but has no weather screen. */
-    val hasLocation: Boolean get() = hasTft || family == ClusterFamily.SMARTXONNECT
+    /** Weather, AQI and the weather screen. */
+    val hasTft: Boolean get() = capabilities.weather
 
-    /** Stock sends no music to the SmartXonnect LCD, where 5B 63 is the second text line, not the artist. */
-    val hasMusic: Boolean get() = family != ClusterFamily.SMARTXONNECT
+    val hasLocation: Boolean get() = capabilities.location
+
+    val hasMusic: Boolean get() = capabilities.music
+
+    val series: Series get() = when {
+        name.startsWith("NTORQ_") -> Series.NTORQ
+        name.startsWith("RAIDER") -> Series.RAIDER
+        name.startsWith("RONIN") -> Series.RONIN
+        name.startsWith("APACHE_") -> Series.APACHE
+        name.startsWith("IQUBE_") -> Series.IQUBE
+        else -> Series.JUPITER
+    }
+
+    /** One of the Ntorq models, the only ones [detect] can recognise from frames (INVENTORY.md section 6). */
+    val isNtorq: Boolean get() = series == Series.NTORQ
 
     companion object {
+        /** A model saved by name (DataStore, garage.db, cloud backup); null = Auto for a name a newer app wrote. */
+        fun byName(name: String?): ClusterModel? = name?.let { runCatching { valueOf(it) }.getOrNull() }
+
         /** Used in Auto mode until the display proves it is an older Ntorq. */
         val DEFAULT = NTORQ_U812
 
         /**
-         * Infers the model from a frame the display notifies; null when the frame proves nothing.
+         * The model frames are built for. A non-Ntorq pick always wins: other families send DIDs that look like an
+         * Ntorq SmartXonnect or U577 (Apache 5A 16 / 5A 29, Raider 5A 6B). Among Ntorq models a display that proves it
+         * is a SmartXonnect LCD wins over the pick: its frames only exist in that protocol, and the 2025+ format leaves
+         * its turn arrow blank.
+         */
+        fun resolve(picked: ClusterModel?, detected: ClusterModel?): ClusterModel =
+            if (picked != null && !picked.isNtorq) picked
+            else detected?.takeIf { it.family == ClusterFamily.SMARTXONNECT } ?: picked ?: detected ?: DEFAULT
+
+        /**
+         * Infers the model from a frame the display notifies; null when the frame proves nothing. Ntorq models only:
+         * other families must be picked by hand, see [resolve].
          * - `5A 16` (race stats: best lap, top speed, 0-60) and `5B 42` (the display's own Bluetooth MAC) are parsed
          *   only by the legacy N251ClusterDataReceiver; the 2025+ and U577 frame identifiers know neither. The 2026
          *   Race XP sends both, every second.

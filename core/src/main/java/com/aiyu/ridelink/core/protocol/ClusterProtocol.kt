@@ -139,6 +139,8 @@ object ClusterProtocol {
                 s.hour12.toByte(), s.minute.toByte(), s.second.toByte(), (if (s.isPm) 1 else 0).toByte(),
                 s.missedCalls.coerceIn(0, 255).toByte(), 0, s.day.toByte(), s.month.toByte(), (s.year % 100).toByte(), 0, 0, 0, 0,
             )
+            // No models of these families yet; each lands with its own status frame.
+            ClusterFamily.N360, ClusterFamily.APACHE, ClusterFamily.RONIN, ClusterFamily.IQUBE -> error("no status frame for ${model.family}")
         }
         return frame(START, DID_STATUS, body)
     }

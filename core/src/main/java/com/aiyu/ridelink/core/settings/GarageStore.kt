@@ -59,6 +59,11 @@ class GarageStore @Inject constructor(@ApplicationContext context: Context, sett
         reload()
     }
 
+    /** `5A 11` [9] as the display reports it, kept per scooter to build the model-code table (issue #38). */
+    suspend fun setDisplayCode(address: String, code: Int) = withContext(Dispatchers.IO) {
+        db.writableDatabase.update(T_BIKES, ContentValues().apply { put("display_code", code) }, "address = ?", arrayOf(address))
+    }
+
     suspend fun remove(address: String) = withContext(Dispatchers.IO) {
         db.writableDatabase.delete(T_BIKES, "address = ?", arrayOf(address))
         reload()
@@ -104,7 +109,7 @@ class GarageStore @Inject constructor(@ApplicationContext context: Context, sett
                         Bike(
                             address = c.getString(c.getColumnIndexOrThrow("address")),
                             name = c.getString(c.getColumnIndexOrThrow("name")),
-                            model = c.getString(c.getColumnIndexOrThrow("model"))?.let { runCatching { ClusterModel.valueOf(it) }.getOrNull() },
+                            model = ClusterModel.byName(c.getString(c.getColumnIndexOrThrow("model"))),
                         ),
                     )
                 }
@@ -112,15 +117,17 @@ class GarageStore @Inject constructor(@ApplicationContext context: Context, sett
         }
     }
 
-    private class Helper(context: Context) : SQLiteOpenHelper(context, "garage.db", null, 1) {
+    private class Helper(context: Context) : SQLiteOpenHelper(context, "garage.db", null, 2) {
         override fun onCreate(db: SQLiteDatabase) {
             db.execSQL(
                 """CREATE TABLE $T_BIKES (address TEXT PRIMARY KEY, name TEXT, model TEXT,
-                added INTEGER NOT NULL DEFAULT (strftime('%s','now')))""",
+                added INTEGER NOT NULL DEFAULT (strftime('%s','now')), display_code INTEGER)""",
             )
         }
 
-        override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+        override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+            if (oldVersion < 2) db.execSQL("ALTER TABLE $T_BIKES ADD COLUMN display_code INTEGER")
+        }
     }
 
     private companion object {

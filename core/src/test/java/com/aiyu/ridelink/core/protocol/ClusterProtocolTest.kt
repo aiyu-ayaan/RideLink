@@ -104,7 +104,7 @@ class ClusterProtocolTest {
     }
 
     @Test fun plainModelsAndShortFramesAreNotXored() {
-        ClusterModel.entries.filter { it != ClusterModel.NTORQ_U716 && it != ClusterModel.NTORQ_U577_PREMIUM }.forEach {
+        ClusterModel.entries.filter { it.isNtorq && it != ClusterModel.NTORQ_U716 && it != ClusterModel.NTORQ_U577_PREMIUM }.forEach {
             assertNull(it.name, it.txXor)
             assertNull(it.name, it.rxXor)
         }

@@ -362,7 +362,7 @@ class BackupRepository @Inject constructor(
         // selected), the first restored scooter becomes the active one, so AutoConnect connects to it right away.
         val selected = settings.current().deviceAddress
         if (d.bikes.none { it["address"] == selected }) d.bikes.firstOrNull()?.let { b ->
-            settings.setModel((b["model"] as? String)?.let { runCatching { ClusterModel.valueOf(it) }.getOrNull() })
+            settings.setModel(ClusterModel.byName(b["model"] as? String))
             settings.setDevice(b["address"] as? String, b["name"] as? String)
         }
         // Like switching scooters in Settings: end the old session so the new one connects.
