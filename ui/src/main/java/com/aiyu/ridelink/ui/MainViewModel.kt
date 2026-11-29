@@ -113,6 +113,7 @@ class MainViewModel @Inject constructor(
         repo.setDevice(bike.address, bike.name)
     }
 
+    fun setFuelGaugeBars(bars: Int?) = viewModelScope.launch { repo.setFuelGaugeBars(bars) }
     fun setModel(model: ClusterModel?) = viewModelScope.launch {
         repo.setModel(model)
         repo.current().deviceAddress?.let { garage.setModel(it, model) }

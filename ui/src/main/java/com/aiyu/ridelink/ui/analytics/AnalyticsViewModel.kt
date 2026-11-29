@@ -49,7 +49,7 @@ class AnalyticsViewModel @Inject constructor(
     private val recorder: RideRecorder,
     private val controller: ClusterController,
     private val garage: GarageStore,
-    settings: SettingsRepository,
+    private val settings: SettingsRepository,
 ) : ViewModel() {
     private val zone: ZoneId get() = ZoneId.systemDefault()
     private val period = MutableStateFlow(Period.WEEK)
@@ -103,7 +103,8 @@ class AnalyticsViewModel @Inject constructor(
     suspend fun samples(id: Long): List<RideSample> {
         val bike = store.rides.value.firstOrNull { it.id == id }?.bike
         val model = garage.bikes.value.firstOrNull { it.address == bike }?.model ?: controller.currentModel()
-        return store.samples(id).map { s -> s.copy(fuel = DisplayTelemetry(fuelLevel = s.fuel).fuelGauge(model)) }
+        val bars = settings.current().fuelGaugeBars ?: model.fuelGaugeBars
+        return store.samples(id).map { s -> s.copy(fuel = DisplayTelemetry(fuelLevel = s.fuel).fuelGauge(model, bars)) }
     }
     suspend fun turns(id: Long): List<RideTurn> = store.turns(id)
 

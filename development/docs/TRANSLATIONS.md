@@ -19,4 +19,6 @@ every other language until a translation lands. Each key below still needs all 2
 
 ## Keys
 
-(None — all keys translated.)
+- `settings_fuel_gauge`
+- `settings_fuel_gauge_hint`
+- `settings_fuel_gauge_auto`

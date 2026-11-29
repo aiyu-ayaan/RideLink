@@ -146,7 +146,7 @@ fun ConnectionPanel(
                     }
                     // Telemetry outlives the link, so waiting for the scooter must not show its last readings.
                     if (link is LinkState.Ready || demo) {
-                        LiveStats(telemetry, ClusterModel.resolve(settings.model, detected))
+                        LiveStats(telemetry, ClusterModel.resolve(settings.model, detected), settings.fuelGaugeBars)
                     } else if (bikes.size > 1) {
                         Text(stringResource(R.string.panel_saved), style = MaterialTheme.typography.titleSmall, color = c.primary)
                         bikes.forEach { bike ->
@@ -193,7 +193,7 @@ fun ConnectionPanel(
 
 /** What the display is reporting right now; values it never sends are left out. */
 @Composable
-private fun LiveStats(t: DisplayTelemetry, model: ClusterModel) {
+private fun LiveStats(t: DisplayTelemetry, model: ClusterModel, gaugeBars: Int?) {
     val km = stringResource(R.string.unit_km)
     val kmh = stringResource(R.string.dash_kmh)
     fun tenths(v: Double?) = v?.let { "%.1f".format(it) }
@@ -202,7 +202,7 @@ private fun LiveStats(t: DisplayTelemetry, model: ClusterModel) {
         TileGrid(
             listOf(
                 TileSpec(stringResource(R.string.chart_ride_speed), t.speedKmh?.toString(), kmh),
-                fuelTile(t, model),
+                fuelTile(t, model, gaugeBars),
                 TileSpec(stringResource(R.string.ride_range), t.rangeKm?.toString(), km),
                 TileSpec(stringResource(R.string.ride_mileage), t.averageEconomy?.takeIf { it > 0 }?.toString(), stringResource(R.string.unit_kmpl)),
                 TileSpec(stringResource(R.string.ride_odometer), tenths(t.odometerKm), km),

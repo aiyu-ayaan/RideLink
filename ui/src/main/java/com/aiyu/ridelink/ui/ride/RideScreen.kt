@@ -208,7 +208,7 @@ fun RideScreen(vm: MainViewModel, onConnect: () -> Unit, onDisconnect: () -> Uni
     }
     val details: @Composable ColumnScope.() -> Unit = {
             AnimatedVisibility(settings.showRideData && telemetry.hasRideData, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-                RideDataCard(telemetry, model, careUi.averageKmpl.takeUnless { careUi.ev })
+                RideDataCard(telemetry, model, settings.fuelGaugeBars, careUi.averageKmpl.takeUnless { careUi.ev })
             }
             AnimatedVisibility(settings.showVehicle && telemetry.hasHealth, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
                 VehicleCard(telemetry)

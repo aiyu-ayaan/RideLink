@@ -197,16 +197,14 @@ internal val DisplayTelemetry.hasRideData
  */
 /** Fuel as the display shows it: lit bars of its gauge, or a percentage on RR310 / RTR 310 / Ronin. */
 @Composable
-internal fun fuelTile(t: DisplayTelemetry, model: ClusterModel): TileSpec =
-    if (model.fuelPercent) TileSpec(stringResource(R.string.ride_fuel), t.fuelPercent(model)?.toString(), "%")
-    else TileSpec(
-        stringResource(R.string.ride_fuel),
-        t.fuelGauge(model)?.let { "$it/${model.fuelGaugeBars}" },
-        stringResource(R.string.detail_fuel_unit),
-    )
+internal fun fuelTile(t: DisplayTelemetry, model: ClusterModel, gaugeBars: Int?): TileSpec {
+    if (model.fuelPercent) return TileSpec(stringResource(R.string.ride_fuel), t.fuelPercent(model)?.toString(), "%")
+    val bars = gaugeBars ?: model.fuelGaugeBars
+    return TileSpec(stringResource(R.string.ride_fuel), t.fuelGauge(model, bars)?.let { "$it/$bars" }, stringResource(R.string.detail_fuel_unit))
+}
 
 @Composable
-internal fun RideDataCard(t: DisplayTelemetry, model: ClusterModel, logKmpl: Double?) {
+internal fun RideDataCard(t: DisplayTelemetry, model: ClusterModel, gaugeBars: Int?, logKmpl: Double?) {
     val content = MaterialTheme.colorScheme.onSurface
     fun km(x: Double?) = x?.let { "%.1f".format(it) }
     val kmUnit = stringResource(R.string.unit_km)
@@ -226,7 +224,7 @@ internal fun RideDataCard(t: DisplayTelemetry, model: ClusterModel, logKmpl: Dou
                     TileSpec(stringResource(R.string.ride_trip), km(t.tripKm?.takeIf { it > 0 }), kmUnit),
                     // EVs: battery percent (5A 13 / 5A 23) in place of the fuel gauge.
                     if (model.family == ClusterFamily.IQUBE) TileSpec(stringResource(R.string.ride_ev_battery), t.evBatteryPercent?.toString(), "%")
-                    else fuelTile(t, model),
+                    else fuelTile(t, model, gaugeBars),
                     TileSpec(stringResource(R.string.ride_range), t.rangeKm?.toString(), kmUnit),
                     TileSpec(stringResource(R.string.ride_trip_a), t.tripA?.toString()),
                     TileSpec(stringResource(R.string.ride_trip_b), t.tripB?.toString()),

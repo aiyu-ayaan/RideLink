@@ -45,6 +45,10 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -483,6 +487,10 @@ fun SettingsScreen(
                     }
                 }
             }
+            val gaugeModel = ClusterModel.resolve(s.model, detected)
+            if (gaugeModel.capabilities.fuel && !gaugeModel.fuelPercent) item {
+                FuelGaugePicker(s.fuelGaugeBars, gaugeModel.fuelGaugeBars, vm::setFuelGaugeBars)
+            }
             item {
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.settings_model)) },
@@ -715,6 +723,39 @@ private fun OverSpeedSlider(saved: Int, onSave: (Int) -> Unit) {
         )
     }
 }
+
+/** Bars on the rider's fuel gauge: Auto (the model's count from its manual) or what the display really draws. */
+@Composable
+private fun FuelGaugePicker(saved: Int?, auto: Int, onPick: (Int?) -> Unit) {
+    val choices = listOf<Int?>(null) + FUEL_GAUGE_CHOICES
+    Column {
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.settings_fuel_gauge)) },
+            supportingContent = { Text(stringResource(R.string.settings_fuel_gauge_hint)) },
+        )
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Dimens.gutter),
+            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+        ) {
+            choices.forEachIndexed { i, bars ->
+                ToggleButton(
+                    checked = bars == saved,
+                    onCheckedChange = { onPick(bars) },
+                    shapes = when (i) {
+                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                        choices.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                    },
+                ) {
+                    Text(bars?.toString() ?: stringResource(R.string.settings_fuel_gauge_auto, auto), maxLines = 1, softWrap = false)
+                }
+            }
+        }
+    }
+}
+
+/** Gauge sizes TVS displays draw (owner's manuals): 5, 6, 8 (Apache TFT), 9 (Ronin). */
+private val FUEL_GAUGE_CHOICES = listOf(5, 6, 8, 9)
 
 /** SmartXonnect backlight, stock levels 2 (low) to 5 (high); saved when the finger lifts. */
 @Composable
