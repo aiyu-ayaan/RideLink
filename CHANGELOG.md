@@ -1,5 +1,56 @@
 # Changelog
 
+## [1.2.0](https://github.com/aiyu-ayaan/RideLink/compare/v1.1.0...v1.2.0) (2026-11-29)
+
+### Features
+
+* Support more TVS vehicles, with their test status on the site
+* Update dark theme screenshots for backup, garage, languages, and settings
+* Add theme-specific dark/light screenshots across all 9 screens
+* Add RideLink website, 10 emulator screenshots, and release version sync (#70)
+
+### Other changes
+
+* Docs(Vehicles) : Show which vehicles still need a rider test
+* Ci(Release) : Update the whole docs site on a stable release
+* Docs(i18n) : Clear completed pending translations list
+* I18n(Website) : Translate scooter table and subtitle across 22 locales
+* I18n(Strings) : Translate pending vehicle, mode, and backup strings across 22 locales
+* Docs(Screenshots) : Refresh the Scooter page with the grouped model picker
+* Docs(Protocol) : Record the U445B / U566 navigation alert block, code remap and 5A 49 frame
+* Protocol(Ronin) : Map the Ronin display frames from U368DataParser
+* Protocol(Timers) : Encode 5B 73 vehicle timer calibration and log 5A 37 replies
+* Core(Music) : Drive the playing app from the display's music buttons
+* Nav(Maps) : Scan Maps drawables when the maneuver names stop resolving
+* Backup(Notify) : Notify when a scheduled backup stops on a conflict
+* Feat(Vehicles) : Support every TVS vehicle family
+* Ui(Care) : Drop the km/l summary and refuel prompt for EVs
+* Ble(Spp) : Connect first-generation Ntorq clusters over classic Bluetooth
+* Docs(Vehicles) : Record the classic Bluetooth (SPP) Ntorq protocol
+* Docs(Readme) : List every supported TVS family and how to report a problem
+* Ui(Settings) : Tell U716 and U577 premium riders to pick their model
+* Ui(Care) : Battery, range and trip A / B for iQube, no fuel features on EVs
+* Protocol(iQube) : Add iQube models, status tails, navigation and 0xEB keys
+* Protocol(Jupiter) : Add Jupiter and Zest models, their arrow tables, Zest overspeed and find my vehicle
+* Ui(Ride) : Show gear, ride mode, lean angle, range and laps for Apache and Ronin
+* Protocol(Apache) : Add Apache and Ronin models, status frames, navigation and XOR
+* Tools(FakeCluster) : Emulate Raider, Apache, Ronin and iQube frame keys
+* Core(Raider) : Parse Raider telemetry, gear and call buttons, handle the LCD cluster
+* Protocol(Raider) : Add the Raider model, status, navigation, text and firmware-date XOR
+* Ui(Settings) : Group the model picker by series and gate screens by capability
+* Protocol(Model) : Add vehicle families, capability flags and Ntorq-only detection
+* Ble(Link) : Find the service by its characteristics, log services, MTU and write type per model
+* Docs(Board) : Track the screenshot refresh task
+* Docs(Board) : Link TODO lines to the GitHub dev board issues
+* Docs(Vehicles) : Mark phase 0 frame XOR done
+* Chore(Github) : Use the app's model names in the vehicle form
+* Tools(Emulate) : Add offline XOR emulation test
+* Chore(Github) : Add vehicle and bug issue forms
+* Tools(FakeCluster) : Emulate U716 and U577 premium frame XOR
+* Protocol(Crypto) : XOR frames for U716 and U577 premium
+* Docs(Vehicles) : Research every TVS vehicle family from TVS Connect 8.13.2
+* Docs(Vehicles) : Add vehicle support plan and rider report guide
+
 ## [1.1.0](https://github.com/aiyu-ayaan/RideLink/compare/v1.0.0...v1.1.0) (2026-11-27)
 
 ### ☁️ Cloud backup, if you want it
