@@ -410,6 +410,9 @@ jobs:
       !cancelled() && needs.merged.outputs.release == 'true'
       && !contains(needs.*.result, 'failure')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -456,35 +459,31 @@ jobs:
             RideLink updates itself: **Settings → About → Updates**.
           files: artifacts/android/*
 
-      - name: Update docs/version.json
+      # The GitHub Pages site. Stable releases only: its download button is
+      # releases/latest, which never points at a pre-release. The release already
+      # exists here, so a failure only warns instead of rolling it back.
+      - name: Update the docs site
+        if: needs.merged.outputs.prerelease != 'true'
+        continue-on-error: true
         env:
           VERSION: ${{ needs.merged.outputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          node -e '
-            const fs = require("fs");
-            const stat = fs.statSync("artifacts/android/RideLink.apk");
-            const mb = (stat.size / (1024 * 1024)).toFixed(1) + " MB";
-            const repo = process.env.GITHUB_REPOSITORY;
-            const version = process.env.VERSION;
-            const data = {
-              version,
-              tag: `v${version}`,
-              apkSizeBytes: stat.size,
-              apkSizeMb: mb,
-              releaseUrl: `https://github.com/${repo}/releases/tag/v${version}`,
-              downloadUrl: `https://github.com/${repo}/releases/latest/download/RideLink.apk`,
-              updatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, "Z")
-            };
-            fs.writeFileSync("docs/version.json", JSON.stringify(data, null, 2) + "\n");
-          '
+          node scripts/site-version.mjs --check
+          node scripts/site-version.mjs \
+            --version "$VERSION" \
+            --apk artifacts/android/RideLink.apk \
+            --repository "$GITHUB_REPOSITORY"
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add docs/version.json
+          git add docs/index.html docs/app.js docs/i18n.js docs/sitemap.xml docs/version.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore(docs): update version.json to v${VERSION} [skip ci]"
-            git pull --rebase origin master || true
+            git commit -m "chore(docs): point the site at v${VERSION} [skip ci]"
+            git pull --rebase origin master
             git push origin HEAD:master
           fi
+          # A push made with GITHUB_TOKEN does not rebuild Pages by itself.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
 
   # --- If any of that failed, leave nothing half-published -------------------
 
