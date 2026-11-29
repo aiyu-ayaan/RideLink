@@ -81,27 +81,29 @@ class DisplayTelemetryTest {
         assertEquals(null, DisplayTelemetry().fuelBars(ClusterModel.NTORQ_U716))
     }
 
-    /** ImageUtils.getFuelDrawable: the display counts 0..6 and draws 5 bars (raw 6 is a full tank, not 6 bars). */
-    @Test fun fuelGaugeShowsFiveBars() {
+    /** A full tank sends step 6; the display lights min(step, its bars) (owner's manuals: 3 bars at half tank). */
+    @Test fun fuelGaugeCapsTheStepAtTheGauge() {
         val steps = (0..6).map { DisplayTelemetry(fuelLevel = it).fuelGauge(ClusterModel.NTORQ_SMARTXONNECT) }
-        assertEquals(listOf(0, 1, 1, 2, 3, 4, 5), steps)
-        assertEquals(5, DisplayTelemetry(fuelLevel = 0x36).fuelGauge(ClusterModel.NTORQ_U716))
+        assertEquals(listOf(0, 1, 2, 3, 4, 5, 5), steps)
+        assertEquals(6, DisplayTelemetry(fuelLevel = 0x36).fuelGauge(ClusterModel.NTORQ_U716))
+        assertEquals(6, DisplayTelemetry(fuelLevel = 6).fuelGauge(ClusterModel.NTORQ_SMARTXONNECT, bars = 6))
         assertEquals(null, DisplayTelemetry(fuelLevel = 0x35).fuelGauge(ClusterModel.NTORQ_U812))
-        assertEquals(null, DisplayTelemetry(fuelLevel = 7).fuelGauge(ClusterModel.NTORQ_U812))
     }
 
-    /** Raider LCD: one segment per step, out of 6 (issue #19: fuel byte 0x13 lit 3 segments on a Raider 125). */
+    /** Gauge sizes from the TVS owner's manuals; the 2026 Race XP (vehicle 9) and the Raider were checked on photos. */
+    @Test fun gaugeSizesFollowTheManuals() {
+        assertEquals(5, ClusterModel.NTORQ_SMARTXONNECT.fuelGaugeBars)
+        assertEquals(5, ClusterModel.NTORQ_U812.fuelGaugeBars)
+        assertEquals(6, ClusterModel.NTORQ_U577_PREMIUM.fuelGaugeBars)
+        assertEquals(6, ClusterModel.JUPITER_U408.fuelGaugeBars)
+        assertEquals(8, ClusterModel.APACHE_U449.fuelGaugeBars)
+    }
+
+    /** Raider LCD: one segment per step (issue #19: fuel byte 0x13 lit 3 of 5 segments on a Raider 125). */
     @Test fun raiderGaugeShowsEachStep() {
         val t = DisplayTelemetry().merge(frame("5a 10 00 01 8d d5 13 1a 00 6f 00 00 00 34 27 c8 00 00 73 ff"), ClusterFamily.N360)
         assertEquals(3, t.fuelGauge(ClusterModel.RAIDER))
-        assertEquals(6, ClusterModel.RAIDER.fuelGaugeBars)
-        assertEquals(listOf(0, 1, 2, 3, 4, 5, 6, null), (0..7).map { ClusterModel.RAIDER.gaugeBars(it) })
-    }
-
-    /** Zest U714 counts 0..7: 0..1 empty, 6..7 full. */
-    @Test fun zestGaugeCountsToSeven() {
-        val steps = (0..8).map { DisplayTelemetry(fuelLevel = it).fuelGauge(ClusterModel.ZEST_U714) }
-        assertEquals(listOf(0, 0, 1, 2, 3, 4, 5, 5, null), steps)
+        assertEquals(5, ClusterModel.RAIDER.fuelGaugeBars)
     }
 
     /** RR310 / RTR 310 (U399 / U400) and Ronin send a percentage: no bars. */

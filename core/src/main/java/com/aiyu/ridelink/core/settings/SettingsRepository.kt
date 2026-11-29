@@ -100,6 +100,8 @@ data class Settings(
     /** Notify (and open Maps on "petrol pump") when the range or fuel bars run low. */
     val lowFuelAlert: Boolean = true,
     val lowFuelKm: Int = DEFAULT_LOW_FUEL_KM,
+    /** Bars on the rider's fuel gauge; null = the model's count (ClusterModel.fuelGaugeBars). */
+    val fuelGaugeBars: Int? = null,
     /** Notify when a service item or paper is due, and flash it on the display on connect. */
     val careReminders: Boolean = true,
     /** ISO date of the last care notification, so it comes at most once a day. */
@@ -127,6 +129,8 @@ data class Settings(
         val OVERSPEED_RANGE = 30..120
         const val DEFAULT_LOW_FUEL_KM = 25
         val LOW_FUEL_RANGE = 10..60
+        /** Fuel gauge sizes the rider can pick; TVS displays draw 5, 6, 8 or 9 bars. */
+        val FUEL_GAUGE_RANGE = 4..10
     }
 }
 
@@ -186,6 +190,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val refuelDetect = booleanPreferencesKey("refuel_detect")
         val lowFuel = booleanPreferencesKey("low_fuel_alert")
         val lowFuelKm = intPreferencesKey("low_fuel_km")
+        val fuelGaugeBars = intPreferencesKey("fuel_gauge_bars")
         val careReminders = booleanPreferencesKey("care_reminders")
         val careNotified = stringPreferencesKey("care_notified_on")
         val chatReply = booleanPreferencesKey("chat_auto_reply")
@@ -254,6 +259,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             refuelDetect = p[K.refuelDetect] ?: true,
             lowFuelAlert = p[K.lowFuel] ?: true,
             lowFuelKm = p[K.lowFuelKm] ?: Settings.DEFAULT_LOW_FUEL_KM,
+            fuelGaugeBars = p[K.fuelGaugeBars]?.takeIf { it in Settings.FUEL_GAUGE_RANGE },
             careReminders = p[K.careReminders] ?: true,
             careNotifiedOn = p[K.careNotified] ?: "",
             chatAutoReply = p[K.chatReply] ?: false,
@@ -326,6 +332,9 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setCarbon(on: Boolean) { context.store.edit { it[K.carbon] = on } }
     suspend fun setRefuelDetect(on: Boolean) { context.store.edit { it[K.refuelDetect] = on } }
     suspend fun setLowFuelAlert(on: Boolean) { context.store.edit { it[K.lowFuel] = on } }
+    suspend fun setFuelGaugeBars(bars: Int?) {
+        context.store.edit { if (bars == null) it.remove(K.fuelGaugeBars) else it[K.fuelGaugeBars] = bars.coerceIn(Settings.FUEL_GAUGE_RANGE) }
+    }
     suspend fun setLowFuelKm(km: Int) { context.store.edit { it[K.lowFuelKm] = km.coerceIn(Settings.LOW_FUEL_RANGE) } }
     suspend fun setCareReminders(on: Boolean) { context.store.edit { it[K.careReminders] = on } }
     suspend fun setCareNotifiedOn(iso: String) { context.store.edit { it[K.careNotified] = iso } }

@@ -253,24 +253,28 @@ enum class ClusterModel(
     val fuelPercent: Boolean get() = this == RONIN || this == APACHE_RR310 || this == APACHE_RTR310
 
     /**
-     * Bars on this display's fuel gauge. The Raider LCD draws one segment per step, up to 6: a rider's Raider 125
-     * (issue #19) lit 3 segments for step 3. The others follow the stock app's 5-bar gauge (ImageUtils.getFuelDrawable).
-     * shortcut: Apache gauges follow the stock 5-bar drawable, confirm against a photo of the display.
+     * Bars on this display's fuel gauge, from the TVS owner's manual of the cluster (tvsmotor.com, read 2026-11-29):
+     * six on the Ntorq 125 before 2025 (connected and non-connected LCD, Race XP, XT TFT) and the Jupiter 125 TFT;
+     * five on the 2025+ Ntorq 125 / Race Edition (2026 manual), the Jupiter DT SXC and the Raider (LCD and TFT);
+     * eight on the Apache RTR 160 4V TFT. Every manual lights three bars at half tank, the step the display sends
+     * there (a Raider 125 sent 3 and lit 3 segments, issue #19). The 2026 Ntorq 125 Race XP on vehicle code 9 has the
+     * same 5-segment gauge (rider's photo, 3 lit). The rider can override it (Settings.fuelGaugeBars).
+     * shortcut: one count per model; vehicle code 9 also covers the pre-2025 SmartXonnect Ntorq (6 bars, pick it in
+     * Settings), Zest and the unified Jupiter themes are guessed (6), other Apaches assumed to match the RTR 160 4V TFT (8).
      */
-    val fuelGaugeBars: Int get() = if (this == RAIDER) 6 else 5
+    val fuelGaugeBars: Int get() = when {
+        this == RAIDER || this == NTORQ_SMARTXONNECT -> 5
+        isNtorq && family == ClusterFamily.JUPITER -> 5
+        family == ClusterFamily.APACHE -> 8
+        else -> 6
+    }
 
     /**
-     * Bars lit on the display's [fuelGaugeBars]-bar gauge for a raw fuel step (DisplayTelemetry.fuelBars).
-     * The display counts 0..6 (Zest U714: 0..7). Raider: bars = step. Others draw 5 bars: ImageUtils.getFuelDrawable
-     * maps 0 -> empty, 1..2 -> 1, 3 -> 2, 4 -> 3, 5 -> 4, 6 -> 5; on U714 0..1 -> empty, 2 -> 1 ... 5 -> 4, 6..7 -> 5.
-     * Steps past the top are not a reading (stock draws them empty): null.
+     * Bars lit on a [bars]-bar gauge for a raw fuel step (DisplayTelemetry.fuelBars): the step, capped at the gauge.
+     * A full tank sends 6 (Zest U714: up to 7, `ImageUtils.getFuelDrawable`), so a 5-bar gauge shows 5. A value past a
+     * nibble (a Jupiter whole byte with the backlight bits) is not a reading: null.
      */
-    fun gaugeBars(step: Int): Int? = when {
-        this == ZEST_U714 -> if (step in 0..7) (step - 1).coerceIn(0, 5) else null
-        step !in 0..6 -> null
-        this == RAIDER -> step
-        else -> if (step <= 1) step else step - 1
-    }
+    fun gaugeBars(step: Int, bars: Int = fuelGaugeBars): Int? = if (step in 0..15) minOf(step, bars) else null
 
     /** One of the Ntorq models, the only ones [detect] can recognise from frames (INVENTORY.md section 6). */
     val isNtorq: Boolean get() = series == Series.NTORQ
