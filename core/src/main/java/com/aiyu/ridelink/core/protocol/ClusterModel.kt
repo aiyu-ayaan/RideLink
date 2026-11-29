@@ -246,10 +246,31 @@ enum class ClusterModel(
         else -> Series.JUPITER
     }
 
+    /**
+     * `5A 10` [6] is a fuel percentage, not gauge steps: Ronin (U368DataParser.getFuelLevelPercentage, `& 255`) and
+     * RR310 / RTR 310 (U399 / U400DataParser, shown with "%" in U400AlertsUtils.getAlertModelFuel).
+     */
+    val fuelPercent: Boolean get() = this == RONIN || this == APACHE_RR310 || this == APACHE_RTR310
+
+    /**
+     * Bars lit on the display's [FUEL_GAUGE_BARS]-bar gauge for a raw fuel step (DisplayTelemetry.fuelBars).
+     * The display counts 0..6 (Zest U714: 0..7) and draws 5 bars: ImageUtils.getFuelDrawable maps
+     * 0 -> empty, 1..2 -> 1, 3 -> 2, 4 -> 3, 5 -> 4, 6 -> 5; on U714 0..1 -> empty, 2 -> 1 ... 5 -> 4, 6..7 -> 5.
+     * Steps past the top are not a reading (stock draws them empty): null.
+     */
+    fun gaugeBars(step: Int): Int? = when {
+        this == ZEST_U714 -> if (step in 0..7) (step - 1).coerceIn(0, FUEL_GAUGE_BARS) else null
+        step in 0..6 -> if (step <= 1) step else step - 1
+        else -> null
+    }
+
     /** One of the Ntorq models, the only ones [detect] can recognise from frames (INVENTORY.md section 6). */
     val isNtorq: Boolean get() = series == Series.NTORQ
 
     companion object {
+        /** Bars on every fuel gauge the stock app draws (ic_fuel_1 .. ic_fuel_5). */
+        const val FUEL_GAUGE_BARS = 5
+
         /** A model saved by name (DataStore, garage.db, cloud backup); null = Auto for a name a newer app wrote. */
         fun byName(name: String?): ClusterModel? = name?.let { runCatching { valueOf(it) }.getOrNull() }
 

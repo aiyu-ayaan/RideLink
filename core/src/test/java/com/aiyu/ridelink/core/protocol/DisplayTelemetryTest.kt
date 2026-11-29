@@ -73,10 +73,38 @@ class DisplayTelemetryTest {
 
     @Test fun fuelBarsUseLowNibbleOnSmartXonnect() {
         val t = DisplayTelemetry().merge(frame("5a 10 00 00 07 f5 35 00 00 00 09 69 00 00 00 00 00 00 00 ff"))
-        assertEquals(5, t.fuelBars(ClusterFamily.SMARTXONNECT))
-        assertEquals(5, t.fuelBars(ClusterFamily.NTORQ))
-        assertEquals(0x35, t.fuelBars(ClusterFamily.JUPITER))
-        assertEquals(null, DisplayTelemetry().fuelBars(ClusterFamily.NTORQ))
+        assertEquals(5, t.fuelBars(ClusterModel.NTORQ_SMARTXONNECT))
+        assertEquals(5, t.fuelBars(ClusterModel.NTORQ_U716))
+        assertEquals(5, t.fuelBars(ClusterModel.RAIDER))
+        assertEquals(5, t.fuelBars(ClusterModel.APACHE_U449))
+        assertEquals(0x35, t.fuelBars(ClusterModel.NTORQ_U812))
+        assertEquals(null, DisplayTelemetry().fuelBars(ClusterModel.NTORQ_U716))
+    }
+
+    /** ImageUtils.getFuelDrawable: the display counts 0..6 and draws 5 bars (raw 6 is a full tank, not 6 bars). */
+    @Test fun fuelGaugeShowsFiveBars() {
+        val steps = (0..6).map { DisplayTelemetry(fuelLevel = it).fuelGauge(ClusterModel.NTORQ_SMARTXONNECT) }
+        assertEquals(listOf(0, 1, 1, 2, 3, 4, 5), steps)
+        assertEquals(5, DisplayTelemetry(fuelLevel = 0x36).fuelGauge(ClusterModel.NTORQ_U716))
+        assertEquals(null, DisplayTelemetry(fuelLevel = 0x35).fuelGauge(ClusterModel.NTORQ_U812))
+        assertEquals(null, DisplayTelemetry(fuelLevel = 7).fuelGauge(ClusterModel.NTORQ_U812))
+    }
+
+    /** Zest U714 counts 0..7: 0..1 empty, 6..7 full. */
+    @Test fun zestGaugeCountsToSeven() {
+        val steps = (0..8).map { DisplayTelemetry(fuelLevel = it).fuelGauge(ClusterModel.ZEST_U714) }
+        assertEquals(listOf(0, 0, 1, 2, 3, 4, 5, 5, null), steps)
+    }
+
+    /** RR310 / RTR 310 (U399 / U400) and Ronin send a percentage: no bars. */
+    @Test fun percentDisplaysReportPercent() {
+        val t = DisplayTelemetry(fuelLevel = 75)
+        for (m in listOf(ClusterModel.APACHE_RR310, ClusterModel.APACHE_RTR310, ClusterModel.RONIN)) {
+            assertEquals(null, t.fuelGauge(m))
+            assertEquals(75, t.fuelPercent(m))
+        }
+        assertEquals(null, t.fuelPercent(ClusterModel.APACHE_U449))
+        assertEquals(null, DisplayTelemetry(fuelLevel = 0xFF).fuelPercent(ClusterModel.RONIN))
     }
 
     @Test fun callButtons() {
@@ -143,7 +171,8 @@ class DisplayTelemetryTest {
         assertEquals(12, t.tripB)
         assertEquals(200, t.rangeKm)
         assertEquals(40, t.speedKmh)
-        assertEquals(null, t.fuelBars(ClusterFamily.RONIN))
+        assertEquals(null, t.fuelBars(ClusterModel.RONIN))
+        assertEquals(75, t.fuelPercent(ClusterModel.RONIN))
     }
 
     /** U467BatteryPercentage (5A 13 / 5A 23) and U546TripData (5A 19). */

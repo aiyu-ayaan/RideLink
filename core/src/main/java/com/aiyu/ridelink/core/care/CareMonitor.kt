@@ -64,7 +64,7 @@ class CareMonitor @Inject constructor(
                 val now = System.currentTimeMillis()
                 val model = controller.currentModel()
                 // EVs: no fuel log, refuel detection or low-fuel prompt (capability flag).
-                val bars = if (model.capabilities.fuel) t.fuelBars(model.family) else null
+                val bars = if (model.capabilities.fuel) t.fuelBars(model) else null
                 val odo = t.odometerTenths
 
                 val before = current.refuel.baseline

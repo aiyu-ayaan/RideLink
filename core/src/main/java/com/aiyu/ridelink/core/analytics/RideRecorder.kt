@@ -102,7 +102,7 @@ class RideRecorder @Inject constructor(
 
     private suspend fun sample(now: Long, t: DisplayTelemetry, speed: Int?) = RideSample(
         t = now, speedKmh = speed, odometerTenths = t.odometerTenths, tripTenths = t.tripTenths,
-        fuel = t.fuelBars(controller.currentModel().family),
+        fuel = t.fuelBars(controller.currentModel()),
         rangeKm = t.rangeKm, rpm = t.rpm, instantEconomy = t.instantEconomy, averageEconomy = t.averageEconomy,
         navLeftM = activeRoute()?.distanceLeftM?.takeIf { it > 0 },
     )

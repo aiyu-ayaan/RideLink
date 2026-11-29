@@ -68,17 +68,22 @@ data class DisplayTelemetry(
     val tripKm: Double? get() = tripTenths?.let { it / 10.0 }
 
     /**
-     * Fuel gauge bars. The SmartXonnect LCD and the Ntorq displays keep them in the low nibble of `5A 10` [6]
-     * (N251ClusterDataReceiver: `String.format("0x%02X ", b[6]).substring(3, 4)`, NtorqSpeedOMeter1.getFuelLevel: second
-     * hex digit); the high nibble is the backlight on the U445B / U566 themes. JupiterSpeedOMeter1 stores the whole byte.
+     * Raw fuel steps, 0..6 (Zest U714: 0..7). This is what ride samples and the care baseline store; show [fuelGauge].
+     * The SmartXonnect LCD, Ntorq, Raider and Apache displays keep them in the low nibble of `5A 10` [6]
+     * (N251ClusterDataReceiver: `String.format("0x%02X ", b[6]).substring(3, 4)`, NtorqSpeedOMeter1 /
+     * RaiderSpeedOMeter1.getFuelLevel: second hex digit, U449DataParser `& 15`); the high nibble is the backlight on the
+     * U445B / U566 themes. JupiterSpeedOMeter1 stores the whole byte. Null on [ClusterModel.fuelPercent] displays.
      */
-    fun fuelBars(family: ClusterFamily): Int? = fuelLevel?.let {
-        // Ronin [6] is a fuel percentage (U368DataParser.getFuelLevelPercentage), not bars.
-        // shortcut: no bars for the Ronin, map percent to its gauge once a log shows how many bars it draws.
-        if (family == ClusterFamily.RONIN) return null
-        // shortcut: Raider (legacy N251-style receiver) assumed to share the SmartXonnect nibble; confirm from a log.
-        if (family == ClusterFamily.JUPITER) it else it and 0x0F
+    fun fuelBars(model: ClusterModel): Int? = fuelLevel?.let {
+        if (model.fuelPercent) return null
+        if (model.family == ClusterFamily.JUPITER) it else it and 0x0F
     }
+
+    /** Bars lit on the display's 5-bar gauge (ClusterModel.gaugeBars), the number a rider sees. */
+    fun fuelGauge(model: ClusterModel): Int? = fuelBars(model)?.let(model::gaugeBars)
+
+    /** Fuel percent on [ClusterModel.fuelPercent] displays (Ronin, RR310, RTR 310), else null. */
+    fun fuelPercent(model: ClusterModel): Int? = fuelLevel?.takeIf { model.fuelPercent && it <= 100 }
 
     /**
      * Folds one notified frame in; unknown frames return this unchanged. [family] picks the `5A 10` / `5A 11` layout:
