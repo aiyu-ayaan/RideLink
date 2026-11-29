@@ -179,6 +179,7 @@ Error `[28444] Developer console is not set up correctly` = the package + SHA-1 
 
 - `PROTOCOL.md` — recovered BLE protocol with sources.
 - `development/docs/ARCHITECTURE.md` — module and data-flow diagrams.
+- `development/docs/TRANSLATIONS.md` — new strings are English only; keys waiting for a translation agent, with its prompt.
 - `development/docs/DESIGN_SYSTEM.md` — color, shape, motion, layout rules.
 - `development/TODO.md` — open work. Each open line ends with its issue number; the same work is on the public board
   https://github.com/users/aiyu-ayaan/projects/4, grouped by vehicle under issue #20. Rules: "GitHub dev board" in

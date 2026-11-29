@@ -9,9 +9,8 @@ in the README, and ask owners for Console logs on issue #20.
 Ground rules for every phase:
 - All BLE writes stay on `ClusterController.send` → `ClusterLink.send` (project rule). The frame transform
   (checksum, XOR) happens in exactly one place in that path.
-- Every new user-facing string goes into `ui/src/main/res/values/strings.xml` **and all 22 `values-*` locales**
-  (23 folders today). Use English text in the locales only if a translation is not available, and say so in the
-  commit.
+- Every new user-facing string goes into `ui/src/main/res/values/strings.xml` in English only; list its key in
+  `development/docs/TRANSLATIONS.md` for a translation agent (user decision, 2026-11-29).
 - No TVS code, assets or branding. Re-implement from the tables in these docs; never paste decompiled code.
 - `tools/fake_cluster.py` must learn each new family (decode, plus XOR) so the frames can be checked without a
   vehicle.

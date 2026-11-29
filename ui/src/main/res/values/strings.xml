@@ -675,4 +675,10 @@
     <string name="account_delete_cloud">Delete cloud data</string>
     <string name="account_delete_cloud_desc">Removes your RideLink backup from the server. This phone and your Google account are not touched.</string>
     <string name="backup_privacy">Only you can read your backup: it sits under your Google account in RideLink\'s Firebase project. Demo rides and this phone\'s update and log settings are not backed up.</string>
+    <string name="series_ntorq">Ntorq</string>
+    <string name="series_raider">Raider</string>
+    <string name="series_ronin">Ronin</string>
+    <string name="series_apache">Apache</string>
+    <string name="series_jupiter">Jupiter / Zest</string>
+    <string name="series_iqube">iQube</string>
 </resources>

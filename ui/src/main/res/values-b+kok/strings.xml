@@ -547,4 +547,10 @@
     <string name="chart_trend_desc">%1$s, चडांत चड %2$s %3$s.</string>
     <string name="chart_open_ride">ही राइड उगडात</string>
     <string name="chart_see_rides">ह्यो राइडी पळयात</string>
+    <string name="series_ntorq">Ntorq</string>
+    <string name="series_raider">Raider</string>
+    <string name="series_ronin">Ronin</string>
+    <string name="series_apache">Apache</string>
+    <string name="series_jupiter">Jupiter / Zest</string>
+    <string name="series_iqube">iQube</string>
 </resources>

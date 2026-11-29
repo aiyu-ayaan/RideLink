@@ -146,7 +146,7 @@ fun ConnectionPanel(
                     }
                     // Telemetry outlives the link, so waiting for the scooter must not show its last readings.
                     if (link is LinkState.Ready || demo) {
-                        val family = (detected?.takeIf { it.family == ClusterFamily.SMARTXONNECT } ?: settings.model ?: detected ?: ClusterModel.DEFAULT).family
+                        val family = ClusterModel.resolve(settings.model, detected).family
                         LiveStats(telemetry, family)
                     } else if (bikes.size > 1) {
                         Text(stringResource(R.string.panel_saved), style = MaterialTheme.typography.titleSmall, color = c.primary)

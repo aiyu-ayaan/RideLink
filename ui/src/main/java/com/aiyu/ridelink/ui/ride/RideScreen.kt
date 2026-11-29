@@ -141,7 +141,8 @@ fun RideScreen(vm: MainViewModel, onConnect: () -> Unit, onDisconnect: () -> Uni
     val care: CareViewModel = hiltViewModel()
     val careUi by care.ui.collectAsStateWithLifecycle()
     // Same rule as ClusterController.model: a display that proved it is SmartXonnect wins over the saved pick.
-    val family = (detected?.takeIf { it.family == ClusterFamily.SMARTXONNECT } ?: settings.model ?: detected ?: ClusterModel.DEFAULT).family
+    val model = ClusterModel.resolve(settings.model, detected)
+    val family = model.family
 
     // Re-check grants each time we come back from system settings.
     var refresh by remember { mutableIntStateOf(0) }
@@ -224,11 +225,12 @@ fun RideScreen(vm: MainViewModel, onConnect: () -> Unit, onDisconnect: () -> Uni
                 if (pLat != null && pLng != null) ParkedCard(pLat, pLng, settings.parkedAt, preciseOk) { askBluetooth.launch(preciseLocationPermissions) }
             }
             if (paired) CareCard(onOpenCare, care)
-            val showWeather = (weather != null && settings.showWeather) || (place != null && settings.showLocation)
-            AnimatedVisibility(showWeather, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-                WeatherCard(weather?.takeIf { settings.showWeather }, place?.takeIf { settings.showLocation })
+            val showWeather = settings.showWeather && model.hasTft
+            val showPlace = settings.showLocation && model.hasLocation
+            AnimatedVisibility((weather != null && showWeather) || (place != null && showPlace), enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+                WeatherCard(weather?.takeIf { showWeather }, place?.takeIf { showPlace })
             }
-            AnimatedVisibility(music != null && settings.showMusic, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+            AnimatedVisibility(music != null && settings.showMusic && model.hasMusic, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
                 music?.let { MusicCard(it) }
             }
     }

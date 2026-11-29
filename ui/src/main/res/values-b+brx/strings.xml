@@ -547,4 +547,10 @@
     <string name="chart_trend_desc">%1$s, बांसिन %2$s %3$s।</string>
     <string name="chart_open_ride">बे राइडखौ खेव</string>
     <string name="chart_see_rides">बे राइडफोरखौ नु</string>
+    <string name="series_ntorq">Ntorq</string>
+    <string name="series_raider">Raider</string>
+    <string name="series_ronin">Ronin</string>
+    <string name="series_apache">Apache</string>
+    <string name="series_jupiter">Jupiter / Zest</string>
+    <string name="series_iqube">iQube</string>
 </resources>

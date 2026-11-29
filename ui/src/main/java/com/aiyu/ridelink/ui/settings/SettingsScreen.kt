@@ -76,6 +76,7 @@ import com.aiyu.ridelink.core.ble.LinkState
 import com.aiyu.ridelink.core.display.DisplayTemplate
 import com.aiyu.ridelink.core.phone.RejectMessage
 import com.aiyu.ridelink.core.protocol.ClusterModel
+import com.aiyu.ridelink.core.protocol.Series
 import com.aiyu.ridelink.core.settings.AppLocale
 import com.aiyu.ridelink.core.settings.Settings
 import kotlinx.coroutines.delay
@@ -145,6 +146,16 @@ private val ClusterModel.label
         ClusterModel.NTORQ_N251 -> R.string.model_n251
         ClusterModel.NTORQ_U458 -> R.string.model_u458
         ClusterModel.NTORQ_U377 -> R.string.model_u377
+    }
+
+private val Series.label
+    get() = when (this) {
+        Series.NTORQ -> R.string.series_ntorq
+        Series.RAIDER -> R.string.series_raider
+        Series.RONIN -> R.string.series_ronin
+        Series.APACHE -> R.string.series_apache
+        Series.JUPITER -> R.string.series_jupiter
+        Series.IQUBE -> R.string.series_iqube
     }
 
 @Composable
@@ -292,7 +303,8 @@ fun SettingsScreen(
             if (s.overSpeedAlert) {
                 item { OverSpeedSlider(s.overSpeedKmh, vm::setOverSpeedKmh) }
             }
-            item { SwitchRow(R.string.settings_social, R.string.settings_social_hint, s.showSocial, vm::setShowSocial) }
+            val caps = ClusterModel.resolve(s.model, detected).capabilities
+            if (caps.socialCounts) item { SwitchRow(R.string.settings_social, R.string.settings_social_hint, s.showSocial, vm::setShowSocial) }
             item { SwitchRow(R.string.settings_message_alerts, R.string.settings_message_alerts_hint, s.messageAlerts, vm::setMessageAlerts) }
             if (s.messageAlerts) {
                 item { SwitchRow(R.string.settings_message_text, R.string.settings_message_text_hint, s.messageText, vm::setMessageText) }
@@ -303,9 +315,9 @@ fun SettingsScreen(
                     }
                 }
             }
-            item { SwitchRow(R.string.settings_weather, R.string.settings_weather_hint, s.showWeather, vm::setShowWeather) }
-            item { SwitchRow(R.string.settings_location, R.string.settings_location_hint, s.showLocation, vm::setShowLocation) }
-            item { SwitchRow(R.string.settings_music, R.string.settings_music_hint, s.showMusic, vm::setShowMusic) }
+            if (caps.weather) item { SwitchRow(R.string.settings_weather, R.string.settings_weather_hint, s.showWeather, vm::setShowWeather) }
+            if (caps.location) item { SwitchRow(R.string.settings_location, R.string.settings_location_hint, s.showLocation, vm::setShowLocation) }
+            if (caps.music) item { SwitchRow(R.string.settings_music, R.string.settings_music_hint, s.showMusic, vm::setShowMusic) }
             // Only the SmartXonnect LCD (Race XP) has these.
             if ((s.model ?: detected)?.family == ClusterFamily.SMARTXONNECT) {
                 item { Section(R.string.settings_sx_title) }
@@ -472,12 +484,15 @@ fun SettingsScreen(
                     modifier = Modifier.selectable(selected = auto, role = Role.RadioButton) { vm.setModel(null) },
                 )
             }
-            items(ClusterModel.entries) { m ->
+            ClusterModel.entries.groupBy { it.series }.forEach { (series, models) ->
+                item(key = "series_${series.name}") { Section(series.label) }
+                items(models, key = { it.name }) { m ->
                 ListItem(
                     headlineContent = { Text(stringResource(m.label)) },
                     leadingContent = { RadioButton(selected = s.model == m, onClick = null) },
                     modifier = Modifier.selectable(selected = s.model == m, role = Role.RadioButton) { vm.setModel(m) },
                 )
+                }
             }
 
                 }
