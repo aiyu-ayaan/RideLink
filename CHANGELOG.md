@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.2.1](https://github.com/aiyu-ayaan/RideLink/compare/v1.2.0...v1.2.1) (2026-11-29)
+
+### Features
+
+* Add JavaScript and TypeScript snippets for Next.js
+
+### Bug fixes
+
+* Show the fuel gauge with the same bars as the display
+
+### Other changes
+
+* Ui(Settings) : Let the rider set the fuel gauge bar count
+* Fix(Protocol) : Size each fuel gauge from the TVS manuals, show min(step, bars)
+* Fix(Raider) : Show the Raider fuel gauge as one bar per step, out of 6
+* Docs(Protocol) : Document fuel steps, the 5-bar gauge and percent displays
+* Ui(Ride) : Show fuel as bars of 5, or % on percent displays
+* Fix(Protocol) : Map fuel steps to the display's 5-bar gauge per model
+* Ci(Release) : Show the latest release on the site when docs cannot be pushed
+* Docs(Website) : Point the site at v1.2.0
+
 ## [1.2.0](https://github.com/aiyu-ayaan/RideLink/compare/v1.1.0...v1.2.0) (2026-11-29)
 
 ### 🏍️ More TVS vehicles
