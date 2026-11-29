@@ -130,5 +130,16 @@ object ManeuverIcon {
         }
     }.map { "maneuver_$it" }
 
+    private val SUFFIX = Regex("""(_(\d+(dp|px)?|black|white|dark|light|night|day|vd|v\d+|rtl|ltr|filled|outline))+$""")
+
+    /**
+     * A Maps drawable entry found by scanning (MapsTurnIcons fallback) to the `maneuver_*` form [maneuverFor] reads:
+     * `ic_maneuver_turn_normal_left_24_white` -> `maneuver_turn_normal_left`. Null when it is not a maneuver drawable.
+     */
+    fun canonicalName(entry: String): String? {
+        val at = entry.indexOf("maneuver_").takeIf { it >= 0 } ?: return null
+        return entry.substring(at).replace(SUFFIX, "").takeIf { it.length > "maneuver_".length }
+    }
+
     private fun ch(p: Int, shift: Int) = (p ushr shift) and 0xFF
 }

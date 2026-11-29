@@ -91,7 +91,7 @@
 - [ ] U388 and TVS X: blocked by the access-control challenge; say so in the README (no plan) (#59)
 
 ## Later
-- [ ] Turn arrow fallback if a Maps update renames its `maneuver_*` drawables (Console note then says `0 Maps icons`) (#66)
+- [x] Turn arrow fallback: when the `maneuver_*` names do not resolve, Maps drawables are scanned for renamed ones (#66)
 - [x] Optional Google sign-in (Firebase Auth) with skippable welcome screen
 - [x] Firestore cloud backup: WorkManager schedule (manual/daily/weekly/monthly, Wi-Fi only), Back up now,
       incremental by hash, conflict choice (merge / use cloud / use phone), restore, delete; Firebase Analytics on
