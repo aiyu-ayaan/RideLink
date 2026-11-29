@@ -495,6 +495,8 @@ fun SettingsScreen(
                     supportingContent = {
                         Column {
                             Text(stringResource(R.string.model_auto_using, stringResource((detected ?: ClusterModel.DEFAULT).label)))
+                            // Auto never XORs (issue #22): these two displays need the frame key their pick brings.
+                            Text(stringResource(R.string.model_auto_xor_hint), color = MaterialTheme.colorScheme.tertiary)
                             // Raw 5A 11 bytes, to match against the TVS VehicleId table (38 = U577 premium, 39 = U812).
                             val code = telemetry.vehicleModel
                             if (code != null) {
