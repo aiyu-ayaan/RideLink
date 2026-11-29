@@ -1,5 +1,7 @@
 # Apache family
 
+**Status (2026-11-29): implemented** (phase 3), byte layouts in `PROTOCOL.md` ("Apache … and Ronin"). Legacy RR310 / RTR 310 status bytes resolved: U399 [15] missed SMS, [16] voice assist, [17] crash, [18] 0; U400 [15] calling state, [16] voice assist. Owner logs still wanted.
+
 Byte indexes 0-based. Labels: Observed / Inferred / Unknown.
 
 ## Models and stacks

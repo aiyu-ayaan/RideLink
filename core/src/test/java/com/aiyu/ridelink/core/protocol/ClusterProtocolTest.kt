@@ -456,4 +456,69 @@ class ClusterProtocolTest {
         assertEquals(ClusterModel.RAIDER, ClusterModel.resolve(ClusterModel.RAIDER, ClusterModel.NTORQ_SMARTXONNECT))
         assertEquals(ClusterModel.RAIDER, ClusterModel.resolve(ClusterModel.RAIDER, ClusterModel.NTORQ_U577_PREMIUM))
     }
+
+    // Apache and Ronin (APACHE.md, RONIN.md).
+
+    @Test fun apacheStatusFrames() {
+        assertEquals("5b 4a 35 78 00 00 09 05 07 00 00 04 04 0b 1a 00 00 00 00 ff", hex(ClusterProtocol.status(ClusterModel.APACHE_U796, status)))
+        assertEquals("5b 4a 35 78 00 02 09 05 07 01 00 00 04 0b 1a 00 00 00 00 ff", hex(ClusterProtocol.status(ClusterModel.APACHE_RR310, status)))
+        val onCall = status.copy(callState = ClusterProtocol.CallState.ACCEPTED)
+        assertEquals("5b 4a 35 78 00 02 09 05 07 01 00 00 04 0b 1a 01 00 00 00 ff", hex(ClusterProtocol.status(ClusterModel.APACHE_RTR310, onCall)))
+        assertEquals(1, ClusterProtocol.status(ClusterModel.APACHE_U797, onCall)[18].toInt())
+        assertEquals(1, ClusterProtocol.status(ClusterModel.APACHE_N597, onCall)[15].toInt())
+    }
+
+    @Test fun roninStatusFrame() {
+        assertEquals("5b 4a 34 78 00 00 09 05 07 01 00 00 04 0b 1a 00 00 00 00 ff", hex(ClusterProtocol.status(ClusterModel.RONIN, status)))
+        assertEquals(listOf(0, 1, 2, 3, 4), listOf(20, 40, 60, 80, 81).map(ClusterProtocol::roninBattery))
+    }
+
+    @Test fun apacheNavigationIsChecksummedThenXored() {
+        val m = ClusterModel.APACHE_U449
+        val (control, text) = ClusterProtocol.navigation(m, ClusterProtocol.NavStep(300, 600, 70_000, Maneuver.RIGHT, ""))
+        assertEquals("5a 4e 01 2c 00 0a 01 11 70 0a 01 01 00 00 01 00 00 00 00 ff", hex(control))
+        assertEquals("Turn right", String(text, 2, 10, Charsets.US_ASCII))
+        val wire = FrameCrypto.encode(m, control)
+        assertEquals(hex(FrameCrypto.xor(ClusterProtocol.checksummed(control), 0xEB)), hex(wire))
+        assertEquals(hex(ClusterProtocol.checksummed(control)), hex(FrameCrypto.decode(m, wire)))
+        // Status frames get the XOR but no checksum.
+        val st = ClusterProtocol.status(m, status)
+        assertEquals(hex(FrameCrypto.xor(st, 0xEB)), hex(FrameCrypto.encode(m, st)))
+        assertEquals(9, m.pictogram(Maneuver.U_TURN))
+        // N597 receives plain frames.
+        assertTrue(FrameCrypto.decode(ClusterModel.APACHE_N597, st) === st)
+    }
+
+    @Test fun apacheNavigationStages() {
+        val m = ClusterModel.APACHE_RR310
+        fun nav(man: Maneuver, d: Int, left: Int = 5_000, stopped: Boolean = false) =
+            ClusterProtocol.navigation(m, ClusterProtocol.NavStep(d, 600, left, man, "", stopped))
+        assertEquals(3, nav(Maneuver.LEFT, 40)[0][14].toInt())
+        assertEquals(4, nav(Maneuver.RIGHT, 40)[0][14].toInt())
+        assertEquals(5, nav(Maneuver.LEFT, 1_500)[0][14].toInt())
+        assertEquals(1, nav(Maneuver.LEFT, 0)[0][3].toInt())
+        val arrived = nav(Maneuver.DESTINATION, 0, left = 10)[0]
+        assertEquals(ClusterProtocol.APACHE_ARRIVED_ARROW, arrived[9].toInt())
+        assertEquals(0, arrived[11].toInt())
+        assertTrue(nav(Maneuver.LEFT, 100, stopped = true).isEmpty())
+    }
+
+    @Test fun roninNavigationUsesTvsShortCodes() {
+        val m = ClusterModel.RONIN
+        val (control, _) = ClusterProtocol.navigation(m, ClusterProtocol.NavStep(40, 60, 500, Maneuver.LEFT, ""))
+        assertEquals("5a 4e 00 32 00 01 00 01 f4 00 01 01 00 00 03 00 00 00 00 ff", hex(control))
+        val straight = ClusterProtocol.navigation(m, ClusterProtocol.NavStep(2_000, 60, 5_000, Maneuver.STRAIGHT, ""))[0]
+        assertEquals(7, straight[9].toInt())
+        assertEquals(5, straight[14].toInt())
+        assertEquals(15, m.pictogram(Maneuver.SLIGHT_LEFT))
+        assertEquals(41, m.pictogram(Maneuver.U_TURN))
+        assertEquals(68, m.pictogram(Maneuver.ROUNDABOUT))
+        assertEquals(hex(FrameCrypto.xor(ClusterProtocol.checksummed(control), 0xEB)), hex(FrameCrypto.encode(m, control)))
+        assertEquals(null, m.mtu)
+    }
+
+    @Test fun apacheTextLineHasTheFeedbackPair() {
+        assertEquals("5b 4c 00 00 48 49", hex(ClusterProtocol.customLine1("HI", ClusterModel.APACHE_U796)).take(17))
+        assertEquals("5b 4c 48 49", hex(ClusterProtocol.customLine1("HI", ClusterModel.RONIN)).take(11))
+    }
 }

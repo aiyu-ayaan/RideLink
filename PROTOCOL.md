@@ -440,6 +440,35 @@ Full research: development/docs/vehicles/RAIDER.md. Picked by hand (Settings -> 
 - From the display: `5A 10` speed [2], odometer [3..5], fuel [6], average [7], top [9], switch [11] (bit 7 is a
   flag, the low bits are the call buttons), average mileage [13], trip [14..15], RPM [16..17]; `5A 11` gear [5].
 
+## Apache (vehicles 23, 31, 32, 33, 35, 36, 42) and Ronin (25)
+Full research: development/docs/vehicles/APACHE.md, RONIN.md. Picked by hand.
+
+- Frame XOR (`FrameCrypto.encode`, INVENTORY.md section 5): RR310 / RTR 310 / U796 / U797 0xEA both ways, N597 0xEA
+  to the display and plain back, U449 / U469 / Ronin 0xEB both ways. Navigation frames (`5A 4E`, `5B 4F`) get the
+  checksum in byte 18 first (`TVSMMapActivity.writeDataForU368` / `U399` / `U400` / `U449`,
+  `ApacheMobileToCluster.addChecksumWriteEncryptedData`), so the nav text holds 16 characters.
+- Apache status: RR310 (`U399DataSenderToCluster.sendMobileData`) `netBatt overspeed 00 02 hour min sec ampm(PM 1)
+  missed 00 d m yy missedSms voiceAssist crash 00 FF`; RTR 310 (`U400SenderDataToCluster.sendMobileData`) the same
+  head with `callStatus voiceAssist 00 00`; unified (`BlePacketsProvider.sendApacheMobileData`) `netBatt overspeed
+  00 00 hour min sec ampm(AM 1) missed netType d m yy` + N597 `call va 00 00`, U449 / U469 `00 va 00 00`, U796 /
+  U797 `00 va 00 call`. Battery 0..5 (`getIceBatteryLevel`). RideLink sends missed SMS, voice assist and crash 0.
+- Ronin status (`U368SendDataToCluster.sendMobileData`, 12 h branch): `netBatt overspeed 00 smsSent hour min sec
+  ampm(PM 1) missed 00 d m yy missedSms voiceAssist crash 00 FF`, battery 0..4 (`getU368BatteryLevel`: ≤20 % 0,
+  ≤40 1, ≤60 2, ≤80 3, else 4).
+- Apache navigation (`BleNavigationSendData.sendApacheNavigationDataToCluster`): `5A 4E dist(2, 0 sent as 1)
+  etaMin(2) left(3) arrow lines status unit alert prefix 00 00 00 00 FF` + `5B 4F <text>`; prefix 1 turn ahead,
+  3 / 4 left / right under 65 m, 5 straight or over 1 km; arrival (stopped or ≤ 20 m left) arrow 34 and status 0.
+  Arrows: `getIceClusterPictogramId` (the U812 table, U-turn 9).
+- Ronin navigation (`TVSMMapActivity.U368sendNavigationData`): `5A 4E dist(2, 50 m steps) etaMin(2) left(3) code
+  lines 01 00 00 stage 00 00 00 chk FF` + `5B 4F`; code = TVS short-instruction code from
+  `res/en_tvs_short_instuctions.json` (left 0, sharp left 1, keep left 2, right 3, sharp right 4, keep right 5,
+  slight left 15, slight right 16, U-turn 41, destination 8, roundabout exits 65..71, straight 7); stage 1 / 3 / 4 /
+  5 / 8 as Apache, 8 = arrived. Both resent every 2.2 s (stock 500 ms).
+- Custom line 1: Apache `5B 4C 00 <feedbackId 0> <text> FF` (`sendMobileData5`); Ronin plain `5B 4C <text> FF`.
+- From the display (`com.tvs.bike.core.protocol.apache`; Ronin `U368ClusterDataManager` uses the same 5A 10 with the
+  ignition flag in [11] bit 7): `5A 10` as the Raider; `5A 11` gear [5], vehicle mode [17]; `5A 12` lean angle [2],
+  cruising range [3..4]; `5A 16` lap number [5], best lap min [6] s [7] cs [8].
+
 ## Bike families (VehicleId from TVS account, stored in prefs `VehicleId`)
 
 | Variant | BikeTypes (VehicleId) | Service class | Receiver |

@@ -100,20 +100,39 @@ enum class ClusterModel(
     NTORQ_U377(45, ClusterFamily.JUPITER),
 
     /** Raider 125 (RAIDER.md). Frame XOR depends on the firmware date in the BLE name, see [FrameCrypto.encode]. */
-    RAIDER(29, ClusterFamily.N360, mtu = 137);
+    RAIDER(29, ClusterFamily.N360, mtu = 137),
+
+    /**
+     * Apache (APACHE.md). RR310 / RTR 310 run the legacy U399 / U400 senders (MTU 141); the others the unified
+     * ApacheBleService. Keys: BleEngine.writeCharacteristicToCentral / receive switch, legacy writeData methods.
+     */
+    APACHE_RR310(23, ClusterFamily.APACHE, txXor = 0xEA, rxXor = 0xEA, mtu = 141),
+    APACHE_RTR310(33, ClusterFamily.APACHE, txXor = 0xEA, rxXor = 0xEA, mtu = 141),
+    APACHE_U449(31, ClusterFamily.APACHE, txXor = 0xEB, rxXor = 0xEB),
+    APACHE_U469(32, ClusterFamily.APACHE, txXor = 0xEB, rxXor = 0xEB),
+    APACHE_U796(35, ClusterFamily.APACHE, txXor = 0xEA, rxXor = 0xEA),
+    APACHE_U797(36, ClusterFamily.APACHE, txXor = 0xEA, rxXor = 0xEA),
+    APACHE_N597(42, ClusterFamily.APACHE, txXor = 0xEA),
+
+    /** Ronin (RONIN.md): legacy U368 stack only, every frame XOR 0xEB, no MTU request. */
+    RONIN(25, ClusterFamily.RONIN, txXor = 0xEB, rxXor = 0xEB, mtu = null);
 
     /** Mappls turn id to cluster arrow id, per BleNavigationDataSourceImp. */
     fun pictogram(m: Maneuver): Int = when (this) {
-        // The U577 tables have no roundabout exits; they get the plain roundabout arrow.
         RAIDER -> RAIDER_TABLE[m.mappls] ?: 0
+        // TVS short-instruction codes (en_tvs_short_instuctions.json), as U368sendNavigationData sends them.
+        RONIN -> RONIN_TABLE[m] ?: m.mappls
+        // The U577 tables have no roundabout exits; they get the plain roundabout arrow.
         NTORQ_U577_BASE -> BASE_U577[m.mappls] ?: BASE_U577[Maneuver.ROUNDABOUT.mappls].takeIf { m.isRoundabout } ?: 5
         // Stock app parses the premium table value as hex: "10" becomes 0x10.
         NTORQ_U577_PREMIUM -> (PREMIUM_U577[m.mappls] ?: PREMIUM_U577[Maneuver.ROUNDABOUT.mappls].takeIf { m.isRoundabout } ?: 64)
             .toString().toInt(16)
+        // Apache: BleNavigationDataSourceImp.getIceClusterPictogramId, the U812 table except the U-turn (6 -> 9).
+        else -> if (family == ClusterFamily.APACHE && m == Maneuver.U_TURN) 9
         // U716 is not in any stock nav table; it falls back to the U812 one. The SmartXonnect LCD (2026 Race XP) draws
         // this table too: on the rider's display 0, 1 and 2 drew the left arrows, 7 a keep-left arrow and 3, 4, 5, 15,
         // 16, 41, 72 (the raw codes stock's legacy screen sends) drew nothing (2026-11-06).
-        else -> NEW_NTORQ[m.mappls] ?: 0
+        else NEW_NTORQ[m.mappls] ?: 0
     }
 
     /**
@@ -239,6 +258,11 @@ enum class ClusterModel(
         private val RAIDER_TABLE = mapOf(
             0 to 0, 1 to 1, 2 to 2, 3 to 10, 4 to 11, 5 to 12, 6 to 9, 7 to 57, 8 to 22, 15 to 2, 16 to 12,
             65 to 27, 66 to 28, 67 to 29, 68 to 48, 69 to 31, 70 to 32, 71 to 33,
+        )
+        /** Ronin: the TVS short-instruction codes where they differ from the Mappls id; straight is 7 in stock. */
+        private val RONIN_TABLE = mapOf(
+            Maneuver.SLIGHT_LEFT to 15, Maneuver.SLIGHT_RIGHT to 16, Maneuver.U_TURN to 41, Maneuver.FORK_LEFT to 2,
+            Maneuver.FORK_RIGHT to 5,
         )
         private val PREMIUM_U577 = mapOf(0 to 0, 1 to 1, 2 to 2, 3 to 10, 4 to 11, 5 to 12, 6 to 9, 7 to 57, 8 to 22, 15 to 7, 16 to 17, 68 to 48)
         private val BASE_U577 = mapOf(0 to 6, 1 to 12, 2 to 10, 3 to 7, 4 to 13, 5 to 11, 6 to 15, 7 to 5, 8 to 2, 15 to 19, 16 to 20, 68 to 45)

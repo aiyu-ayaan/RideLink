@@ -1,5 +1,7 @@
 # TVS Ronin (vehicle 25, internal U368)
 
+**Status (2026-11-29): implemented** (phase 3), byte layouts in `PROTOCOL.md` ("Apache … and Ronin"). Navigation codes are the TVS short-instruction codes from `res/en_tvs_short_instuctions.json`; RX follows the Apache layout until a Ronin log confirms it (issue #54).
+
 Byte indexes 0-based. Labels: Observed / Inferred / Unknown.
 
 ## Which stock code runs it

@@ -40,6 +40,10 @@ object FrameCrypto {
             did(frame) in RAIDER_MUSIC_DIDS || legacyFirmware -> xor(frame, RAIDER_KEY)
             else -> frame
         }
+        // Navigation frames get the checksum first (TVSMMapActivity.writeDataForU368 / U399 / U400 / U449,
+        // ApacheMobileToCluster.addChecksumWriteEncryptedData).
+        ClusterFamily.APACHE, ClusterFamily.RONIN ->
+            xor(if (did(frame) in NAV_DIDS && frame.size == ClusterProtocol.FRAME_SIZE) ClusterProtocol.checksummed(frame) else frame, model.txXor)
         else -> xor(frame, model.txXor)
     }
 
