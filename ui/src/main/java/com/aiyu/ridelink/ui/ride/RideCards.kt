@@ -195,13 +195,13 @@ internal val DisplayTelemetry.hasRideData
  * send `5A 19` (the 2026 Race XP LCD sends only 5A 10/11/16/18; stock reads mileage from 5A 19 [8] only for the
  * U566 / U445B themes) get the fuel-log mileage [logKmpl] instead, and no range tile.
  */
-/** Fuel as the display shows it: lit bars of its 5-bar gauge, or a percentage on RR310 / RTR 310 / Ronin. */
+/** Fuel as the display shows it: lit bars of its gauge, or a percentage on RR310 / RTR 310 / Ronin. */
 @Composable
 internal fun fuelTile(t: DisplayTelemetry, model: ClusterModel): TileSpec =
     if (model.fuelPercent) TileSpec(stringResource(R.string.ride_fuel), t.fuelPercent(model)?.toString(), "%")
     else TileSpec(
         stringResource(R.string.ride_fuel),
-        t.fuelGauge(model)?.let { "$it/${ClusterModel.FUEL_GAUGE_BARS}" },
+        t.fuelGauge(model)?.let { "$it/${model.fuelGaugeBars}" },
         stringResource(R.string.detail_fuel_unit),
     )
 

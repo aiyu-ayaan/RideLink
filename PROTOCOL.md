@@ -314,6 +314,8 @@ Raider (`RaiderSpeedOMeter1.getFuelLevel`) and Apache (`U449DataParser`, `& 15`)
 The value is a **step, not a bar count**: the display counts 0..6 and draws a 5-bar gauge. `ImageUtils.getFuelDrawable`
 maps 0 -> empty, 1..2 -> 1 bar, 3 -> 2, 4 -> 3, 5 -> 4, 6 -> 5 (full). The Zest U714 (vehicle 40) counts 0..7:
 0..1 -> empty, 2 -> 1 ... 5 -> 4, 6..7 -> 5. The same split names the levels in `TextUtils.getFuelLevelStatus`.
+That 5-bar picture is the stock app's own drawing. The Raider LCD draws its own gauge with one segment per step
+(up to 6): a Raider 125 (issue #19) sent `13` and lit 3 segments. RideLink shows the Raider as step / 6.
 RR310 / RTR 310 (`U399DataParser` / `U400DataParser`, `& 255`, shown with "%") and Ronin (`U368DataParser`)
 send a fuel **percentage** instead. Stock low-fuel rule (`N251ClusterDataReceiver`, `N360ClusterDataReceiver`):
 step <= 1 broadcasts `ACTION_LOW_FUEL_ALERT` (petrol pump dialog), step > 1 clears it. RideLink: `DisplayTelemetry.fuelBars`

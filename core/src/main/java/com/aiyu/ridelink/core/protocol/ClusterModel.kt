@@ -253,24 +253,29 @@ enum class ClusterModel(
     val fuelPercent: Boolean get() = this == RONIN || this == APACHE_RR310 || this == APACHE_RTR310
 
     /**
-     * Bars lit on the display's [FUEL_GAUGE_BARS]-bar gauge for a raw fuel step (DisplayTelemetry.fuelBars).
-     * The display counts 0..6 (Zest U714: 0..7) and draws 5 bars: ImageUtils.getFuelDrawable maps
-     * 0 -> empty, 1..2 -> 1, 3 -> 2, 4 -> 3, 5 -> 4, 6 -> 5; on U714 0..1 -> empty, 2 -> 1 ... 5 -> 4, 6..7 -> 5.
+     * Bars on this display's fuel gauge. The Raider LCD draws one segment per step, up to 6: a rider's Raider 125
+     * (issue #19) lit 3 segments for step 3. The others follow the stock app's 5-bar gauge (ImageUtils.getFuelDrawable).
+     * shortcut: Apache gauges follow the stock 5-bar drawable, confirm against a photo of the display.
+     */
+    val fuelGaugeBars: Int get() = if (this == RAIDER) 6 else 5
+
+    /**
+     * Bars lit on the display's [fuelGaugeBars]-bar gauge for a raw fuel step (DisplayTelemetry.fuelBars).
+     * The display counts 0..6 (Zest U714: 0..7). Raider: bars = step. Others draw 5 bars: ImageUtils.getFuelDrawable
+     * maps 0 -> empty, 1..2 -> 1, 3 -> 2, 4 -> 3, 5 -> 4, 6 -> 5; on U714 0..1 -> empty, 2 -> 1 ... 5 -> 4, 6..7 -> 5.
      * Steps past the top are not a reading (stock draws them empty): null.
      */
     fun gaugeBars(step: Int): Int? = when {
-        this == ZEST_U714 -> if (step in 0..7) (step - 1).coerceIn(0, FUEL_GAUGE_BARS) else null
-        step in 0..6 -> if (step <= 1) step else step - 1
-        else -> null
+        this == ZEST_U714 -> if (step in 0..7) (step - 1).coerceIn(0, 5) else null
+        step !in 0..6 -> null
+        this == RAIDER -> step
+        else -> if (step <= 1) step else step - 1
     }
 
     /** One of the Ntorq models, the only ones [detect] can recognise from frames (INVENTORY.md section 6). */
     val isNtorq: Boolean get() = series == Series.NTORQ
 
     companion object {
-        /** Bars on every fuel gauge the stock app draws (ic_fuel_1 .. ic_fuel_5). */
-        const val FUEL_GAUGE_BARS = 5
-
         /** A model saved by name (DataStore, garage.db, cloud backup); null = Auto for a name a newer app wrote. */
         fun byName(name: String?): ClusterModel? = name?.let { runCatching { valueOf(it) }.getOrNull() }
 

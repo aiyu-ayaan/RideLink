@@ -79,7 +79,7 @@ data class DisplayTelemetry(
         if (model.family == ClusterFamily.JUPITER) it else it and 0x0F
     }
 
-    /** Bars lit on the display's 5-bar gauge (ClusterModel.gaugeBars), the number a rider sees. */
+    /** Bars lit on the display's fuel gauge (ClusterModel.gaugeBars), the number a rider sees. */
     fun fuelGauge(model: ClusterModel): Int? = fuelBars(model)?.let(model::gaugeBars)
 
     /** Fuel percent on [ClusterModel.fuelPercent] displays (Ronin, RR310, RTR 310), else null. */
