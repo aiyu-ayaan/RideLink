@@ -47,6 +47,31 @@ match. No change needed; the full stock table also covers 12>10, 14>10, 17>1, 18
   RFCOMM) next to `ClusterLink`; the SPP frame format is in `SppSendDataToCluster` and `N251SppsendNavigationData`
   (not yet read).
 
+## Classic Bluetooth (SPP) protocol, vehicle 8 and non-TI vehicle 9 (research 2026-11-29, issue #34)
+
+Observed in `BluetoothSppService`, `BluetoothSPP`, `SppSendDataToCluster`, `TVSMMapActivity.N251SppsendNavigationData`,
+`SampleGattAttributes`:
+
+- Link: RFCOMM socket. Bonded device: `createRfcommSocketToServiceRecord(SERVICE_UUID_N251_SPP)` (a server secret;
+  Inferred to be the standard SPP UUID `00001101-0000-1000-8000-00805F9B34FB`); not bonded: hidden
+  `createRfcommSocket(1)` (channel 1). The read loop takes whatever `InputStream.read` returns (1024-byte buffer)
+  as one ASCII message.
+- Frames are **ASCII strings, no terminator**, fields separated by `#` (`MqttTopic.MULTI_LEVEL_WILDCARD`), written
+  with `BluetoothSPP.send(str.getBytes())`:
+
+| Prefix | Layout | Source |
+|---|---|---|
+| `M#` | `M#<signal dBm>#<battery %>#<new missed calls>` (signal = `gsmSignalStrength * 2 - 113`, 110 without a SIM) | `SppSendDataToCluster.sendMobileData`, `sendDataAfterCall` |
+| `N1#` | `N1#<rider name>#<hh><mm><ss><0 AM / 01 PM>#<overspeed limit, 120 when off>#` (hour 12 h, two digits) | `sendMobileData` (`NAME_DATA`) |
+| `N2##` | `N2##<hh><mm><ss><ampm>#<overspeed>#…` (rest of the line not read) | `sendMobileData` |
+| `H#` | `H#<place name>##` | `sendMobileData` (`CITY_DATA`) |
+| `G#` | turn: `G#<instruction>#<distance, 50 m steps>#<After / For>#<distance left m>#<minutes left>`; under 65 m `G#<instruction>##<- <- <-#<left>#<min>` (`-> -> ->` for right); over 1 km `G#Stay Same Rd#<d>#For#…`; arrived `G#You Arrived###<left>#<min>` | `N251SppsendNavigationData` |
+| `C` | `C<caller name or number>#` | `BluetoothSPP` call receiver |
+| `I` | `I<SMS sender>#` | `BluetoothSPP` SMS receiver |
+
+- Display -> phone: one-letter prefixes (`A` speed, `O` odometer, `F` fuel segments, `C` distance to empty, `P` gear,
+  `R` RPM, `Y` disconnect call, `B` location tag …, `SampleGattAttributes.RECEIVE_PREFIX_*`); value layout not read.
+
 ## Detection hazard
 
 `ClusterModel.detect()` maps `5A 16` / `5B 42` to SmartXonnect and `5A 29` / `5A 6B` to U577 premium. Apache sends
