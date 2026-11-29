@@ -51,7 +51,7 @@ class RideNotificationListener : NotificationListenerService() {
             sbn.packageName == MapsNotificationParser.MAPS_PACKAGE -> {
                 val sub = extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()
                 // Maps names only the street; the turn direction is in the large icon.
-                val turn = runCatching { turnIcons.classify(n.getLargeIcon()) }.getOrNull()
+                val turn = runCatching { turnIcons.classify(n.getLargeIcon(), n.smallIcon) }.getOrNull()
                 val step = MapsNotificationParser.parse(title, text, sub, turn?.maneuver)
                 if (step == null) {
                     noteOnce("Maps not parsed: title=$title | text=$text | sub=$sub")

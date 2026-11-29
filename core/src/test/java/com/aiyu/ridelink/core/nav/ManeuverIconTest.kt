@@ -59,4 +59,12 @@ class ManeuverIconTest {
         assertEquals(Maneuver.DESTINATION, ManeuverIcon.maneuverFor("maneuver_destination_right"))
         assertEquals(Maneuver.STRAIGHT, ManeuverIcon.maneuverFor("maneuver_merge_left"))
     }
+
+    @Test fun canonicalNameReadsRenamedDrawables() {
+        assertEquals("maneuver_turn_normal_left", ManeuverIcon.canonicalName("ic_maneuver_turn_normal_left_24_white"))
+        assertEquals("maneuver_roundabout_enter_and_exit_cw_u_turn", ManeuverIcon.canonicalName("maneuver_roundabout_enter_and_exit_cw_u_turn"))
+        assertEquals(Maneuver.SHARP_RIGHT, ManeuverIcon.maneuverFor(ManeuverIcon.canonicalName("nav_maneuver_turn_sharp_right_vd")!!))
+        assertNull(ManeuverIcon.canonicalName("ic_turn_on_location"))
+        assertNull(ManeuverIcon.canonicalName("maneuver_"))
+    }
 }

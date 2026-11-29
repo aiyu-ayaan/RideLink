@@ -92,9 +92,22 @@ No music frames, no social counts and no weather screen in the Ronin sender. Obs
 `U368DataParser` reads (field getters, positions within the frame being parsed): speed [2], gear [5], fuel % [6],
 engine temperature [8], battery voltage [11], average mileage [13], ABS MIL [13], plus clutch, brake, electric-start
 switch, ABS, engine-start and sensor statuses, cruising range, lap times, 0-60 and 0-100 times, G-force and crash
-detection. Observed (getter names and indexes). Which DID each getter applies to is **Unknown**: read
-`U368ClusterDataManager` dispatch and `U368DataParser` constructor. These positions match the Apache
-`5A 10` / `5A 11` / `5A 18` classes (APACHE.md), so the Apache layout is the working hypothesis.
+detection. Observed (getter names and indexes).
+
+DID dispatch (`U368DataParser.getParsedData`, switch on byte 1; `U368ClusterDataManager.setReceivedData` feeds it).
+Observed:
+
+| DID | Fields |
+|---|---|
+| `5A 10` | speed [2], odometer [3..5] / 10, fuel **percent** [6], average speed [7], mileage [8], top speed [9], throttle [10] / 2, switch / call [11] (bit 7 location tag, bit 2 voice assistant), 0-60 [12] / 10, average mileage [13], trip F [13..15], RPM [16..17] |
+| `5A 11` | gear = low hex digit of [5], vehicle model [9] (`0xC4` Apache, `0xB3` HEV, `0xA1` NTORQ, `0xA2` EV, `0x0A` R&D), ride mode [17] & 0x0F (values above 3 keep the last one), engine temp, intake temp, MIL / ABS codes, tell-tales |
+| `5A 12` | lean angle [2], cruising range [3..4], trip distance [8..9] / 10, torque, wheelie offset |
+| `5A 16` | lap time [2..4], lap number [5], best lap [6..8], best lap number [9], lap trigger [10] |
+| `5A 18` | manifold and barometric pressure, intake / engine temp, injection time and volume, battery voltage / 10, run time |
+| `5A 19` | trip A [5..6] / 10 km, trip A mileage [7], trip B [8..9] / 10 km, trip B mileage [10], distance to empty [11..12] |
+
+RideLink reads these for the Ronin (`DisplayTelemetry.merge`, `ClusterFamily.RONIN`). Its fuel is a percentage, so
+no bars are shown until a log shows the gauge. Still Unconfirmed on a real Ronin (#54).
 
 ## What RideLink needs for the Ronin
 

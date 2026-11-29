@@ -73,6 +73,9 @@ data class DisplayTelemetry(
      * hex digit); the high nibble is the backlight on the U445B / U566 themes. JupiterSpeedOMeter1 stores the whole byte.
      */
     fun fuelBars(family: ClusterFamily): Int? = fuelLevel?.let {
+        // Ronin [6] is a fuel percentage (U368DataParser.getFuelLevelPercentage), not bars.
+        // shortcut: no bars for the Ronin, map percent to its gauge once a log shows how many bars it draws.
+        if (family == ClusterFamily.RONIN) return null
         // shortcut: Raider (legacy N251-style receiver) assumed to share the SmartXonnect nibble; confirm from a log.
         if (family == ClusterFamily.JUPITER) it else it and 0x0F
     }
@@ -92,6 +95,16 @@ data class DisplayTelemetry(
             return v
         }
         val did = frame[1].toInt() and 0xFF
+        // U368DataParser.getParsedData: gear is the low hex digit of 5A 11 [5], ride mode [17] & 0x0F; 5A 19 trip A
+        // [5..6] and trip B [8..9] in 0.1 km, distance to empty [11..12]. 5A 10 / 12 / 16 match the Apache classes.
+        if (family == ClusterFamily.RONIN) when (did) {
+            0x11 -> return merge(frame, ClusterFamily.N360).copy(gear = u8(5)?.and(0x0F) ?: gear, rideMode = u8(17)?.and(0x0F) ?: rideMode)
+            0x19 -> return copy(
+                tripA = be(5, 2)?.div(10) ?: tripA,
+                tripB = be(8, 2)?.div(10) ?: tripB,
+                rangeKm = be(11, 2) ?: rangeKm,
+            )
+        }
         // Apache (com.tvs.bike.core.protocol.apache) and Ronin (U368 parser, same platform) share the Raider 5A 10 / 5A 11.
         if (family == ClusterFamily.APACHE || family == ClusterFamily.RONIN) when (did) {
             0x11 -> return merge(frame, ClusterFamily.N360).copy(rideMode = u8(17) ?: rideMode)
@@ -183,6 +196,36 @@ enum class CallButton(val code: Int) {
         fun from(switchStatus: Int?): CallButton? {
             val action = (switchStatus ?: return null) and 0x3F
             return entries.firstOrNull { it.code == action }
+        }
+    }
+}
+
+/**
+ * Music buttons on the display: `5A 6B <command>` (older Ntorq U716 / U577, Raider, U388). One frame per press.
+ * NtorqClusterDataReceiver forwards DID 0x6B to BluetoothUtil.processMusicControls, which reads byte 2.
+ */
+enum class MusicCommand(val code: Int) {
+    PLAY(0), PAUSE(1), TOGGLE(2), NEXT(3), PREVIOUS(4), VOLUME_UP(5), VOLUME_DOWN(6);
+
+    companion object {
+        fun from(frame: ByteArray): MusicCommand? {
+            if (frame.size < 3 || frame[0] != 0x5A.toByte() || frame[1] != 0x6B.toByte()) return null
+            val code = frame[2].toInt() and 0xFF
+            return entries.firstOrNull { it.code == code }
+        }
+    }
+}
+
+/**
+ * Display answer to a calibration frame, `5A 37` (JupiterCalibrationResponse / NtorqCalibrationResponse, 1-based
+ * positions there): command [2], calibration id [3], data length [4], data [5..8], checksum [9].
+ */
+data class CalibrationReply(val command: Int, val id: Int, val length: Int, val data: List<Int>) {
+    companion object {
+        fun from(frame: ByteArray): CalibrationReply? {
+            if (frame.size < 10 || frame[0] != 0x5A.toByte() || frame[1] != 0x37.toByte()) return null
+            fun u(i: Int) = frame[i].toInt() and 0xFF
+            return CalibrationReply(u(2), u(3), u(4), (5..8).map(::u))
         }
     }
 }

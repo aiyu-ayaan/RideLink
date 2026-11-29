@@ -36,8 +36,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -156,6 +159,10 @@ class BackupRepository @Inject constructor(
     private val _status = MutableStateFlow(BackupStatus())
     val status: StateFlow<BackupStatus> = _status.asStateFlow()
 
+    private val _unattendedConflict = MutableSharedFlow<Conflict>(extraBufferCapacity = 1)
+    /** A scheduled or sign-in run stopped on a conflict: nothing is backed up until the rider picks a choice. */
+    val unattendedConflict: SharedFlow<Conflict> = _unattendedConflict.asSharedFlow()
+
     private val _progress = MutableStateFlow<BackupProgress?>(null)
     /** Non-null while a run is working, in this process. */
     val progress: StateFlow<BackupProgress?> = _progress.asStateFlow()
@@ -221,7 +228,10 @@ class BackupRepository @Inject constructor(
             val outcome = withContext(Dispatchers.IO) { runSignedIn(uid, mode, byRider) }
             android.util.Log.i("RideLink", "Backup $mode byRider=$byRider -> ${when (outcome) { BackupOutcome.Done -> "done"; is BackupOutcome.NeedsChoice -> "needs choice"; is BackupOutcome.Deleted -> "cloud deleted"; is BackupOutcome.Failed -> "failed" }}")
             when (outcome) {
-                is BackupOutcome.NeedsChoice -> update { it.copy(conflict = outcome.conflict, error = null) }
+                is BackupOutcome.NeedsChoice -> {
+                    update { it.copy(conflict = outcome.conflict, error = null) }
+                    if (!byRider) _unattendedConflict.tryEmit(outcome.conflict)
+                }
                 is BackupOutcome.Deleted -> update { BackupStatus(deleted = outcome.deleted) }
                 else -> Unit
             }

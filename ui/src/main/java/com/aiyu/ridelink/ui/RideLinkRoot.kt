@@ -96,9 +96,15 @@ private const val SETTINGS = "settings:"
 /** Stack entry prefix for a ride's detail page, e.g. "ride:42". */
 private const val RIDE = "ride:"
 
-/** The welcome screen (optional Google sign-in) on a fresh install, then the app. */
+/** [RideLinkRoot] `openPage` value for Settings, Backup (the backup conflict notification). */
+const val OPEN_BACKUP = "backup"
+
+/**
+ * The welcome screen (optional Google sign-in) on a fresh install, then the app. [openPage] (e.g. [OPEN_BACKUP]) is
+ * pushed once the app shows, then [onPageOpened] clears it.
+ */
 @Composable
-fun RideLinkRoot(onConnect: () -> Unit, onDisconnect: () -> Unit) {
+fun RideLinkRoot(onConnect: () -> Unit, onDisconnect: () -> Unit, openPage: String? = null, onPageOpened: () -> Unit = {}) {
     val account: AccountViewModel = hiltViewModel()
     val welcome by account.showWelcome.collectAsStateWithLifecycle()
     val motion = MaterialTheme.motionScheme
@@ -113,13 +119,13 @@ fun RideLinkRoot(onConnect: () -> Unit, onDisconnect: () -> Unit) {
             // DataStore has not answered yet: the splash exit covers this frame.
             null -> Surface(Modifier.fillMaxSize()) {}
             true -> WelcomeScreen(account)
-            false -> RideLinkApp(onConnect, onDisconnect)
+            false -> RideLinkApp(onConnect, onDisconnect, openPage, onPageOpened)
         }
     }
 }
 
 @Composable
-private fun RideLinkApp(onConnect: () -> Unit, onDisconnect: () -> Unit) {
+private fun RideLinkApp(onConnect: () -> Unit, onDisconnect: () -> Unit, openPage: String?, onPageOpened: () -> Unit) {
     val vm: MainViewModel = hiltViewModel()
     val updates: UpdateViewModel = hiltViewModel()
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -137,6 +143,13 @@ private fun RideLinkApp(onConnect: () -> Unit, onDisconnect: () -> Unit) {
         if (c.phoneEmpty && offeredRestore != c.cloudAt && stack.lastOrNull() != Page.Backup.name) {
             offeredRestore = c.cloudAt
             push(Page.Backup.name)
+        }
+    }
+
+    LaunchedEffect(openPage) {
+        if (openPage == OPEN_BACKUP) {
+            if (stack.lastOrNull() != Page.Backup.name) push(Page.Backup.name)
+            onPageOpened()
         }
     }
 

@@ -131,6 +131,21 @@ class DisplayTelemetryTest {
         assertEquals(5, t.gear)
     }
 
+    /** U368DataParser: gear low nibble, mode [17] & 0x0F, 5A 19 trips in 0.1 km and range, fuel is a percentage. */
+    @Test fun roninGearModeTripsAndRange() {
+        val t = DisplayTelemetry()
+            .merge(frame("5a 11 00 00 00 13 00 00 00 00 00 00 00 00 00 00 00 22 00 ff"), ClusterFamily.RONIN)
+            .merge(frame("5a 19 00 00 00 04 d2 00 00 7b 00 00 c8 00 00 00 00 00 00 ff"), ClusterFamily.RONIN)
+            .merge(frame("5a 10 28 00 00 64 4b 00 00 00 00 00 00 00 00 00 00 00 00 ff"), ClusterFamily.RONIN)
+        assertEquals(3, t.gear)
+        assertEquals(2, t.rideMode)
+        assertEquals(123, t.tripA)
+        assertEquals(12, t.tripB)
+        assertEquals(200, t.rangeKm)
+        assertEquals(40, t.speedKmh)
+        assertEquals(null, t.fuelBars(ClusterFamily.RONIN))
+    }
+
     /** U467BatteryPercentage (5A 13 / 5A 23) and U546TripData (5A 19). */
     @Test fun iqubeBatteryRangeAndTrips() {
         val t = DisplayTelemetry()
@@ -141,5 +156,22 @@ class DisplayTelemetryTest {
         assertEquals(100, t.tripA)
         assertEquals(300, t.tripB)
         assertEquals(null, t.averageEconomy)
+    }
+
+    @Test fun musicButtonsFrom5A6B() {
+        fun f(vararg b: Int) = ByteArray(b.size) { b[it].toByte() }
+        assertEquals(MusicCommand.PLAY, MusicCommand.from(f(0x5A, 0x6B, 0x00)))
+        assertEquals(MusicCommand.TOGGLE, MusicCommand.from(f(0x5A, 0x6B, 0x02, 0x00)))
+        assertEquals(MusicCommand.PREVIOUS, MusicCommand.from(f(0x5A, 0x6B, 0x04)))
+        assertEquals(MusicCommand.VOLUME_DOWN, MusicCommand.from(f(0x5A, 0x6B, 0x06)))
+        assertEquals(null, MusicCommand.from(f(0x5A, 0x6B, 0x07)))
+        assertEquals(null, MusicCommand.from(f(0x5A, 0x10, 0x00)))
+        assertEquals(null, MusicCommand.from(f(0x5A, 0x6B)))
+    }
+
+    @Test fun calibrationReplyFrom5A37() {
+        val f = ByteArray(20).also { b -> listOf(0x5A, 0x37, 0x0A, 0x12, 0x02, 0, 0, 0x30, 0x75, 0x33).forEachIndexed { i, v -> b[i] = v.toByte() } }
+        assertEquals(CalibrationReply(0x0A, 18, 2, listOf(0, 0, 0x30, 0x75)), CalibrationReply.from(f))
+        assertEquals(null, CalibrationReply.from(byteArrayOf(0x5A, 0x37, 0)))
     }
 }

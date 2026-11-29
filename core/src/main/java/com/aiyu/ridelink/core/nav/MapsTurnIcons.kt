@@ -2,6 +2,7 @@ package com.aiyu.ridelink.core.nav
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
@@ -23,11 +24,11 @@ class MapsTurnIcons @Inject constructor(@ApplicationContext private val context:
 
     /** Null when there is no icon, Maps' drawables cannot be read, or nothing matches well enough. */
     @Synchronized
-    fun classify(icon: Icon?): ManeuverIcon.Match? {
+    fun classify(icon: Icon?, smallIcon: Icon? = null): ManeuverIcon.Match? {
         val bitmap = icon?.let(::bitmapOf) ?: return null
         // Maps reposts the same arrow every second while the distance counts down.
         if (lastIcon?.sameAs(bitmap) == true) return lastMatch
-        if (templates.isEmpty()) templates = load()
+        if (templates.isEmpty()) templates = load(smallIcon)
         val grid = ManeuverIcon.grid(pixels(bitmap), bitmap.width, bitmap.height)
         val match = grid?.let { ManeuverIcon.match(it, templates) }
         lastIcon = bitmap
@@ -39,16 +40,47 @@ class MapsTurnIcons @Inject constructor(@ApplicationContext private val context:
     val templateCount: Int get() = templates.size
 
     @SuppressLint("DiscouragedApi") // Maps' resource ids change with every Maps build; only the names are stable.
-    private fun load(): List<ManeuverIcon.Template> {
+    private fun load(smallIcon: Icon?): List<ManeuverIcon.Template> {
         val res = runCatching { context.packageManager.getResourcesForApplication(MapsNotificationParser.MAPS_PACKAGE) }
             .getOrNull() ?: return emptyList()
-        return ManeuverIcon.MAPS_DRAWABLES.mapNotNull { name ->
-            val id = res.getIdentifier(name, "drawable", MapsNotificationParser.MAPS_PACKAGE)
-            val drawable = if (id == 0) null else runCatching { res.getDrawable(id, null) }.getOrNull()
-            val bitmap = drawable?.let { draw(it, TEMPLATE_PX, TEMPLATE_PX) } ?: return@mapNotNull null
-            ManeuverIcon.grid(pixels(bitmap), TEMPLATE_PX, TEMPLATE_PX)
-                ?.let { ManeuverIcon.Template(name, ManeuverIcon.maneuverFor(name), it) }
+        val named = ManeuverIcon.MAPS_DRAWABLES.mapNotNull { name ->
+            template(res, name, res.getIdentifier(name, "drawable", MapsNotificationParser.MAPS_PACKAGE))
         }
+        if (named.size >= ManeuverIcon.MAPS_DRAWABLES.size / 2) return named
+        // A Maps update renamed them: scan Maps' drawables for any other "maneuver_" name (issue #66).
+        val scanned = scan(res, smallIcon)
+        android.util.Log.i("RideLink", "Maps turn icons: ${named.size} by name, ${scanned.size} by scan")
+        return if (scanned.size > named.size) scanned else named
+    }
+
+    private fun template(res: Resources, name: String, id: Int): ManeuverIcon.Template? {
+        val drawable = if (id == 0) null else runCatching { res.getDrawable(id, null) }.getOrNull()
+        val bitmap = drawable?.let { draw(it, TEMPLATE_PX, TEMPLATE_PX) } ?: return null
+        return ManeuverIcon.grid(pixels(bitmap), TEMPLATE_PX, TEMPLATE_PX)
+            ?.let { ManeuverIcon.Template(name, ManeuverIcon.maneuverFor(name), it) }
+    }
+
+    /**
+     * Walks every entry of Maps' drawable resource type. The type id comes from the notification's small icon, a
+     * Maps drawable; entries are numbered densely from 0, so the walk stops after a run of missing ids.
+     * shortcut: finds only names that still contain "maneuver_", ship own templates if Maps drops that word.
+     */
+    private fun scan(res: Resources, smallIcon: Icon?): List<ManeuverIcon.Template> {
+        val hint = smallIcon?.takeIf { it.type == Icon.TYPE_RESOURCE && it.resPackage == MapsNotificationParser.MAPS_PACKAGE }?.resId
+            ?: return emptyList()
+        if (runCatching { res.getResourceTypeName(hint) }.getOrNull() != "drawable") return emptyList()
+        val base = hint and 0xFFFF0000.toInt()
+        val found = LinkedHashMap<String, Int>()
+        var misses = 0
+        var entry = 0
+        while (entry <= 0xFFFF && misses < SCAN_GAP) {
+            val id = base or entry++
+            val name = runCatching { res.getResourceEntryName(id) }.getOrNull()
+            if (name == null) { misses++; continue }
+            misses = 0
+            ManeuverIcon.canonicalName(name)?.let { found.putIfAbsent(it, id) }
+        }
+        return found.mapNotNull { (name, id) -> template(res, name, id) }
     }
 
     private fun bitmapOf(icon: Icon): Bitmap? {
@@ -64,5 +96,6 @@ class MapsTurnIcons @Inject constructor(@ApplicationContext private val context:
 
     private companion object {
         const val TEMPLATE_PX = 96
+        const val SCAN_GAP = 256
     }
 }

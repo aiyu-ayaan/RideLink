@@ -569,4 +569,18 @@ class ClusterProtocolTest {
             assertTrue(it.ev); assertTrue(it.capabilities.battery); assertEquals(false, it.capabilities.fuel)
         }
     }
+
+    @Test fun calibrationTimerFrames() {
+        // 30000 = 75 30 -> reversed 30 75; checksum -(8 + 18 + 4 + 0x75 + 0x30) mod 256 = 0x3d.
+        assertEquals(
+            "5b 73 08 12 02 00 00 30 75 3d 00 00 00 00 00 00 00 00 00 ff",
+            hex(ClusterProtocol.calibration(ClusterProtocol.VehicleTimer.FOLLOW_ME_HEADLAMP, 30_000)),
+        )
+        // 200 = 00 c8 (sign byte kept, length 2) -> c8 00; stock sums signed bytes, same result mod 256.
+        assertEquals(
+            "5b 73 08 09 02 00 00 c8 00 23 00 00 00 00 00 00 00 00 00 ff",
+            hex(ClusterProtocol.calibration(ClusterProtocol.VehicleTimer.IDLE_START_STOP, 200)),
+        )
+        assertEquals("5b 73 08 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00", hex(ClusterProtocol.calibrationWriteRequest()))
+    }
 }

@@ -5,11 +5,14 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.content.Intent
+import android.media.AudioManager
 import android.os.Build
 import android.provider.CallLog
 import android.provider.Settings as AndroidSettings
 import android.telephony.SmsManager
 import android.telecom.TelecomManager
+import android.view.KeyEvent
+import com.aiyu.ridelink.core.protocol.MusicCommand
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -135,10 +138,52 @@ class CallControl @Inject constructor(@ApplicationContext private val context: C
         }
     }
 
+    private var lastSkipAt = 0L
+    private var lastPreviousAt = 0L
+
+    /**
+     * A display music button, as BluetoothUtil.processMusicControls does it: media keys to whichever app plays,
+     * volume on the music stream. Next / previous ignore repeats within 300 ms; a first previous press restarts the
+     * track, so a second one 200 ms later goes back a track (stock super-premium path).
+     */
+    suspend fun media(cmd: MusicCommand) {
+        val audio = context.getSystemService(AudioManager::class.java) ?: return
+        fun key(code: Int) {
+            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
+            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+        }
+        val now = System.currentTimeMillis()
+        when (cmd) {
+            MusicCommand.PLAY -> key(KeyEvent.KEYCODE_MEDIA_PLAY)
+            MusicCommand.PAUSE -> key(KeyEvent.KEYCODE_MEDIA_PAUSE)
+            MusicCommand.TOGGLE -> key(if (audio.isMusicActive) KeyEvent.KEYCODE_MEDIA_PAUSE else KeyEvent.KEYCODE_MEDIA_PLAY)
+            MusicCommand.NEXT -> {
+                if (now - lastSkipAt < SKIP_DEBOUNCE_MS) return
+                lastSkipAt = now
+                key(KeyEvent.KEYCODE_MEDIA_NEXT)
+            }
+            MusicCommand.PREVIOUS -> {
+                if (now - lastSkipAt < SKIP_DEBOUNCE_MS) return
+                val again = now - lastPreviousAt > PREVIOUS_RESTART_MS
+                lastSkipAt = now
+                lastPreviousAt = now
+                key(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+                if (again) { delay(200); key(KeyEvent.KEYCODE_MEDIA_PREVIOUS) }
+            }
+            MusicCommand.VOLUME_UP -> audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, 0)
+            MusicCommand.VOLUME_DOWN -> audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, 0)
+        }
+    }
+
     private fun granted(p: String) = ContextCompat.checkSelfPermission(context, p) == PackageManager.PERMISSION_GRANTED
 
     /** Rejects a ringing call or hangs up the active one (TelecomManager.endCall, Android 9+). */
     @SuppressLint("MissingPermission")
     @Suppress("DEPRECATION")
     fun end(): Boolean = allowed() && Build.VERSION.SDK_INT >= 28 && runCatching { telecom?.endCall() == true }.getOrDefault(false)
+
+    private companion object {
+        const val SKIP_DEBOUNCE_MS = 300L
+        const val PREVIOUS_RESTART_MS = 3_000L
+    }
 }

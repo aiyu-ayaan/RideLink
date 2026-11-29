@@ -9,6 +9,7 @@ import com.aiyu.ridelink.core.account.UsageStats
 import com.aiyu.ridelink.core.care.CareMonitor
 import com.aiyu.ridelink.core.phone.RideCheckIn
 import com.aiyu.ridelink.core.settings.AppLocale
+import com.aiyu.ridelink.service.BackupNotifier
 import com.aiyu.ridelink.service.CareNotifier
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -20,6 +21,7 @@ class RideLinkApp : Application() {
     @Inject lateinit var careNotifier: CareNotifier
     @Inject lateinit var checkIn: RideCheckIn
     @Inject lateinit var backup: BackupRepository
+    @Inject lateinit var backupNotifier: BackupNotifier
     @Inject lateinit var usageStats: UsageStats
 
     override fun attachBaseContext(base: Context) {
@@ -40,6 +42,7 @@ class RideLinkApp : Application() {
         care.start()
         checkIn.start()
         // Cloud backup job (WorkManager) follows the frequency setting and Google sign-in.
+        backupNotifier.start()
         backup.startScheduling()
         usageStats.start()
     }

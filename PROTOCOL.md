@@ -341,6 +341,28 @@ Reject with SMS (3) rejects, then (if enabled) texts the newest call-log number 
 Settings message (`SEND_SMS` + `READ_CALL_LOG`). Voice assistant (4) opens `ACTION_VOICE_COMMAND` / `ACTION_ASSIST`
 at any time; needs the "display over other apps" grant to start from the background.
 
+### Music buttons from the display, `5A 6B` (`NtorqClusterDataReceiver` -> `BluetoothUtil.processMusicControls`)
+`5A 6B <cmd>`, one frame per press: 0 play, 1 pause, 2 play/pause toggle (pause when music is playing), 3 next,
+4 previous, 5 volume up, 6 volume down (music stream, `adjustStreamVolume`). Stock sends media key events through
+`AudioManager.dispatchMediaKeyEvent`; on super-premium bikes it drops next / previous repeats within 300 ms and sends
+previous twice (200 ms apart) when the last previous was more than 3 s ago, so the press goes back a track instead of
+restarting it. RideLink does the same for every model, gated by the "music on the display" setting. Sent by the older
+Ntorq (U716 / U577), the Raider and the iQube (with `5A 54`) displays; the SmartXonnect has none, Jupiter-family
+(2025+ Ntorq) support is unknown (development/docs/vehicles/FEATURES.md).
+
+### Vehicle timers, `5B 73` calibration (`BlePacketsProvider.sendCalibrationUpdate`, `NtorqMobileToCluster`)
+`5B 73 <command> <id> <length> <data 4> <checksum> 00… FF` (20 bytes). Ids (`BluetoothConstants`): 18 follow-me
+headlamp, 9 idle start-stop, 23 TSL on/off. Commands: 0 nothing, 1 clear log, 5 read, 8 write request (the default
+`sendCalibrationUpdate` uses), 10 write. Data = the value's `BigInteger.toByteArray()` bytes reversed and left-padded
+with zeros to 4; length = the count of those bytes (so 128..255 count 2). Checksum = `256 - (command + id + 4 + data
+bytes) mod 256`, signed bytes as Java sums them (same result mod 256). `calibrationWriteRequest` sends `5B 73 08` and
+17 zero bytes with no `FF`. The U577 variants use `5A F2 <a> <b> 00… FF` instead (`sendVehicleTimerControl`: headlamp
+`<value> <other>`, idle stop `<other> <value>`). The display answers `5A 37` (`JupiterCalibrationResponse` /
+`NtorqCalibrationResponse`): command [2], id [3], length [4], data [5..8], checksum [9].
+Open: stock calls the value `timeInMilliSec`, but the screen that chooses it is not in the decompile, so units and
+allowed ranges are unconfirmed. RideLink has the encoder (`ClusterProtocol.calibration`) and logs `5A 37` replies;
+it writes no timer until a rider log shows the display's values (#58).
+
 ## SmartXonnect LCD (vehicle code 9, legacy app: `TVSMMapActivity`, `N109U347N251DataSenderToCluster`, `N251ClusterDataReceiver`)
 Account code "9" (`nTorq251`) covers the legacy Ntorq trims; the theme id comes from the account
 (`N251Theme`: Default 0, Marvel 2/3/4, Racing 2.0 = 5 = Race XP (`u458_ntroq_tile_bg`), U445B 6, Spiderman 7, Thor 8).
@@ -377,6 +399,24 @@ then **100 ms** later `5B 4F <text up to 17> FF`. Raw bytes, no checksum.
 - Alert block zero (traffic camera / road works only on U445B).
 - Stock sends nothing when a route is cancelled (timer cancelled); RideLink does the same, and sends the
   "You Arrived" frame when the route ended at the destination.
+
+### U445B / U566 themes (`TVSMMapActivity.N251N109U347sendNavigationData`, `N251ThemeUtils.isU445BTheme` / `isU566Theme`)
+Not implemented; recorded for when a rider with one of these themes sends a log (#24). The theme id is
+`KEYS.CURRENT_THEME` from the TVS account (U445B = 6), so RideLink would need a Settings pick.
+- Distance: always 2 bytes (`Utils.intTo2Bytes`) on U445B instead of `[0, d]` up to 255.
+- Alert block, the last 3 bytes before `FF` of `5A 4E`: `<type> <distance (2)>` from the Mappls `NavEvent`
+  (`getAlertTypeFromNavEvent`: name contains "light" 17, "heavy" 18; accident / roadwork / traffic camera 18,
+  road closed 32, else 0; distance = `NavEvent.getDistanceLeft` via `BluetoothUtil.intToBytes(…, 2)`).
+  Google Maps notifications carry no such events, so RideLink would send zeros.
+- Code remap (`getPictogramForU445b`, applied to the code before it is written): 1..8 and 11..25 unchanged,
+  26 -> 73, 41 -> 28, 50..57 -> 29..36, 65..71 -> 44..50, 75 -> 9, everything else (0, 9, 10, 27..40, 42..49,
+  58..64, 72..74, 76..79) -> 0.
+- Navigation control 2 (`sendNavigationControl2(LegStep.ref(), destinationReached)`, 100 ms after `5B 4F`):
+  `5A 49 <road ref bytes> 00… <arrived 0/1> <travelled m (2)> <travelled min (2)> 00 00 <postfix>`, 33 bytes in all.
+  Byte order of the 2-byte values (`BluetoothUtil.intToBytes`) was not checked.
+- Open: jadx mangled the branch structure (`if (!isU445BTheme() || isU566Theme())` guards both the alert / remap path
+  and the early return before control 2), so which theme gets the remap, the alert block and `5A 49` is not
+  certain from the decompile. Needs a U445B or U566 log.
 
 Status, DID `4A` (`sendMobileData`): `netBatt overspeed(120 off) 00 02 hour12 min sec ampm(0 AM) missed 00
 day month yy 00 voiceAssist 00 00` (temperature 0, byte 3 = 2, network type 0 on these themes).
@@ -465,8 +505,9 @@ Full research: development/docs/vehicles/APACHE.md, RONIN.md. Picked by hand.
   slight left 15, slight right 16, U-turn 41, destination 8, roundabout exits 65..71, straight 7); stage 1 / 3 / 4 /
   5 / 8 as Apache, 8 = arrived. Both resent every 2.2 s (stock 500 ms).
 - Custom line 1: Apache `5B 4C 00 <feedbackId 0> <text> FF` (`sendMobileData5`); Ronin plain `5B 4C <text> FF`.
-- From the display (`com.tvs.bike.core.protocol.apache`; Ronin `U368ClusterDataManager` uses the same 5A 10 with the
-  ignition flag in [11] bit 7): `5A 10` as the Raider; `5A 11` gear [5], vehicle mode [17]; `5A 12` lean angle [2],
+- From the display (`com.tvs.bike.core.protocol.apache`; Ronin `U368DataParser.getParsedData` uses the same 5A 10 with
+  the ignition flag in [11] bit 7, fuel as a percentage, gear in the low nibble of `5A 11` [5], mode [17] & 0x0F, and
+  `5A 19` trip A [5..6] / trip B [8..9] in 0.1 km with range [11..12], development/docs/vehicles/RONIN.md): `5A 10` as the Raider; `5A 11` gear [5], vehicle mode [17]; `5A 12` lean angle [2],
   cruising range [3..4]; `5A 16` lap number [5], best lap min [6] s [7] cs [8].
 
 ## Jupiter and Zest (vehicle 22 themes 0..4, Zest 40)

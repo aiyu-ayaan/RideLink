@@ -23,8 +23,9 @@
 - [x] Overspeed alert limit and missed-call badge in the status frame
 - [x] Vehicle card (5A 18 + diagnostics) and model code reported by the display in Settings
 - [x] Custom display text lines, reject-with-SMS message, voice assistant button
-- [ ] Cricket / football / news, vehicle settings, image transfer, 5A 6B music controls (need the decompile shared) (#67)
-- [ ] Build the APK, run Demo ride on the emulator and refresh screenshots (blocked in the cloud session: dl.google.com not reachable) (#69)
+- [ ] Cricket / football / news, vehicle settings, image transfer (need the decompile shared)
+- [x] 5A 6B music buttons from the display drive the playing app (#67)
+- [x] Screenshots refreshed from a current build (Scooter page with the grouped model picker) (#69)
 - [ ] Re-run fake_cluster.py with a real phone to check every new frame decodes (#68)
 
 - [x] Analytics tab: automatic ride recording, period stats, charts, records, ride history, CSV export, sample rides
@@ -66,7 +67,7 @@
 - [ ] Signal bars, call icon, notification badge: still missing? compare decoded STATUS lines, try model U577 premium (#29)
 - [ ] Pair the user's Ntorq 125 Race XP (2026, U458) and confirm the display accepts the 2025+ status frame (#32)
 - [ ] Race XP (SmartXonnect LCD): left family arrows confirmed (ids 0/1/2); check right 10, sharp right 11, slight right 12, keep left 7 / right 17, U-turn 19, destination 22, straight 57, roundabout 48 / exits 28 / 32 with Demo navigation (Console -> Arrow codes 0 to 80 to see any other id) (#30)
-- [ ] SmartXonnect U445B / U566 themes: alert block, code remap and 5A 49 control 2 not implemented (theme id comes from the TVS account) (#24)
+- [ ] SmartXonnect U445B / U566 themes: layouts recorded in PROTOCOL.md; encoder and theme pick wait for a U445B / U566 log (theme id comes from the TVS account) (#24)
 - [ ] Real Maps route on the scooter: Console should show `Maps: <street> = <TURN> (icon ... 1.00)`; check the meter stays in nav mode between Maps updates (2 s repeat) (#30)
 - [ ] Calls / WhatsApp on the Race XP: retest with battery optimisation off + wake lock; Console notes show what was detected (#28)
 - [ ] Confirm caller frame clears correctly when a call ends (stock app relies on call state) (#28)
@@ -81,17 +82,17 @@
 - [x] P0 Vehicle 8 `N251Spp` and non-TI vehicle 9 clusters use classic Bluetooth SPP for data: researched and added as `NTORQ_SPP` (RFCOMM link + `SppProtocol`, #34, #35); display messages still need a rider log
 - [x] Phase 1: multi-family foundation (#36 closed)
 - [x] Phase 2: Raider: firmware-date XOR 0xED, status frame, Raider pictogram table, TFT/LCD from `5A 11` [9] (#41-#44); owner check open (#46)
-- [x] Phase 3: Apache (RR310, RTR 310, U449/U469, U796/U797, N597) and Ronin: XOR 0xEA/0xEB, checksum nav, gear / mode / range / laps (#48-#51, #53); Ronin RX confirmation open (#54)
-- [x] Phase 4: Jupiter U279/U566/U745, Zest U714, legacy Jupiter U408/U532, arrow tables recorded (#56, #57); headlamp / idle timers open (#58)
+- [x] Phase 3: Apache (RR310, RTR 310, U449/U469, U796/U797, N597) and Ronin: XOR 0xEA/0xEB, checksum nav, gear / mode / range / laps (#48-#51, #53); Ronin RX mapped from U368DataParser, log confirmation open (#54)
+- [x] Phase 4: Jupiter U279/U566/U745, Zest U714, legacy Jupiter U408/U532, arrow tables recorded (#56, #57); headlamp / idle timers: `5B 73` encoder and `5A 37` reply log done, Settings entries wait for a rider log with the timer units (#58)
 - [x] Phase 5: iQube family: battery %, range, trip A/B; hide fuel features for EVs (#61, #62); iQube speed / odometer from a log (#60)
 - [x] Research gaps closed from the decompile: legacy RR310 / RTR 310 status bytes (#49), Jupiter / EV arrow tables (#56)
-- [ ] Research gaps that need a rider log: Raider trip A/B DID and call-status values (#45), Ronin RX mapping (#54), iQube speed / odometer (#60)
+- [ ] Research gaps that need a rider log: Raider trip A/B DID and call-status values (#45), Ronin RX check (dispatch read from U368DataParser; needs a Ronin log) (#54), iQube speed / odometer (#60)
 - [ ] Collect `5A 11` [9] model codes from rider logs (only 0xE3 = Raider LCD is known) (#38)
 - [ ] NTORQ 150: not in 8.13.2; needs a newer TVS Connect APK (#25)
 - [ ] U388 and TVS X: blocked by the access-control challenge; say so in the README (no plan) (#59)
 
 ## Later
-- [ ] Turn arrow fallback if a Maps update renames its `maneuver_*` drawables (Console note then says `0 Maps icons`) (#66)
+- [x] Turn arrow fallback: when the `maneuver_*` names do not resolve, Maps drawables are scanned for renamed ones (#66)
 - [x] Optional Google sign-in (Firebase Auth) with skippable welcome screen
 - [x] Firestore cloud backup: WorkManager schedule (manual/daily/weekly/monthly, Wi-Fi only), Back up now,
       incremental by hash, conflict choice (merge / use cloud / use phone), restore, delete; Firebase Analytics on
@@ -99,4 +100,4 @@
       fresh-install restore, use phone, use cloud, delete + marker, sign-in check respects marker, release build
 - [x] Re-pair a saved scooter (history follows the new address), Play Store style account dialog, usage statistics switch
 - [ ] Backup: test on two real phones (conflict, merge, restore on a fresh install) against the live rules (#64)
-- [ ] Backup: notify when a scheduled backup stops on a conflict (today it only shows in Settings -> Backup) (#65)
+- [x] Backup: notify when a scheduled backup stops on a conflict; the notification opens Settings -> Backup (#65)

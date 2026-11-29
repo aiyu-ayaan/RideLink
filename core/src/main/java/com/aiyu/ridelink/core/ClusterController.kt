@@ -29,6 +29,8 @@ import com.aiyu.ridelink.core.phone.MissedCalls
 import com.aiyu.ridelink.core.phone.RejectMessage
 import com.aiyu.ridelink.core.protocol.CallButton
 import com.aiyu.ridelink.core.protocol.DisplayTelemetry
+import com.aiyu.ridelink.core.protocol.MusicCommand
+import com.aiyu.ridelink.core.protocol.CalibrationReply
 import com.aiyu.ridelink.core.protocol.FrameCrypto
 import com.aiyu.ridelink.core.protocol.SppProtocol
 import com.aiyu.ridelink.core.protocol.FrameDecoder
@@ -1175,6 +1177,14 @@ class ClusterController @Inject constructor(
                                 s.deviceAddress?.let { garage.setModel(it, found) }
                             }
                         }
+                    }
+                }
+                // shortcut: timer replies are only logged until a capture shows their units (#58).
+                CalibrationReply.from(frame)?.let { note("Display calibration reply: $it") }
+                MusicCommand.from(frame)?.let { cmd ->
+                    if (settings.current().showMusic) {
+                        note("Display music button: $cmd")
+                        scope.launch { calls.media(cmd) }
                     }
                 }
                 val before = _telemetry.value
