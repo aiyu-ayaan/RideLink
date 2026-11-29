@@ -152,6 +152,9 @@ Error `[28444] Developer console is not set up correctly` = the package + SHA-1 
   `chore(release): vX` commit on master) builds the signed `RideLink-<version>.apk` (plus a `RideLink.apk` copy for the README download button) and publishes the Release.
   The PR step needs "Allow GitHub Actions to create pull requests" in the repo settings; without it, bump
   `VERSION` + `CHANGELOG.md` with `scripts/release-version.mjs` / `release-notes.mjs` and push `chore(release): vX`.
+- A stable release rewrites the version in `docs/` (`scripts/site-version.mjs`). The push needs a `RELEASE_TOKEN`
+  secret that may bypass the master ruleset; without it the step only warns (`docs/app.js` still shows the latest
+  release from the GitHub API): run the script and push by hand.
 - The app updates itself from those releases (`core/update/AppUpdater`). Debug builds (`.debug`, "RideLink Dev",
   DEV icon tag) never self-update.
 

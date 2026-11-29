@@ -41,17 +41,35 @@
     });
   }
 
-  async function loadVersionMeta() {
+  async function fetchJson(url) {
     try {
-      const resp = await fetch("version.json", { cache: "no-store" });
-      if (!resp.ok) return;
-      const data = await resp.json();
-      if (data && data.version) {
-        releaseMeta = { ...releaseMeta, ...data };
-        applyReleaseLinks();
-        applyLanguage(currentLang, false);
-      }
-    } catch (_) {}
+      const resp = await fetch(url, { cache: "no-store" });
+      return resp.ok ? await resp.json() : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function showRelease(data) {
+    releaseMeta = { ...releaseMeta, ...data };
+    applyReleaseLinks();
+    applyLanguage(currentLang, false);
+  }
+
+  async function loadVersionMeta() {
+    const data = await fetchJson("version.json");
+    if (data && data.version) showRelease(data);
+
+    // version.json only moves when a commit lands, so ask GitHub for the latest stable release too.
+    const latest = await fetchJson("https://api.github.com/repos/aiyu-ayaan/RideLink/releases/latest");
+    const apk = latest?.assets?.find((a) => a.name === "RideLink.apk");
+    if (!apk) return;
+    showRelease({
+      version: latest.tag_name.replace(/^v/, ""),
+      tag: latest.tag_name,
+      apkSizeMb: `${(apk.size / (1024 * 1024)).toFixed(1)} MB`,
+      releaseUrl: latest.html_url
+    });
   }
 
   function findLang(tag) {

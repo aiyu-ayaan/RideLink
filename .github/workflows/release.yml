@@ -463,6 +463,7 @@ jobs:
       # releases/latest, which never points at a pre-release. The release already
       # exists here, so a failure only warns instead of rolling it back.
       - name: Update the docs site
+        id: site
         if: needs.merged.outputs.prerelease != 'true'
         continue-on-error: true
         env:
@@ -484,6 +485,15 @@ jobs:
           fi
           # A push made with GITHUB_TOKEN does not rebuild Pages by itself.
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+
+      # GITHUB_TOKEN cannot push past the master ruleset, so say so out loud. The
+      # page still shows the new version: docs/app.js asks GitHub for it.
+      - name: The docs site was not committed
+        if: steps.site.outcome == 'failure'
+        env:
+          VERSION: ${{ needs.merged.outputs.version }}
+        run: |
+          echo "::warning::docs/ was not updated for v${VERSION}. Add a RELEASE_TOKEN secret that may push to master, or run scripts/site-version.mjs and push by hand."
 
   # --- If any of that failed, leave nothing half-published -------------------
 
