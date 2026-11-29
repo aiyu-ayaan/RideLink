@@ -310,9 +310,15 @@ during the ride and falls back to the odometer when the display leaves those byt
 Fuel bars: the SmartXonnect LCD (legacy `N251ClusterDataReceiver`) keeps them in the **low nibble** of `5A 10` [6]
 (`String.format("0x%02X ", b[6]).substring(3, 4)`), and `NtorqSpeedOMeter1.getFuelLevel` reads the same digit;
 `JupiterSpeedOMeter1` stores the whole byte. On the U445B / U566 themes the high nibble is the backlight.
-The rider's Race XP reports `05` (5 bars). Stock low-fuel rule (`N251ClusterDataReceiver`, `N360ClusterDataReceiver`):
-bars <= 1 broadcasts `ACTION_LOW_FUEL_ALERT` (petrol pump dialog), bars > 1 clears it. RideLink: `DisplayTelemetry.fuelBars`,
-`LowFuelWatch` (range from 5A 19 when present, else that bar rule).
+Raider (`RaiderSpeedOMeter1.getFuelLevel`) and Apache (`U449DataParser`, `& 15`) read the low nibble too.
+The value is a **step, not a bar count**: the display counts 0..6 and draws a 5-bar gauge. `ImageUtils.getFuelDrawable`
+maps 0 -> empty, 1..2 -> 1 bar, 3 -> 2, 4 -> 3, 5 -> 4, 6 -> 5 (full). The Zest U714 (vehicle 40) counts 0..7:
+0..1 -> empty, 2 -> 1 ... 5 -> 4, 6..7 -> 5. The same split names the levels in `TextUtils.getFuelLevelStatus`.
+RR310 / RTR 310 (`U399DataParser` / `U400DataParser`, `& 255`, shown with "%") and Ronin (`U368DataParser`)
+send a fuel **percentage** instead. Stock low-fuel rule (`N251ClusterDataReceiver`, `N360ClusterDataReceiver`):
+step <= 1 broadcasts `ACTION_LOW_FUEL_ALERT` (petrol pump dialog), step > 1 clears it. RideLink: `DisplayTelemetry.fuelBars`
+(raw step, stored in ride samples and the care baseline), `fuelGauge` / `ClusterModel.gaugeBars` (bars shown),
+`fuelPercent`, `LowFuelWatch` (range from 5A 19 when present, else that step rule).
 
 Mileage and range: `N251ClusterDataReceiver` reads `5A 19` [8] average economy, [9] instant, [10] trip mileage,
 [11..12] distance to empty, but only feeds them to the U566 theme model. The rider's 2026 Race XP (Racing 2.0 theme)
