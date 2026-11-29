@@ -262,10 +262,10 @@ class ClusterController @Inject constructor(
             if (link.state.value !is LinkState.Ready || _nav.value != null) return@launch
             val until = System.currentTimeMillis() + ms + 2_000
             textHeldUntil = until
-            val times = if (model(settings.current()).family == ClusterFamily.SMARTXONNECT && line2 != null) 5 else 1
+            val times = if (line2 != null) popupRounds(model(settings.current())) else 1
             try {
                 repeat(times) {
-                    send(ClusterProtocol.customLine1(text))
+                    send(textLine1(text))
                     if (line2 != null) {
                         delay(300)
                         send(ClusterProtocol.customLine2(line2))
@@ -283,7 +283,7 @@ class ClusterController @Inject constructor(
             // During a route the turn takes the text area back (showAlert resends it); no custom lines.
             if (link.state.value !is LinkState.Ready || _nav.value != null) return@launch
             // An empty text frame blanks the line.
-            if (s.displayLine1.isBlank()) send(ClusterProtocol.customLine1(""))
+            if (s.displayLine1.isBlank()) send(textLine1(""))
             if (line2 != null && s.displayLine2.isBlank()) send(ClusterProtocol.customLine2(""))
             sendDisplayText(s, force = true)
         }
@@ -321,8 +321,8 @@ class ClusterController @Inject constructor(
                 val m = model(settings.current())
                 navLock.withLock { _nav.value?.let { sendNav(settings.current(), it) } } ?: return
                 // SmartXonnect gets the pair 5 times, 300 / 100 ms apart, as stock sendCustomData writes it (about 2 s).
-                repeat(if (m.family == ClusterFamily.SMARTXONNECT && line2 != null) 5 else 1) {
-                    send(ClusterProtocol.customLine1(line1))
+                repeat(if (line2 != null) popupRounds(m) else 1) {
+                    send(textLine1(line1))
                     if (line2 != null) {
                         delay(300)
                         send(ClusterProtocol.customLine2(line2))
@@ -447,9 +447,12 @@ class ClusterController @Inject constructor(
         val m = model(s)
         if (!m.hasLocation || link.state.value !is LinkState.Ready) return
         val w = _weather.value
-        if (m.hasTft && s.showWeather && w != null && _nav.value == null) {
-            send(ClusterProtocol.screen(ClusterProtocol.Screen.WEATHER))
-            weatherScreenOn = true
+        if (m.hasTft && !raiderLcd && s.showWeather && w != null && _nav.value == null) {
+            // The Raider sender writes 5B 5D on its own, without the screen switch.
+            if (m.family != ClusterFamily.N360) {
+                send(ClusterProtocol.screen(ClusterProtocol.Screen.WEATHER))
+                weatherScreenOn = true
+            }
             send(ClusterProtocol.weather(m, w))
         }
         _place.value?.takeIf { s.showLocation }?.let { send(ClusterProtocol.location(it)) }
@@ -470,10 +473,10 @@ class ClusterController @Inject constructor(
     private suspend fun sendMusic(force: Boolean) = musicLock.withLock {
         val s = settings.current()
         val m = _music.value ?: return@withLock
-        if (!s.showMusic || !model(s).hasMusic || link.state.value !is LinkState.Ready) return@withLock
+        if (!s.showMusic || !model(s).hasMusic || raiderLcd || link.state.value !is LinkState.Ready) return@withLock
         val last = sentMusic.takeUnless { force }
         if (last?.title != m.title) send(ClusterProtocol.song(m.title))
-        if (last?.artist != m.artist) send(ClusterProtocol.artist(m.artist))
+        if (last?.artist != m.artist) send(ClusterProtocol.artist(m.artist, model(s)))
         if (last?.state != m.state || last?.volumePercent != m.volumePercent) send(ClusterProtocol.playState(model(s), m))
         sentMusic = m
     }
@@ -725,7 +728,7 @@ class ClusterController @Inject constructor(
     /** New SMS from [sender]: the SmartXonnect shows it (stock writes `5B 53` 8 times, 100 ms apart). */
     fun onSms(sender: String) = scope.launch {
         val s = settings.current()
-        if (!s.smsAlerts || model(s).family != ClusterFamily.SMARTXONNECT || link.state.value !is LinkState.Ready) return@launch
+        if (!s.smsAlerts || !model(s).capabilities.smsSender || link.state.value !is LinkState.Ready) return@launch
         val frame = ClusterProtocol.smsSender(sender)
         repeat(8) { if (it > 0) delay(100); send(frame) }
     }
@@ -904,7 +907,7 @@ class ClusterController @Inject constructor(
     private suspend fun sendDisplayText(s: Settings, force: Boolean) {
         if (s.displayLine1.isNotBlank() && System.currentTimeMillis() >= textHeldUntil) {
             val line = renderLine(s.displayLine1, s)
-            if (force || line != sentLine1) { send(ClusterProtocol.customLine1(line)); sentLine1 = line }
+            if (force || line != sentLine1) { send(textLine1(line)); sentLine1 = line }
         }
         if (s.displayLine2.isNotBlank() && System.currentTimeMillis() >= textHeldUntil) {
             val line = renderLine(s.displayLine2, s)
@@ -977,7 +980,7 @@ class ClusterController @Inject constructor(
             TestFrame.MUSIC -> {
                 val music = _music.value ?: ClusterProtocol.Music("Test song", "Test artist", ClusterProtocol.PlayState.PLAYING, 60_000, 200_000, 50)
                 send(ClusterProtocol.song(music.title))
-                send(ClusterProtocol.artist(music.artist))
+                send(ClusterProtocol.artist(music.artist, m))
                 send(ClusterProtocol.playState(m, music))
             }
             TestFrame.DEFAULT_SCREEN -> {
@@ -987,8 +990,27 @@ class ClusterController @Inject constructor(
         }
     }
 
+    private suspend fun textLine1(text: String) = ClusterProtocol.customLine1(text, model(settings.current()))
+
+    /**
+     * Raider firmware before 2023 XORs its data frames; read from the BLE name when the link comes up
+     * ([FrameCrypto.raiderLegacyFirmware]). Only used for Raider models.
+     */
+    @Volatile private var legacyFirmware = false
+
+    /** A Raider with the LCD cluster (5A 11 [9] = 0xE3): no weather or music, pop-ups 4 times (RAIDER.md). */
+    private val raiderLcd get() = picked?.family == ClusterFamily.N360 && _telemetry.value.vehicleModel == RAIDER_LCD_CODE
+
+    /** Rounds of the line 1 + line 2 pop-up pair: stock sendCustomData. */
+    private fun popupRounds(m: ClusterModel) = when {
+        m.family == ClusterFamily.SMARTXONNECT -> 5
+        raiderLcd -> 4
+        else -> 1
+    }
+
     private suspend fun send(frame: ByteArray): Boolean {
-        val wire = FrameCrypto.xor(frame, picked?.txXor)
+        // Auto (no pick) never transforms: detect() cannot tell the XORing Ntorq models apart.
+        val wire = picked?.let { FrameCrypto.encode(it, frame, legacyFirmware) } ?: frame
         return link.send(wire).also { log(frame, it, wire = wire) }
     }
 
@@ -1002,7 +1024,7 @@ class ClusterController @Inject constructor(
     /** [frame] is the plain frame; [wire] the bytes on the air when [FrameCrypto] changed them. */
     private fun log(frame: ByteArray, ok: Boolean, rx: Boolean = false, wire: ByteArray = frame) {
         val hex = { b: ByteArray -> b.joinToString(" ") { "%02x".format(it) } }
-        val decoded = FrameDecoder.decode(frame)
+        val decoded = FrameDecoder.decode(frame, picked?.family)
         val line = FrameLog(
             LocalDateTime.now().toLocalTime().withNano(0).toString(),
             hex(frame),
@@ -1098,6 +1120,10 @@ class ClusterController @Inject constructor(
             var wasReady = false
             link.state.collect { st ->
                 val ready = st is LinkState.Ready
+                if (st is LinkState.Ready && model(settings.current()).family == ClusterFamily.N360) {
+                    legacyFirmware = FrameCrypto.raiderLegacyFirmware(st.name ?: settings.current().deviceName)
+                    note("Raider firmware ${if (legacyFirmware) "before 2023: frames XOR 0xED" else "2023 or later: plain frames"} (name ${st.name})")
+                }
                 // A drop while the wheels still turn is a lost signal, not parking.
                 if (wasReady && !ready && (_telemetry.value.speedKmh ?: 0) == 0) {
                     weatherRepo.location(precise = true)?.let { settings.setParked(it.latitude, it.longitude, System.currentTimeMillis(), settings.current().deviceAddress) }
@@ -1109,7 +1135,7 @@ class ClusterController @Inject constructor(
         scope.launch {
             link.incoming.collect { raw ->
                 // XOR leaves bytes 0 and 1 plain, so detect() below reads either; everything else needs the plain frame.
-                val frame = FrameCrypto.xor(raw, picked?.rxXor)
+                val frame = picked?.let { FrameCrypto.decode(it, raw, legacyFirmware) } ?: raw
                 log(frame, ok = true, rx = true, wire = raw)
                 // Other families send DIDs that look like an Ntorq's; only an Ntorq (or Auto) pick listens to detect().
                 ClusterModel.detect(frame)?.takeIf { picked?.isNtorq != false }?.let { found ->
@@ -1128,7 +1154,7 @@ class ClusterController @Inject constructor(
                     }
                 }
                 val before = _telemetry.value
-                val after = before.merge(frame)
+                val after = before.merge(frame, model(settings.current()).family)
                 if (after !== before) {
                     _telemetry.value = after
                     after.vehicleModel?.takeIf { it != before.vehicleModel }?.let { code ->
@@ -1145,6 +1171,7 @@ class ClusterController @Inject constructor(
 
     private companion object {
         const val LOG_SIZE = 300
+        const val RAIDER_LCD_CODE = 0xE3
         /** Keep-alive poll while turns are held (call, pop-up) or the link is down; never a busy loop. */
         const val NAV_KEEPALIVE_MIN_WAIT_MS = 250L
         const val DEMO_STEP_MS = 1_500L

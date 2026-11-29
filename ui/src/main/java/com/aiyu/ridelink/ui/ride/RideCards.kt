@@ -215,6 +215,8 @@ internal fun RideDataCard(t: DisplayTelemetry, family: ClusterFamily, logKmpl: D
                     TileSpec(stringResource(R.string.ride_trip), km(t.tripKm?.takeIf { it > 0 }), kmUnit),
                     TileSpec(stringResource(R.string.ride_fuel), t.fuelBars(family)?.toString(), stringResource(R.string.detail_fuel_unit)),
                     TileSpec(stringResource(R.string.ride_range), t.rangeKm?.toString(), kmUnit),
+                    // Raw 5A 11 [5]; 0 reads as neutral on the Raider and Apache displays.
+                    TileSpec(stringResource(R.string.ride_gear), t.gear?.let { if (it == 0) "N" else it.toString() }, ""),
                     TileSpec(stringResource(R.string.ride_avg_speed), t.averageSpeedKmh?.toString(), kmh),
                     TileSpec(stringResource(R.string.ride_top_speed), t.topSpeedKmh?.toString(), kmh),
                     TileSpec(

@@ -90,4 +90,19 @@ class DisplayTelemetryTest {
         assertEquals(null, CallButton.from(128))
         assertEquals(null, CallButton.from(null))
     }
+
+    /** RaiderFrameIdentifier layouts: switch at [11], average mileage [13], 2-byte trip [14..15], RPM [16..17], gear 5A 11 [5]. */
+    @Test fun raiderSpeedometerLayout() {
+        val t = DisplayTelemetry()
+            .merge(frame("5a 10 3e 00 07 f5 05 20 00 50 00 81 00 2d 01 2c 0b b8 00 ff"), ClusterFamily.N360)
+            .merge(frame("5a 11 00 00 00 03 00 07 00 e3 00 00 00 00 00 00 00 00 00 ff"), ClusterFamily.N360)
+        assertEquals(62, t.speedKmh)
+        assertEquals(203.7, t.odometerKm!!, 0.01)
+        assertEquals(30.0, t.tripKm!!, 0.01)
+        assertEquals(3000, t.rpm)
+        assertEquals(45, t.averageEconomy)
+        assertEquals(CallButton.ACCEPT, CallButton.from(t.switchStatus))
+        assertEquals(3, t.gear)
+        assertEquals(0xE3, t.vehicleModel)
+    }
 }

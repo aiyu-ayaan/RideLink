@@ -18,4 +18,4 @@ every other language until a translation lands. Each key below still needs all 2
 > `i18n(Strings) : Translate <what>` with no co-author line.
 
 ## Keys
-
+- Raider (phase 2): `model_raider`, `ride_gear`

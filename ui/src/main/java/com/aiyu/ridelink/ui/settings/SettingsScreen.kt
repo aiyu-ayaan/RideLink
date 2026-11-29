@@ -146,6 +146,7 @@ private val ClusterModel.label
         ClusterModel.NTORQ_N251 -> R.string.model_n251
         ClusterModel.NTORQ_U458 -> R.string.model_u458
         ClusterModel.NTORQ_U377 -> R.string.model_u377
+        ClusterModel.RAIDER -> R.string.model_raider
     }
 
 private val Series.label
@@ -318,11 +319,11 @@ fun SettingsScreen(
             if (caps.weather) item { SwitchRow(R.string.settings_weather, R.string.settings_weather_hint, s.showWeather, vm::setShowWeather) }
             if (caps.location) item { SwitchRow(R.string.settings_location, R.string.settings_location_hint, s.showLocation, vm::setShowLocation) }
             if (caps.music) item { SwitchRow(R.string.settings_music, R.string.settings_music_hint, s.showMusic, vm::setShowMusic) }
+            if (caps.smsSender) item { SwitchRow(R.string.settings_sms_alerts, R.string.settings_sms_alerts_hint, s.smsAlerts, vm::setSmsAlerts) }
             // Only the SmartXonnect LCD (Race XP) has these.
             if ((s.model ?: detected)?.family == ClusterFamily.SMARTXONNECT) {
                 item { Section(R.string.settings_sx_title) }
                 item { BrightnessSlider(s.displayBrightness, vm::setDisplayBrightness) }
-                item { SwitchRow(R.string.settings_sms_alerts, R.string.settings_sms_alerts_hint, s.smsAlerts, vm::setSmsAlerts) }
                 item { DateRow(R.string.settings_birthday, s.birthday, vm::setBirthday) }
                 item { DateRow(R.string.settings_purchase_date, s.purchaseDate, vm::setPurchaseDate) }
                 item { Section(R.string.settings_experimental) }

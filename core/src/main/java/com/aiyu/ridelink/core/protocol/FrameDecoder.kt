@@ -8,9 +8,10 @@ package com.aiyu.ridelink.core.protocol
 object FrameDecoder {
     private val textDids = mapOf(
         0x52 to "rider", 0x4C to "line1", 0x63 to "line2/artist", 0x62 to "song", 0x43 to "caller", 0x4F to "nav",
+        0x65 to "artist", 0x53 to "sms",
     )
 
-    fun decode(f: ByteArray): String? {
+    fun decode(f: ByteArray, family: ClusterFamily? = null): String? {
         if (f.size < 3) return null
         val start = f[0].toInt() and 0xFF
         val did = f[1].toInt() and 0xFF
@@ -29,6 +30,9 @@ object FrameDecoder {
                     "time=${u(6)}:${"%02d".format(u(7))}:${"%02d".format(u(8))} ampm=${u(9)} missed=${u(10)} net=${u(11)} " +
                     "date=${u(12)}/${u(13)}/${u(14)} tail=${(15 until 19).joinToString(" ") { "%02x".format(u(it)) }}"
             }
+            // Raider custom line 1: feedback id and TFT state before the text (sendMobileData51).
+            family == ClusterFamily.N360 && start == 0x5B && did == 0x4C -> "TEXT line1 feedback=${u(2)} tft=${u(3)} '${text(4)}'"
+            family == ClusterFamily.N360 && start == 0x5A && did == 0x11 -> "SPEEDO2 gear=${u(5)} service=${u(4)} sw=${u(7)} mil=${u(8)} model=${u(9)}"
             start == 0x5B && did == 0x4C && u(2) == 0 -> "SCREEN id=0x%02x".format(u(3))
             start == 0x5B && did == 0x9C -> {
                 val wa = u(2)!!; val fb = u(3)!!

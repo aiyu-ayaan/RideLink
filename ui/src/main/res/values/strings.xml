@@ -681,4 +681,6 @@
     <string name="series_apache">Apache</string>
     <string name="series_jupiter">Jupiter / Zest</string>
     <string name="series_iqube">iQube</string>
+    <string name="model_raider">Raider 125</string>
+    <string name="ride_gear">Gear</string>
 </resources>
