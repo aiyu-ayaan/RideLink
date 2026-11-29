@@ -105,4 +105,29 @@ class DisplayTelemetryTest {
         assertEquals(3, t.gear)
         assertEquals(0xE3, t.vehicleModel)
     }
+
+    /** ApacheSpeedOMeter1..4: Raider-style 5A 10, ride mode 5A 11 [17], lean and range in 5A 12, lap timer in 5A 16. */
+    @Test fun apacheTelemetry() {
+        val t = DisplayTelemetry()
+            .merge(frame("5a 10 50 00 07 f5 0a 20 00 60 00 02 00 2d 00 64 1f 40 00 ff"), ClusterFamily.APACHE)
+            .merge(frame("5a 11 00 00 00 04 00 07 00 00 00 00 00 00 00 00 00 02 00 ff"), ClusterFamily.APACHE)
+            .merge(frame("5a 12 1e 00 c8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ff"), ClusterFamily.APACHE)
+            .merge(frame("5a 16 00 00 00 03 01 05 32 00 00 00 00 00 00 00 00 00 00 ff"), ClusterFamily.APACHE)
+        assertEquals(80, t.speedKmh)
+        assertEquals(10.0, t.tripKm!!, 0.01)
+        assertEquals(8000, t.rpm)
+        assertEquals(CallButton.REJECT, CallButton.from(t.switchStatus))
+        assertEquals(4, t.gear)
+        assertEquals(2, t.rideMode)
+        assertEquals(30, t.leanAngle)
+        assertEquals(200, t.rangeKm)
+        assertEquals(3, t.lapNumber)
+        assertEquals(6550, t.raceBestLapCs)
+        assertEquals(null, t.raceTopSpeedKmh)
+    }
+
+    @Test fun roninUsesTheApacheLayout() {
+        val t = DisplayTelemetry().merge(frame("5a 11 00 00 00 05 00 00 00 00 00 00 00 00 00 00 00 00 00 ff"), ClusterFamily.RONIN)
+        assertEquals(5, t.gear)
+    }
 }

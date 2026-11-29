@@ -683,4 +683,15 @@
     <string name="series_iqube">iQube</string>
     <string name="model_raider">Raider 125</string>
     <string name="ride_gear">Gear</string>
+    <string name="model_apache_rr310">Apache RR 310</string>
+    <string name="model_apache_rtr310">Apache RTR 310</string>
+    <string name="model_apache_u449">Apache 4V, newer (U449)</string>
+    <string name="model_apache_u469">Apache 4V, newer (U469)</string>
+    <string name="model_apache_u796">Apache, basic (U796)</string>
+    <string name="model_apache_u797">Apache, basic (U797)</string>
+    <string name="model_apache_n597">Apache (N597)</string>
+    <string name="model_ronin">Ronin</string>
+    <string name="ride_mode">Ride mode</string>
+    <string name="ride_lean">Lean angle</string>
+    <string name="race_lap">Lap</string>
 </resources>

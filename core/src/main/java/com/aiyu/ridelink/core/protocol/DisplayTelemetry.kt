@@ -52,6 +52,12 @@ data class DisplayTelemetry(
     val engineRunTime: Int? = null,
     /** Gear position, 5A 11 [5] (Raider, Apache, Ronin). */
     val gear: Int? = null,
+    /** Apache vehicle / ride mode, 5A 11 [17], raw. */
+    val rideMode: Int? = null,
+    /** Apache lean angle, 5A 12 [2], raw degrees. */
+    val leanAngle: Int? = null,
+    /** Apache lap number, 5A 16 [5]. */
+    val lapNumber: Int? = null,
 ) {
     val odometerKm: Double? get() = odometerTenths?.let { it / 10.0 }
     val tripKm: Double? get() = tripTenths?.let { it / 10.0 }
@@ -81,6 +87,18 @@ data class DisplayTelemetry(
             return v
         }
         val did = frame[1].toInt() and 0xFF
+        // Apache (com.tvs.bike.core.protocol.apache) and Ronin (U368 parser, same platform) share the Raider 5A 10 / 5A 11.
+        if (family == ClusterFamily.APACHE || family == ClusterFamily.RONIN) when (did) {
+            0x11 -> return merge(frame, ClusterFamily.N360).copy(rideMode = u8(17) ?: rideMode)
+            // ApacheSpeedOMeter3: lean angle [2], cruising range [3..4].
+            0x12 -> return copy(leanAngle = u8(2) ?: leanAngle, rangeKm = be(3, 2) ?: rangeKm)
+            // ApacheSpeedOMeter4 lap timer: best lap min [6] s [7] centiseconds [8], lap number [5].
+            0x16 -> return copy(
+                raceBestLapCs = if (frame.size > 8) u8(6)!! * 6000 + u8(7)!! * 100 + u8(8)!! else raceBestLapCs,
+                lapNumber = u8(5) ?: lapNumber,
+            )
+            0x10 -> return merge(frame, ClusterFamily.N360)
+        }
         if (family == ClusterFamily.N360) when (did) {
             0x10 -> return copy(
                 speedKmh = u8(2) ?: speedKmh,

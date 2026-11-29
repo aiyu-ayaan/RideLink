@@ -81,7 +81,7 @@
 - [ ] P0 Vehicle 8 `N251Spp` and non-TI vehicle 9 clusters use classic Bluetooth SPP for data (found by BLE scan, then RFCOMM); possible cause of issue #15 "detected but keeps searching" (research `SppSendDataToCluster` first) (#34)
 - [x] Phase 1: multi-family foundation (#36 closed)
 - [x] Phase 2: Raider: firmware-date XOR 0xED, status frame, Raider pictogram table, TFT/LCD from `5A 11` [9] (#41-#44); owner check open (#46)
-- [ ] Phase 3: Apache (RR310, RTR 310, U449/U469, U796/U797, N597) and Ronin: XOR 0xEA/0xEB, checksum nav, gear / mode / range / laps (#47, #52)
+- [x] Phase 3: Apache (RR310, RTR 310, U449/U469, U796/U797, N597) and Ronin: XOR 0xEA/0xEB, checksum nav, gear / mode / range / laps (#48-#51, #53); Ronin RX confirmation open (#54)
 - [ ] Phase 4: Jupiter U279/U566/U745, Zest U714, legacy Jupiter U408/U532 (first record their pictogram tables) (#55)
 - [ ] Phase 5: iQube family: battery %, range, trip A/B; hide fuel features for EVs (#59)
 - [ ] Research gaps: Raider trip A/B DID, Raider call-status byte values, legacy RR310 / RTR 310 status bytes 15/16/18, Ronin RX DID mapping (`U368ClusterDataManager`), Jupiter / EV pictogram tables (#45, #49, #54, #56, #60)

@@ -76,5 +76,15 @@ check(tx_key("raider", RIDER) is None and tx_key("raider-legacy", RIDER) == 0xED
 check(checksum_ok(H("5b9c2a3309" + "00" * 13 + "a2ff")), "checksum helper accepts the stock vector")
 check(not checksum_ok(H("5b9c2a3309" + "00" * 13 + "a3ff")), "checksum helper rejects a wrong byte")
 
+# Apache / Ronin navigation (FrameCrypto.encode): checksum first, then the XOR; the display undoes the XOR and the
+# checksum still holds. Vector from ClusterProtocolTest.apacheNavigationIsChecksummedThenXored.
+APACHE_NAV = H("5a4e012c000a0111700a0101000001000000" + "00ff")
+summed = APACHE_NAV[:18] + bytes([(255 - sum(APACHE_NAV[:18]) % 256) % 256]) + b"\xff"
+for model in ("apache-ea", "apache-eb", "ronin"):
+    key = tx_key(model, summed)
+    got = xor(xor(summed, key), key)
+    check(checksum_ok(got) and xor(summed, key) != summed, f"{model}: nav checksum survives the XOR")
+check(not checksum_ok(APACHE_NAV), "unsummed Apache nav is flagged")
+
 print(f"\n{len(failures)} failed" if failures else "\nall passed")
 sys.exit(1 if failures else 0)

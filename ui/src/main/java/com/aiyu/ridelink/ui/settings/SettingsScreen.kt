@@ -147,6 +147,14 @@ private val ClusterModel.label
         ClusterModel.NTORQ_U458 -> R.string.model_u458
         ClusterModel.NTORQ_U377 -> R.string.model_u377
         ClusterModel.RAIDER -> R.string.model_raider
+        ClusterModel.APACHE_RR310 -> R.string.model_apache_rr310
+        ClusterModel.APACHE_RTR310 -> R.string.model_apache_rtr310
+        ClusterModel.APACHE_U449 -> R.string.model_apache_u449
+        ClusterModel.APACHE_U469 -> R.string.model_apache_u469
+        ClusterModel.APACHE_U796 -> R.string.model_apache_u796
+        ClusterModel.APACHE_U797 -> R.string.model_apache_u797
+        ClusterModel.APACHE_N597 -> R.string.model_apache_n597
+        ClusterModel.RONIN -> R.string.model_ronin
     }
 
 private val Series.label
