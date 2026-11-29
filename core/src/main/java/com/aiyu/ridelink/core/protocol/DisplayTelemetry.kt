@@ -58,6 +58,11 @@ data class DisplayTelemetry(
     val leanAngle: Int? = null,
     /** Apache lap number, 5A 16 [5]. */
     val lapNumber: Int? = null,
+    /** EV battery percent, 5A 13 / 5A 23 [2] (U467BatteryPercentage). */
+    val evBatteryPercent: Int? = null,
+    /** EV trip A / B distance, 5A 19 [3..4] / [8..9] (U546TripData), raw. */
+    val tripA: Int? = null,
+    val tripB: Int? = null,
 ) {
     val odometerKm: Double? get() = odometerTenths?.let { it / 10.0 }
     val tripKm: Double? get() = tripTenths?.let { it / 10.0 }
@@ -98,6 +103,11 @@ data class DisplayTelemetry(
                 lapNumber = u8(5) ?: lapNumber,
             )
             0x10 -> return merge(frame, ClusterFamily.N360)
+        }
+        if (family == ClusterFamily.IQUBE) when (did) {
+            // Battery percent [2], distance to empty [3..4].
+            0x13, 0x23 -> return copy(evBatteryPercent = u8(2) ?: evBatteryPercent, rangeKm = be(3, 2) ?: rangeKm)
+            0x19 -> return copy(tripA = be(3, 2) ?: tripA, tripB = be(8, 2) ?: tripB)
         }
         if (family == ClusterFamily.N360) when (did) {
             0x10 -> return copy(

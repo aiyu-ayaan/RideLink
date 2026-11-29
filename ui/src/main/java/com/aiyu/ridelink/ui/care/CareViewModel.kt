@@ -27,6 +27,8 @@ data class CareUi(
     val statuses: List<CareStatus> = emptyList(),
     /** Live from the display, else the last saved reading of this bike. */
     val odometerTenths: Int? = null,
+    /** Electric scooter: no fuel log or fuel alerts, EV care items only. */
+    val ev: Boolean = false,
 ) {
     val averageKmpl get() = CareMath.averageKmpl(spans)
     val lastKmpl get() = spans.lastOrNull()?.kmpl
@@ -38,18 +40,20 @@ data class CareUi(
 @HiltViewModel
 class CareViewModel @Inject constructor(
     private val store: CareStore,
-    controller: ClusterController,
+    private val controller: ClusterController,
     private val repo: SettingsRepository,
 ) : ViewModel() {
     val settings = repo.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Settings())
 
     val ui: StateFlow<CareUi> = combine(store.fills, store.records, store.reading, controller.telemetry) { fills, records, reading, t ->
         val odo = t.odometerTenths ?: reading?.odometerTenths
+        val ev = !controller.currentModel().capabilities.fuel
         CareUi(
             fills = fills,
             spans = CareMath.spans(fills),
-            statuses = records.map { CareMath.status(it, odo, LocalDate.now()) },
+            statuses = records.filter { !ev || it.item.forEv }.map { CareMath.status(it, odo, LocalDate.now()) },
             odometerTenths = odo,
+            ev = ev,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CareUi())
 

@@ -111,7 +111,8 @@ fun CareScreen(onBack: () -> Unit, vm: CareViewModel = hiltViewModel()) {
             )
         },
     ) { padding ->
-        val fuel: LazyListScope.() -> Unit = {
+        val fuel: LazyListScope.() -> Unit = fuel@{
+            if (ui.ev) return@fuel
             item { MileageCard(ui) }
             ui.pendingRefuel?.let { f ->
                 item {
@@ -156,9 +157,11 @@ fun CareScreen(onBack: () -> Unit, vm: CareViewModel = hiltViewModel()) {
             }
 
             item { Header(R.string.care_options) }
-            item { SwitchRow(R.string.care_refuel_detect, R.string.care_refuel_detect_hint, s.refuelDetect, vm::setRefuelDetect) }
-            item { SwitchRow(R.string.care_low_fuel, R.string.care_low_fuel_hint, s.lowFuelAlert, vm::setLowFuelAlert) }
-            if (s.lowFuelAlert) item { LowFuelSlider(s.lowFuelKm, vm::setLowFuelKm) }
+            if (!ui.ev) {
+                item { SwitchRow(R.string.care_refuel_detect, R.string.care_refuel_detect_hint, s.refuelDetect, vm::setRefuelDetect) }
+                item { SwitchRow(R.string.care_low_fuel, R.string.care_low_fuel_hint, s.lowFuelAlert, vm::setLowFuelAlert) }
+                if (s.lowFuelAlert) item { LowFuelSlider(s.lowFuelKm, vm::setLowFuelKm) }
+            }
             item { SwitchRow(R.string.care_reminders, R.string.care_reminders_hint, s.careReminders, vm::setCareReminders) }
         }
         if (isTwoPane()) {

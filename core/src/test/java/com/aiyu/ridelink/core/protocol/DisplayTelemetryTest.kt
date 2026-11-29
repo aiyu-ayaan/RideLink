@@ -130,4 +130,16 @@ class DisplayTelemetryTest {
         val t = DisplayTelemetry().merge(frame("5a 11 00 00 00 05 00 00 00 00 00 00 00 00 00 00 00 00 00 ff"), ClusterFamily.RONIN)
         assertEquals(5, t.gear)
     }
+
+    /** U467BatteryPercentage (5A 13 / 5A 23) and U546TripData (5A 19). */
+    @Test fun iqubeBatteryRangeAndTrips() {
+        val t = DisplayTelemetry()
+            .merge(frame("5a 13 4b 00 5a 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ff"), ClusterFamily.IQUBE)
+            .merge(frame("5a 19 00 00 64 00 00 00 01 2c 00 00 00 00 00 00 00 00 00 ff"), ClusterFamily.IQUBE)
+        assertEquals(75, t.evBatteryPercent)
+        assertEquals(90, t.rangeKm)
+        assertEquals(100, t.tripA)
+        assertEquals(300, t.tripB)
+        assertEquals(null, t.averageEconomy)
+    }
 }

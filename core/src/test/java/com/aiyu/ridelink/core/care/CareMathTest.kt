@@ -139,4 +139,8 @@ class CareMathTest {
             assertTrue(careDisplayText(late).length <= 17)
         }
     }
+
+    @Test fun evCareItemsSkipEngineAndPuc() {
+        assertEquals(listOf(CareItem.BRAKES, CareItem.INSURANCE), CareItem.entries.filter { it.forEv })
+    }
 }

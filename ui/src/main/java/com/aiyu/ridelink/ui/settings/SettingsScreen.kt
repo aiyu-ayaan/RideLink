@@ -161,6 +161,11 @@ private val ClusterModel.label
         ClusterModel.ZEST_U714 -> R.string.model_zest
         ClusterModel.JUPITER_U408 -> R.string.model_jupiter_u408
         ClusterModel.JUPITER_U532 -> R.string.model_jupiter_u532
+        ClusterModel.IQUBE_U347 -> R.string.model_iqube_u347
+        ClusterModel.IQUBE_U829 -> R.string.model_iqube_u829
+        ClusterModel.IQUBE_U546 -> R.string.model_iqube_u546
+        ClusterModel.IQUBE_U467 -> R.string.model_iqube_u467
+        ClusterModel.IQUBE_U467_PLUS -> R.string.model_iqube_u467_plus
     }
 
 private val Series.label
