@@ -476,6 +476,20 @@ premium table (software > 7 branch). Overspeed off = 70 on the Zest. Find my veh
 the next 10 status frames after Settings -> Find my scooter. U408 / U532 (themes 0 / 1) are SmartXonnect Jupiters
 on the Ntorq SmartXonnect frames (`N109U347N251DataSenderToCluster`, `N251N109U347sendNavigationData`).
 
+## iQube (EV account ids; development/docs/vehicles/EV.md)
+Models by status tail and key group: U347 (also UG, UG plus, gen 3, U702), U829 (also U829 A / B, U759), U546 (also
+V1), U467, U467 plus (also UG, S gen 3, plus UG, U710S). EV ids collide with the ICE ones (`ClusterModel.ev`).
+- Keys (`BleEngine.writeCharacteristicToCentral`): U467 and U467 plus 0xEB to the display, plain back; the rest plain.
+  U467 helpers request MTU 141.
+- Status (`BlePacketsProvider.sendIQubeMobileData`): `5B 4A netBatt 78 temp+127 02 hour min sec ampm(PM 1) missed
+  netType`, no date, then U347 zero pad, U829 call status at [18], U467 / U546 call status at [12], U467 plus
+  `call 00 00 00 voiceAssist 00 00`. Battery `getBatteryLevel`: under 10 % 0, else percent / 25 (0..4).
+- Navigation: `byteArrayForNavigation` with the Mappls id unchanged and `navOn` (byte 11) 0, also when stopped.
+- From the display: `5A 13` / `5A 23` battery % [2], distance to empty [3..4] (`U467BatteryPercentage`); `5A 19`
+  trip A [3..4], trip B [8..9] (`U546TripData`). Speed and odometer layout still needs an iQube log.
+- U388 and TVS X are not supported: their display only accepts a phone that answers an access-control challenge
+  tied to the TVS account (`U388ChallengeFrameData`).
+
 ## Bike families (VehicleId from TVS account, stored in prefs `VehicleId`)
 
 | Variant | BikeTypes (VehicleId) | Service class | Receiver |

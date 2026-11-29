@@ -128,13 +128,26 @@ enum class ClusterModel(
     JUPITER_U745(22, ClusterFamily.JUPITER, theme = 4),
     ZEST_U714(40, ClusterFamily.JUPITER),
     JUPITER_U408(22, ClusterFamily.SMARTXONNECT, theme = 0),
-    JUPITER_U532(22, ClusterFamily.SMARTXONNECT, theme = 1);
+    JUPITER_U532(22, ClusterFamily.SMARTXONNECT, theme = 1),
+
+    /**
+     * iQube (EV.md), EV account ids. One entry per status-frame tail and key group (BlePacketsProvider.sendIQubeMobileData,
+     * BleEngine.writeCharacteristicToCentral): U347 also covers U347 UG / UG plus / gen 3 and U702; U829 covers U759 and
+     * U829 A / B; U546 covers U546 V1; U467 plus covers U467 UG, U467S gen 3, U467 plus UG and U710S. U467 helpers ask
+     * for MTU 141. U388 and TVS X are not here: they need the TVS account's access-control answer.
+     */
+    IQUBE_U347(7, ClusterFamily.IQUBE, ev = true),
+    IQUBE_U829(52, ClusterFamily.IQUBE, ev = true),
+    IQUBE_U546(17, ClusterFamily.IQUBE, ev = true, mtu = 141),
+    IQUBE_U467(8, ClusterFamily.IQUBE, txXor = 0xEB, ev = true, mtu = 141),
+    IQUBE_U467_PLUS(10, ClusterFamily.IQUBE, txXor = 0xEB, ev = true, mtu = 141);
 
     /** Mappls turn id to cluster arrow id, per BleNavigationDataSourceImp. */
     fun pictogram(m: Maneuver): Int = when (this) {
         RAIDER -> RAIDER_TABLE[m.mappls] ?: 0
         // getNewPictogramMappingBasedOnClusterVersion returns the Mappls id unchanged for U279, U745 and Zest.
-        JUPITER_U279, JUPITER_U745, ZEST_U714 -> m.mappls
+        // iQube: byteArrayForNavigation with the raw id, so it is unchanged too.
+        JUPITER_U279, JUPITER_U745, ZEST_U714, IQUBE_U347, IQUBE_U829, IQUBE_U546, IQUBE_U467, IQUBE_U467_PLUS -> m.mappls
         // U566 with cluster software > 7 takes the U577 premium table (sendNavigationDataToCluster); the older branch
         // switches on another id space, so the newer mapping is used for every U566.
         JUPITER_U566 -> NTORQ_U577_PREMIUM.pictogram(m)

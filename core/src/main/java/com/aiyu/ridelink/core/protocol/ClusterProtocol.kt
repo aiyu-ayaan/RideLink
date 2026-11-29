@@ -173,7 +173,7 @@ object ClusterProtocol {
                 s.hour12.toByte(), s.minute.toByte(), s.second.toByte(), (if (s.isPm) 1 else 0).toByte(),
                 s.missedCalls.coerceIn(0, 255).toByte(), 0, s.day.toByte(), s.month.toByte(), (s.year % 100).toByte(), 0, 0, 0, 0,
             )
-            ClusterFamily.IQUBE -> error("no status frame for ${model.family}")
+            ClusterFamily.IQUBE -> iqubeStatus(model, s)
         }
         return frame(START, DID_STATUS, body)
     }
@@ -210,7 +210,8 @@ object ClusterProtocol {
             model.pictogram(step.maneuver).toByte(),
             // Stock: 2 when the text is over 17 chars, else 1. Every directionText fits, so always 1.
             1,
-            (if (step.stopped) 0xFF else 0).toByte(),
+            // byteArrayForNavigation (iQube) keeps navOn 0 even when stopped.
+            (if (step.stopped && model.family != ClusterFamily.IQUBE) 0xFF else 0).toByte(),
             0, 0, 0, 0, 0, 0, 0,
         )
         return listOf(textFrame, frame(START_NAV, DID_NAV_CONTROL, control))
@@ -586,6 +587,30 @@ object ClusterProtocol {
             ClusterModel.APACHE_RTR310, ClusterModel.APACHE_N597 -> byteArrayOf(apacheCall(s), 0, 0, 0)
             ClusterModel.APACHE_U796, ClusterModel.APACHE_U797 -> byteArrayOf(0, 0, 0, apacheCall(s))
             else -> byteArrayOf(0, 0, 0, 0)
+        }
+        return head + tail
+    }
+
+    /** BluetoothUtil.getBatteryLevel (iQube): under 10 % 0, else percent / 25 (integer division, 0..4). */
+    fun iqubeBattery(percent: Int) = if (percent in 0..9) 0 else (percent / 25).coerceIn(0, 4)
+
+    /**
+     * iQube (BlePacketsProvider.sendIQubeMobileData): `netBatt 78 temp+127 02 hour min sec ampm(PM 1) missed netType`,
+     * no date, then by group: U347 zero pad; U829 / U759 call status at [18]; U467 / U546 call status at [12];
+     * U467 plus `call 00 00 00 voiceAssist 00 00`. Call status 0 when no call.
+     */
+    private fun iqubeStatus(model: ClusterModel, s: PhoneStatus): ByteArray {
+        val head = byteArrayOf(
+            ((s.signalLevel.coerceIn(0, 9) shl 4) or iqubeBattery(s.batteryPercent)).toByte(), 0x78,
+            (s.temperatureC + 127).coerceIn(0, 255).toByte(), 2,
+            s.hour12.toByte(), s.minute.toByte(), s.second.toByte(), (if (s.isPm) 1 else 0).toByte(),
+            s.missedCalls.coerceIn(0, 99).toByte(), s.networkType.toByte(),
+        )
+        val call = apacheCall(s)
+        val tail = when (model) {
+            ClusterModel.IQUBE_U829 -> ByteArray(7).also { it[6] = call }
+            ClusterModel.IQUBE_U467, ClusterModel.IQUBE_U546, ClusterModel.IQUBE_U467_PLUS -> ByteArray(7).also { it[0] = call }
+            else -> ByteArray(7)
         }
         return head + tail
     }

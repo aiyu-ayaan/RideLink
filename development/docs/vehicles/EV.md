@@ -1,5 +1,8 @@
 # Electric vehicles: iQube family, TVS X, U388, others
 
+**Status (2026-11-29): implemented** (phase 5) as five `IQUBE_*` models; battery tile, trip A / B, EV care items,
+no fuel features. Arrows: raw Mappls id (resolved). Speed / odometer layout waits for an iQube log (issue #60).
+
 Byte indexes 0-based. Labels: Observed / Inferred / Unknown. EV ids are the **EV account** numbering
 (INVENTORY.md section 1), not the ICE ids RideLink stores today.
 

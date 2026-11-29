@@ -545,4 +545,28 @@ class ClusterProtocolTest {
         assertEquals(0, ClusterProtocol.status(ClusterModel.JUPITER_U279, status)[17].toInt())
         assertEquals(0, ClusterProtocol.status(ClusterModel.NTORQ_U812, ask)[17].toInt())
     }
+
+    // iQube (EV.md).
+
+    @Test fun iqubeStatusTails() {
+        val onCall = status.copy(callState = ClusterProtocol.CallState.ACCEPTED)
+        assertEquals("5b 4a 33 78 9d 02 09 05 07 01 00 04 01 00 00 00 00 00 00 ff", hex(ClusterProtocol.status(ClusterModel.IQUBE_U467_PLUS, onCall)))
+        assertEquals("5b 4a 33 78 9d 02 09 05 07 01 00 04 00 00 00 00 00 00 01 ff", hex(ClusterProtocol.status(ClusterModel.IQUBE_U829, onCall)))
+        assertEquals("5b 4a 33 78 9d 02 09 05 07 01 00 04 00 00 00 00 00 00 00 ff", hex(ClusterProtocol.status(ClusterModel.IQUBE_U347, onCall)))
+        assertEquals(listOf(0, 0, 1, 3, 4), listOf(0, 9, 25, 99, 100).map(ClusterProtocol::iqubeBattery))
+    }
+
+    @Test fun iqubeNavigationAndKeys() {
+        val m = ClusterModel.IQUBE_U467
+        val (_, control) = ClusterProtocol.navigation(m, ClusterProtocol.NavStep(300, 600, 70_000, Maneuver.RIGHT, "", stopped = true))
+        assertEquals(0, control[11].toInt())
+        assertEquals(Maneuver.RIGHT.mappls, control[9].toInt())
+        val st = ClusterProtocol.status(m, status)
+        assertEquals(hex(FrameCrypto.xor(st, 0xEB)), hex(FrameCrypto.encode(m, st)))
+        assertTrue(FrameCrypto.decode(m, st) === st)
+        assertTrue(FrameCrypto.encode(ClusterModel.IQUBE_U546, st) === st)
+        ClusterModel.entries.filter { it.family == ClusterFamily.IQUBE }.forEach {
+            assertTrue(it.ev); assertTrue(it.capabilities.battery); assertEquals(false, it.capabilities.fuel)
+        }
+    }
 }
