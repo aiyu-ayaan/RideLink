@@ -202,8 +202,9 @@ fun CareCard(onOpen: () -> Unit, vm: CareViewModel = hiltViewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val due = ui.statuses.filter { it.urgency == Urgency.OVERDUE || it.urgency == Urgency.SOON }
         .minByOrNull { if (it.urgency == Urgency.OVERDUE) 0 else 1 }
-    val pending = ui.pendingRefuel
-    val avg = ui.averageKmpl
+    // EVs have no fuel log: no refuel prompt or km/l summary.
+    val pending = ui.pendingRefuel.takeUnless { ui.ev }
+    val avg = ui.averageKmpl.takeUnless { ui.ev }
     val (text, attention) = when {
         pending != null -> stringResource(R.string.care_card_refuel, km(pending.odometerTenths)) to true
         due != null -> statusLine(due) to true
