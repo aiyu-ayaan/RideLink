@@ -398,4 +398,175 @@ class ClusterProtocolTest {
             hex(ClusterProtocol.socialCounts(ClusterModel.NTORQ_SMARTXONNECT, ClusterProtocol.SocialCounts(5, 2, 3, 9), delivery = 3, carbon = 12)),
         )
     }
+
+    // Raider (N360DataSenderToCluster, RAIDER.md).
+
+    @Test fun raiderStatusFrame() {
+        assertEquals(
+            "5b 4a 34 78 1e 02 09 05 07 01 00 04 04 0b 1a 00 00 00 00 ff",
+            hex(ClusterProtocol.status(ClusterModel.RAIDER, status)),
+        )
+        val ringing = ClusterProtocol.status(ClusterModel.RAIDER, status.copy(callState = ClusterProtocol.CallState.ENDED))
+        assertEquals(5, ringing[18].toInt())
+        assertEquals(listOf(0, 0, 1, 1, 2, 2, 3, 3, 4), listOf(0, 10, 11, 24, 25, 49, 50, 74, 75).map(ClusterProtocol::raiderBattery))
+    }
+
+    @Test fun raiderNavigationUsesTheSmartXonnectFramesWithItsOwnArrows() {
+        val (control, text) = ClusterProtocol.navigation(ClusterModel.RAIDER, ClusterProtocol.NavStep(300, 600, 70_000, Maneuver.RIGHT, ""))
+        assertEquals("5a 4e 01 2c 00 0a 01 11 70 0a 01 01 00 00 01 00 00 00 00 ff", hex(control))
+        assertEquals("Turn right", String(text, 2, 10, Charsets.US_ASCII))
+        assertEquals(2, ClusterModel.RAIDER.pictogram(Maneuver.FORK_LEFT))
+        assertEquals(9, ClusterModel.RAIDER.pictogram(Maneuver.U_TURN))
+        assertEquals(ClusterProtocol.SMARTXONNECT_NAV_RESEND_MS, ClusterProtocol.navResendMs(ClusterModel.RAIDER))
+    }
+
+    @Test fun raiderTextLineAndArtist() {
+        assertEquals("5b 4c 00 00 48 45 4c 4c 4f 00 00 00 00 00 00 00 00 00 00 ff", hex(ClusterProtocol.customLine1("HELLO", ClusterModel.RAIDER)))
+        assertEquals("5b 4c 48 45 4c 4c 4f", hex(ClusterProtocol.customLine1("HELLO")).take(20))
+        assertEquals(0x65, ClusterProtocol.artist("Band", ClusterModel.RAIDER)[1].toInt())
+        assertEquals(0x63, ClusterProtocol.artist("Band")[1].toInt())
+    }
+
+    @Test fun raiderWeatherHasNoRainByte() {
+        val f = ClusterProtocol.weather(ClusterModel.RAIDER, ClusterProtocol.Weather(WeatherKind.RAIN, 25, 300, 80, "Light rain"))
+        assertEquals("5b 5d 05 01 2c 4c 69 67 68 74 20 72 61 69 6e 20 20 20 20 ff", hex(f))
+    }
+
+    @Test fun raiderFirmwareLetterPicksTheXor() {
+        assertEquals(false, FrameCrypto.raiderLegacyFirmware("TVSRDB1"))
+        assertEquals(false, FrameCrypto.raiderLegacyFirmware("TVSRDSL9"))
+        assertEquals(true, FrameCrypto.raiderLegacyFirmware("TVSRDA1"))
+        assertEquals(true, FrameCrypto.raiderLegacyFirmware("TVS"))
+        assertEquals(true, FrameCrypto.raiderLegacyFirmware(null))
+    }
+
+    @Test fun raiderFramesXorByKind() {
+        val st = ClusterProtocol.status(ClusterModel.RAIDER, status)
+        val nav = ClusterProtocol.navigation(ClusterModel.RAIDER, ClusterProtocol.NavStep(300, 600, 70_000, Maneuver.RIGHT, ""))
+        val song = ClusterProtocol.song("Song")
+        val r = ClusterModel.RAIDER
+        assertTrue(FrameCrypto.encode(r, st) === st)
+        assertEquals(hex(FrameCrypto.xor(st, 0xED)), hex(FrameCrypto.encode(r, st, legacyFirmware = true)))
+        nav.forEach { assertTrue(FrameCrypto.encode(r, it, legacyFirmware = true) === it) }
+        assertEquals(hex(FrameCrypto.xor(song, 0xED)), hex(FrameCrypto.encode(r, song)))
+        assertEquals(hex(st), hex(FrameCrypto.decode(r, FrameCrypto.encode(r, st, true), true)))
+    }
+
+    @Test fun raiderPickIsNeverOverriddenByDetection() {
+        assertEquals(ClusterModel.RAIDER, ClusterModel.resolve(ClusterModel.RAIDER, ClusterModel.NTORQ_SMARTXONNECT))
+        assertEquals(ClusterModel.RAIDER, ClusterModel.resolve(ClusterModel.RAIDER, ClusterModel.NTORQ_U577_PREMIUM))
+    }
+
+    // Apache and Ronin (APACHE.md, RONIN.md).
+
+    @Test fun apacheStatusFrames() {
+        assertEquals("5b 4a 35 78 00 00 09 05 07 00 00 04 04 0b 1a 00 00 00 00 ff", hex(ClusterProtocol.status(ClusterModel.APACHE_U796, status)))
+        assertEquals("5b 4a 35 78 00 02 09 05 07 01 00 00 04 0b 1a 00 00 00 00 ff", hex(ClusterProtocol.status(ClusterModel.APACHE_RR310, status)))
+        val onCall = status.copy(callState = ClusterProtocol.CallState.ACCEPTED)
+        assertEquals("5b 4a 35 78 00 02 09 05 07 01 00 00 04 0b 1a 01 00 00 00 ff", hex(ClusterProtocol.status(ClusterModel.APACHE_RTR310, onCall)))
+        assertEquals(1, ClusterProtocol.status(ClusterModel.APACHE_U797, onCall)[18].toInt())
+        assertEquals(1, ClusterProtocol.status(ClusterModel.APACHE_N597, onCall)[15].toInt())
+    }
+
+    @Test fun roninStatusFrame() {
+        assertEquals("5b 4a 34 78 00 00 09 05 07 01 00 00 04 0b 1a 00 00 00 00 ff", hex(ClusterProtocol.status(ClusterModel.RONIN, status)))
+        assertEquals(listOf(0, 1, 2, 3, 4), listOf(20, 40, 60, 80, 81).map(ClusterProtocol::roninBattery))
+    }
+
+    @Test fun apacheNavigationIsChecksummedThenXored() {
+        val m = ClusterModel.APACHE_U449
+        val (control, text) = ClusterProtocol.navigation(m, ClusterProtocol.NavStep(300, 600, 70_000, Maneuver.RIGHT, ""))
+        assertEquals("5a 4e 01 2c 00 0a 01 11 70 0a 01 01 00 00 01 00 00 00 00 ff", hex(control))
+        assertEquals("Turn right", String(text, 2, 10, Charsets.US_ASCII))
+        val wire = FrameCrypto.encode(m, control)
+        assertEquals(hex(FrameCrypto.xor(ClusterProtocol.checksummed(control), 0xEB)), hex(wire))
+        assertEquals(hex(ClusterProtocol.checksummed(control)), hex(FrameCrypto.decode(m, wire)))
+        // Status frames get the XOR but no checksum.
+        val st = ClusterProtocol.status(m, status)
+        assertEquals(hex(FrameCrypto.xor(st, 0xEB)), hex(FrameCrypto.encode(m, st)))
+        assertEquals(9, m.pictogram(Maneuver.U_TURN))
+        // N597 receives plain frames.
+        assertTrue(FrameCrypto.decode(ClusterModel.APACHE_N597, st) === st)
+    }
+
+    @Test fun apacheNavigationStages() {
+        val m = ClusterModel.APACHE_RR310
+        fun nav(man: Maneuver, d: Int, left: Int = 5_000, stopped: Boolean = false) =
+            ClusterProtocol.navigation(m, ClusterProtocol.NavStep(d, 600, left, man, "", stopped))
+        assertEquals(3, nav(Maneuver.LEFT, 40)[0][14].toInt())
+        assertEquals(4, nav(Maneuver.RIGHT, 40)[0][14].toInt())
+        assertEquals(5, nav(Maneuver.LEFT, 1_500)[0][14].toInt())
+        assertEquals(1, nav(Maneuver.LEFT, 0)[0][3].toInt())
+        val arrived = nav(Maneuver.DESTINATION, 0, left = 10)[0]
+        assertEquals(ClusterProtocol.APACHE_ARRIVED_ARROW, arrived[9].toInt())
+        assertEquals(0, arrived[11].toInt())
+        assertTrue(nav(Maneuver.LEFT, 100, stopped = true).isEmpty())
+    }
+
+    @Test fun roninNavigationUsesTvsShortCodes() {
+        val m = ClusterModel.RONIN
+        val (control, _) = ClusterProtocol.navigation(m, ClusterProtocol.NavStep(40, 60, 500, Maneuver.LEFT, ""))
+        assertEquals("5a 4e 00 32 00 01 00 01 f4 00 01 01 00 00 03 00 00 00 00 ff", hex(control))
+        val straight = ClusterProtocol.navigation(m, ClusterProtocol.NavStep(2_000, 60, 5_000, Maneuver.STRAIGHT, ""))[0]
+        assertEquals(7, straight[9].toInt())
+        assertEquals(5, straight[14].toInt())
+        assertEquals(15, m.pictogram(Maneuver.SLIGHT_LEFT))
+        assertEquals(41, m.pictogram(Maneuver.U_TURN))
+        assertEquals(68, m.pictogram(Maneuver.ROUNDABOUT))
+        assertEquals(hex(FrameCrypto.xor(ClusterProtocol.checksummed(control), 0xEB)), hex(FrameCrypto.encode(m, control)))
+        assertEquals(null, m.mtu)
+    }
+
+    @Test fun apacheTextLineHasTheFeedbackPair() {
+        assertEquals("5b 4c 00 00 48 49", hex(ClusterProtocol.customLine1("HI", ClusterModel.APACHE_U796)).take(17))
+        assertEquals("5b 4c 48 49", hex(ClusterProtocol.customLine1("HI", ClusterModel.RONIN)).take(11))
+    }
+
+    // Jupiter and Zest (JUPITER_ZEST.md).
+
+    @Test fun jupiterArrowTables() {
+        Maneuver.entries.forEach {
+            assertEquals(it.mappls, ClusterModel.JUPITER_U279.pictogram(it))
+            assertEquals(it.mappls, ClusterModel.ZEST_U714.pictogram(it))
+            assertEquals(ClusterModel.NTORQ_U577_PREMIUM.pictogram(it), ClusterModel.JUPITER_U566.pictogram(it))
+            assertEquals(ClusterModel.NTORQ_SMARTXONNECT.pictogram(it), ClusterModel.JUPITER_U408.pictogram(it))
+        }
+        assertEquals(515, ClusterModel.JUPITER_U566.mtu)
+    }
+
+    @Test fun zestOverspeedOffIs70() {
+        assertEquals(70, ClusterProtocol.status(ClusterModel.ZEST_U714, status)[3].toInt())
+        assertEquals(120, ClusterProtocol.status(ClusterModel.JUPITER_U745, status)[3].toInt())
+    }
+
+    @Test fun findMyVehicleOnlyOnU279() {
+        val ask = status.copy(findMe = true)
+        assertEquals(1, ClusterProtocol.status(ClusterModel.JUPITER_U279, ask)[17].toInt())
+        assertEquals(0, ClusterProtocol.status(ClusterModel.JUPITER_U279, status)[17].toInt())
+        assertEquals(0, ClusterProtocol.status(ClusterModel.NTORQ_U812, ask)[17].toInt())
+    }
+
+    // iQube (EV.md).
+
+    @Test fun iqubeStatusTails() {
+        val onCall = status.copy(callState = ClusterProtocol.CallState.ACCEPTED)
+        assertEquals("5b 4a 33 78 9d 02 09 05 07 01 00 04 01 00 00 00 00 00 00 ff", hex(ClusterProtocol.status(ClusterModel.IQUBE_U467_PLUS, onCall)))
+        assertEquals("5b 4a 33 78 9d 02 09 05 07 01 00 04 00 00 00 00 00 00 01 ff", hex(ClusterProtocol.status(ClusterModel.IQUBE_U829, onCall)))
+        assertEquals("5b 4a 33 78 9d 02 09 05 07 01 00 04 00 00 00 00 00 00 00 ff", hex(ClusterProtocol.status(ClusterModel.IQUBE_U347, onCall)))
+        assertEquals(listOf(0, 0, 1, 3, 4), listOf(0, 9, 25, 99, 100).map(ClusterProtocol::iqubeBattery))
+    }
+
+    @Test fun iqubeNavigationAndKeys() {
+        val m = ClusterModel.IQUBE_U467
+        val (_, control) = ClusterProtocol.navigation(m, ClusterProtocol.NavStep(300, 600, 70_000, Maneuver.RIGHT, "", stopped = true))
+        assertEquals(0, control[11].toInt())
+        assertEquals(Maneuver.RIGHT.mappls, control[9].toInt())
+        val st = ClusterProtocol.status(m, status)
+        assertEquals(hex(FrameCrypto.xor(st, 0xEB)), hex(FrameCrypto.encode(m, st)))
+        assertTrue(FrameCrypto.decode(m, st) === st)
+        assertTrue(FrameCrypto.encode(ClusterModel.IQUBE_U546, st) === st)
+        ClusterModel.entries.filter { it.family == ClusterFamily.IQUBE }.forEach {
+            assertTrue(it.ev); assertTrue(it.capabilities.battery); assertEquals(false, it.capabilities.fuel)
+        }
+    }
 }

@@ -90,4 +90,56 @@ class DisplayTelemetryTest {
         assertEquals(null, CallButton.from(128))
         assertEquals(null, CallButton.from(null))
     }
+
+    /** RaiderFrameIdentifier layouts: switch at [11], average mileage [13], 2-byte trip [14..15], RPM [16..17], gear 5A 11 [5]. */
+    @Test fun raiderSpeedometerLayout() {
+        val t = DisplayTelemetry()
+            .merge(frame("5a 10 3e 00 07 f5 05 20 00 50 00 81 00 2d 01 2c 0b b8 00 ff"), ClusterFamily.N360)
+            .merge(frame("5a 11 00 00 00 03 00 07 00 e3 00 00 00 00 00 00 00 00 00 ff"), ClusterFamily.N360)
+        assertEquals(62, t.speedKmh)
+        assertEquals(203.7, t.odometerKm!!, 0.01)
+        assertEquals(30.0, t.tripKm!!, 0.01)
+        assertEquals(3000, t.rpm)
+        assertEquals(45, t.averageEconomy)
+        assertEquals(CallButton.ACCEPT, CallButton.from(t.switchStatus))
+        assertEquals(3, t.gear)
+        assertEquals(0xE3, t.vehicleModel)
+    }
+
+    /** ApacheSpeedOMeter1..4: Raider-style 5A 10, ride mode 5A 11 [17], lean and range in 5A 12, lap timer in 5A 16. */
+    @Test fun apacheTelemetry() {
+        val t = DisplayTelemetry()
+            .merge(frame("5a 10 50 00 07 f5 0a 20 00 60 00 02 00 2d 00 64 1f 40 00 ff"), ClusterFamily.APACHE)
+            .merge(frame("5a 11 00 00 00 04 00 07 00 00 00 00 00 00 00 00 00 02 00 ff"), ClusterFamily.APACHE)
+            .merge(frame("5a 12 1e 00 c8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ff"), ClusterFamily.APACHE)
+            .merge(frame("5a 16 00 00 00 03 01 05 32 00 00 00 00 00 00 00 00 00 00 ff"), ClusterFamily.APACHE)
+        assertEquals(80, t.speedKmh)
+        assertEquals(10.0, t.tripKm!!, 0.01)
+        assertEquals(8000, t.rpm)
+        assertEquals(CallButton.REJECT, CallButton.from(t.switchStatus))
+        assertEquals(4, t.gear)
+        assertEquals(2, t.rideMode)
+        assertEquals(30, t.leanAngle)
+        assertEquals(200, t.rangeKm)
+        assertEquals(3, t.lapNumber)
+        assertEquals(6550, t.raceBestLapCs)
+        assertEquals(null, t.raceTopSpeedKmh)
+    }
+
+    @Test fun roninUsesTheApacheLayout() {
+        val t = DisplayTelemetry().merge(frame("5a 11 00 00 00 05 00 00 00 00 00 00 00 00 00 00 00 00 00 ff"), ClusterFamily.RONIN)
+        assertEquals(5, t.gear)
+    }
+
+    /** U467BatteryPercentage (5A 13 / 5A 23) and U546TripData (5A 19). */
+    @Test fun iqubeBatteryRangeAndTrips() {
+        val t = DisplayTelemetry()
+            .merge(frame("5a 13 4b 00 5a 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ff"), ClusterFamily.IQUBE)
+            .merge(frame("5a 19 00 00 64 00 00 00 01 2c 00 00 00 00 00 00 00 00 00 ff"), ClusterFamily.IQUBE)
+        assertEquals(75, t.evBatteryPercent)
+        assertEquals(90, t.rangeKm)
+        assertEquals(100, t.tripA)
+        assertEquals(300, t.tripB)
+        assertEquals(null, t.averageEconomy)
+    }
 }

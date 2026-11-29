@@ -6,7 +6,7 @@ package com.aiyu.ridelink.core.protocol
  * Race XP "Racing 2.0" and Marvel): its own nav control and status layouts in TVSMMapActivity and
  * N109U347N251DataSenderToCluster.
  */
-enum class ClusterFamily { NTORQ, JUPITER, SMARTXONNECT, N360, APACHE, RONIN, IQUBE }
+enum class ClusterFamily { NTORQ, JUPITER, SMARTXONNECT, N360, APACHE, RONIN, IQUBE, SPP }
 
 /** Product line, for grouping the model picker. Families cut across it (a Jupiter can run the Ntorq 2025+ protocol). */
 enum class Series { NTORQ, RAIDER, RONIN, APACHE, JUPITER, IQUBE }
@@ -36,6 +36,8 @@ data class Capabilities(
     val lapTimer: Boolean = false,
     /** Birthday / purchase-day greeting `5A 7E`. */
     val birthday: Boolean = false,
+    /** Find-my-vehicle flag in the status frame (Jupiter U279 only). */
+    val findMe: Boolean = false,
 )
 
 /**
@@ -97,19 +99,74 @@ enum class ClusterModel(
     NTORQ_U812(39, ClusterFamily.JUPITER),
     NTORQ_N251(43, ClusterFamily.JUPITER),
     NTORQ_U458(44, ClusterFamily.JUPITER),
-    NTORQ_U377(45, ClusterFamily.JUPITER);
+    NTORQ_U377(45, ClusterFamily.JUPITER),
+
+    /** First-generation Ntorq 125 with a classic Bluetooth cluster (vehicle 8 `N251Spp`): ASCII lines, [SppProtocol]. */
+    NTORQ_SPP(8, ClusterFamily.SPP, mtu = null),
+
+    /** Raider 125 (RAIDER.md). Frame XOR depends on the firmware date in the BLE name, see [FrameCrypto.encode]. */
+    RAIDER(29, ClusterFamily.N360, mtu = 137),
+
+    /**
+     * Apache (APACHE.md). RR310 / RTR 310 run the legacy U399 / U400 senders (MTU 141); the others the unified
+     * ApacheBleService. Keys: BleEngine.writeCharacteristicToCentral / receive switch, legacy writeData methods.
+     */
+    APACHE_RR310(23, ClusterFamily.APACHE, txXor = 0xEA, rxXor = 0xEA, mtu = 141),
+    APACHE_RTR310(33, ClusterFamily.APACHE, txXor = 0xEA, rxXor = 0xEA, mtu = 141),
+    APACHE_U449(31, ClusterFamily.APACHE, txXor = 0xEB, rxXor = 0xEB),
+    APACHE_U469(32, ClusterFamily.APACHE, txXor = 0xEB, rxXor = 0xEB),
+    APACHE_U796(35, ClusterFamily.APACHE, txXor = 0xEA, rxXor = 0xEA),
+    APACHE_U797(36, ClusterFamily.APACHE, txXor = 0xEA, rxXor = 0xEA),
+    APACHE_N597(42, ClusterFamily.APACHE, txXor = 0xEA),
+
+    /** Ronin (RONIN.md): legacy U368 stack only, every frame XOR 0xEB, no MTU request. */
+    RONIN(25, ClusterFamily.RONIN, txXor = 0xEB, rxXor = 0xEB, mtu = null),
+
+    /**
+     * Jupiter and Zest (JUPITER_ZEST.md): the unified Jupiter protocol of the 2025+ Ntorq, plain frames. U408 / U532 are
+     * the older SmartXonnect Jupiter on the Ntorq SmartXonnect sender. U566 asks for MTU 515 in stock.
+     */
+    JUPITER_U279(22, ClusterFamily.JUPITER, theme = 3),
+    JUPITER_U566(22, ClusterFamily.JUPITER, theme = 2, mtu = 515),
+    JUPITER_U745(22, ClusterFamily.JUPITER, theme = 4),
+    ZEST_U714(40, ClusterFamily.JUPITER),
+    JUPITER_U408(22, ClusterFamily.SMARTXONNECT, theme = 0),
+    JUPITER_U532(22, ClusterFamily.SMARTXONNECT, theme = 1),
+
+    /**
+     * iQube (EV.md), EV account ids. One entry per status-frame tail and key group (BlePacketsProvider.sendIQubeMobileData,
+     * BleEngine.writeCharacteristicToCentral): U347 also covers U347 UG / UG plus / gen 3 and U702; U829 covers U759 and
+     * U829 A / B; U546 covers U546 V1; U467 plus covers U467 UG, U467S gen 3, U467 plus UG and U710S. U467 helpers ask
+     * for MTU 141. U388 and TVS X are not here: they need the TVS account's access-control answer.
+     */
+    IQUBE_U347(7, ClusterFamily.IQUBE, ev = true),
+    IQUBE_U829(52, ClusterFamily.IQUBE, ev = true),
+    IQUBE_U546(17, ClusterFamily.IQUBE, ev = true, mtu = 141),
+    IQUBE_U467(8, ClusterFamily.IQUBE, txXor = 0xEB, ev = true, mtu = 141),
+    IQUBE_U467_PLUS(10, ClusterFamily.IQUBE, txXor = 0xEB, ev = true, mtu = 141);
 
     /** Mappls turn id to cluster arrow id, per BleNavigationDataSourceImp. */
     fun pictogram(m: Maneuver): Int = when (this) {
+        RAIDER -> RAIDER_TABLE[m.mappls] ?: 0
+        // getNewPictogramMappingBasedOnClusterVersion returns the Mappls id unchanged for U279, U745 and Zest.
+        // iQube: byteArrayForNavigation with the raw id, so it is unchanged too.
+        JUPITER_U279, JUPITER_U745, ZEST_U714, IQUBE_U347, IQUBE_U829, IQUBE_U546, IQUBE_U467, IQUBE_U467_PLUS -> m.mappls
+        // U566 with cluster software > 7 takes the U577 premium table (sendNavigationDataToCluster); the older branch
+        // switches on another id space, so the newer mapping is used for every U566.
+        JUPITER_U566 -> NTORQ_U577_PREMIUM.pictogram(m)
+        // TVS short-instruction codes (en_tvs_short_instuctions.json), as U368sendNavigationData sends them.
+        RONIN -> RONIN_TABLE[m] ?: m.mappls
         // The U577 tables have no roundabout exits; they get the plain roundabout arrow.
         NTORQ_U577_BASE -> BASE_U577[m.mappls] ?: BASE_U577[Maneuver.ROUNDABOUT.mappls].takeIf { m.isRoundabout } ?: 5
         // Stock app parses the premium table value as hex: "10" becomes 0x10.
         NTORQ_U577_PREMIUM -> (PREMIUM_U577[m.mappls] ?: PREMIUM_U577[Maneuver.ROUNDABOUT.mappls].takeIf { m.isRoundabout } ?: 64)
             .toString().toInt(16)
+        // Apache: BleNavigationDataSourceImp.getIceClusterPictogramId, the U812 table except the U-turn (6 -> 9).
+        else -> if (family == ClusterFamily.APACHE && m == Maneuver.U_TURN) 9
         // U716 is not in any stock nav table; it falls back to the U812 one. The SmartXonnect LCD (2026 Race XP) draws
         // this table too: on the rider's display 0, 1 and 2 drew the left arrows, 7 a keep-left arrow and 3, 4, 5, 15,
         // 16, 41, 72 (the raw codes stock's legacy screen sends) drew nothing (2026-11-06).
-        else -> NEW_NTORQ[m.mappls] ?: 0
+        else NEW_NTORQ[m.mappls] ?: 0
     }
 
     /**
@@ -141,7 +198,8 @@ enum class ClusterModel(
     /** Family defaults from FEATURES.md, then the per-model exceptions. */
     val capabilities: Capabilities get() = when (family) {
         // TFT 2025+ family: weather, place, music, chat counts. No SMS sender in the unified sender.
-        ClusterFamily.JUPITER -> Capabilities(music = true, weather = true, location = true, socialCounts = true, smsSender = false)
+        ClusterFamily.JUPITER ->
+            Capabilities(music = true, weather = true, location = true, socialCounts = true, smsSender = false, findMe = this == JUPITER_U279)
         // Only the U577 premium TFT has the weather and place screens.
         ClusterFamily.NTORQ -> (this == NTORQ_U577_PREMIUM).let {
             Capabilities(music = true, weather = it, location = it, socialCounts = true, smsSender = false)
@@ -149,9 +207,9 @@ enum class ClusterModel(
         // Stock sends no music to the SmartXonnect LCD, where 5B 63 is the second text line, not the artist.
         ClusterFamily.SMARTXONNECT ->
             Capabilities(music = false, weather = false, location = true, socialCounts = true, smsSender = true, birthday = true)
-        // Weather (5B 5D on the Raider) has its own layout, not read yet; music is TFT only (see N360 notes).
+        // TFT Raider; the LCD cluster (5A 11 [9] = 0xE3) gets no weather or music, see ClusterController.raiderLcd.
         ClusterFamily.N360 -> Capabilities(
-            music = true, weather = false, location = true, socialCounts = true, smsSender = true, gear = true, birthday = true,
+            music = true, weather = true, location = true, socialCounts = true, smsSender = true, gear = true, birthday = true,
         )
         // Legacy Apache senders have no 5B 9C or music method; the unified ones are unconfirmed.
         ClusterFamily.APACHE -> Capabilities(
@@ -162,6 +220,8 @@ enum class ClusterModel(
         ClusterFamily.RONIN -> Capabilities(
             music = false, weather = false, location = true, socialCounts = false, smsSender = true, gear = true, rideMode = true,
         )
+        // SppSendDataToCluster: status, rider name, place, turns, caller and SMS sender only.
+        ClusterFamily.SPP -> Capabilities(music = false, weather = false, location = true, socialCounts = false, smsSender = true)
         ClusterFamily.IQUBE -> Capabilities(
             music = false, weather = false, location = false, socialCounts = false, smsSender = false, fuel = false, battery = true,
         )
@@ -173,6 +233,9 @@ enum class ClusterModel(
     val hasLocation: Boolean get() = capabilities.location
 
     val hasMusic: Boolean get() = capabilities.music
+
+    /** Overspeed limit the status frame carries when the alert is off (PROTOCOL.md: 120, Zest 70). */
+    val overspeedOff: Int get() = if (this == ZEST_U714) 70 else 120
 
     val series: Series get() = when {
         name.startsWith("NTORQ_") -> Series.NTORQ
@@ -200,7 +263,7 @@ enum class ClusterModel(
          * its turn arrow blank.
          */
         fun resolve(picked: ClusterModel?, detected: ClusterModel?): ClusterModel =
-            if (picked != null && !picked.isNtorq) picked
+            if (picked != null && (!picked.isNtorq || picked.family == ClusterFamily.SPP)) picked
             else detected?.takeIf { it.family == ClusterFamily.SMARTXONNECT } ?: picked ?: detected ?: DEFAULT
 
         /**
@@ -227,6 +290,19 @@ enum class ClusterModel(
         private val NEW_NTORQ = mapOf(
             0 to 0, 1 to 1, 2 to 2, 3 to 10, 4 to 11, 5 to 12, 6 to 19, 7 to 57, 8 to 22, 15 to 7, 16 to 17,
             65 to 27, 66 to 28, 67 to 29, 68 to 48, 69 to 31, 70 to 32, 71 to 33,
+        )
+        /**
+         * BleNavigationDataSourceImp.getClusterPictogramMappingForRaider for the Mappls ids RideLink produces. Stock
+         * sends 0 for 71 (sharp-right roundabout); 33 is the arrow every other table uses for it.
+         */
+        private val RAIDER_TABLE = mapOf(
+            0 to 0, 1 to 1, 2 to 2, 3 to 10, 4 to 11, 5 to 12, 6 to 9, 7 to 57, 8 to 22, 15 to 2, 16 to 12,
+            65 to 27, 66 to 28, 67 to 29, 68 to 48, 69 to 31, 70 to 32, 71 to 33,
+        )
+        /** Ronin: the TVS short-instruction codes where they differ from the Mappls id; straight is 7 in stock. */
+        private val RONIN_TABLE = mapOf(
+            Maneuver.SLIGHT_LEFT to 15, Maneuver.SLIGHT_RIGHT to 16, Maneuver.U_TURN to 41, Maneuver.FORK_LEFT to 2,
+            Maneuver.FORK_RIGHT to 5,
         )
         private val PREMIUM_U577 = mapOf(0 to 0, 1 to 1, 2 to 2, 3 to 10, 4 to 11, 5 to 12, 6 to 9, 7 to 57, 8 to 22, 15 to 7, 16 to 17, 68 to 48)
         private val BASE_U577 = mapOf(0 to 6, 1 to 12, 2 to 10, 3 to 7, 4 to 13, 5 to 11, 6 to 15, 7 to 5, 8 to 2, 15 to 19, 16 to 20, 68 to 45)

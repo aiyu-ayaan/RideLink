@@ -213,8 +213,17 @@ internal fun RideDataCard(t: DisplayTelemetry, family: ClusterFamily, logKmpl: D
                     TileSpec(stringResource(R.string.ride_odometer), km(t.odometerKm), kmUnit),
                     // Some displays never fill the trip bytes: a constant 0 is no reading.
                     TileSpec(stringResource(R.string.ride_trip), km(t.tripKm?.takeIf { it > 0 }), kmUnit),
-                    TileSpec(stringResource(R.string.ride_fuel), t.fuelBars(family)?.toString(), stringResource(R.string.detail_fuel_unit)),
+                    // EVs: battery percent (5A 13 / 5A 23) in place of the fuel gauge.
+                    if (family == ClusterFamily.IQUBE) TileSpec(stringResource(R.string.ride_ev_battery), t.evBatteryPercent?.toString(), "%")
+                    else TileSpec(stringResource(R.string.ride_fuel), t.fuelBars(family)?.toString(), stringResource(R.string.detail_fuel_unit)),
                     TileSpec(stringResource(R.string.ride_range), t.rangeKm?.toString(), kmUnit),
+                    TileSpec(stringResource(R.string.ride_trip_a), t.tripA?.toString()),
+                    TileSpec(stringResource(R.string.ride_trip_b), t.tripB?.toString()),
+                    // Raw 5A 11 [5]; 0 reads as neutral on the Raider and Apache displays.
+                    TileSpec(stringResource(R.string.ride_gear), t.gear?.let { if (it == 0) "N" else it.toString() }, ""),
+                    // Apache 5A 11 [17] and 5A 12 [2], raw values until a rider log gives their meaning.
+                    TileSpec(stringResource(R.string.ride_mode), t.rideMode?.toString()),
+                    TileSpec(stringResource(R.string.ride_lean), t.leanAngle?.toString(), "°"),
                     TileSpec(stringResource(R.string.ride_avg_speed), t.averageSpeedKmh?.toString(), kmh),
                     TileSpec(stringResource(R.string.ride_top_speed), t.topSpeedKmh?.toString(), kmh),
                     TileSpec(
@@ -286,6 +295,8 @@ internal fun RaceStatsCard(t: DisplayTelemetry) {
             TileGrid(
                 listOf(
                     TileSpec(stringResource(R.string.race_best_lap), lap),
+                    // Apache lap timer (5A 16 [5]).
+                    TileSpec(stringResource(R.string.race_lap), t.lapNumber?.toString()),
                     TileSpec(stringResource(R.string.race_zero_60), t.raceZeroTo60Tenths?.let { "%.1f".format(it / 10.0) }, stringResource(R.string.unit_s)),
                     TileSpec(stringResource(R.string.race_top), t.raceTopSpeedKmh?.toString(), stringResource(R.string.dash_kmh)),
                     TileSpec(stringResource(R.string.race_avg), t.raceAverageKmh?.toString(), stringResource(R.string.dash_kmh)),

@@ -28,6 +28,9 @@ enum class CareItem(val defaultEveryKm: Int?) {
     ;
 
     val byDate get() = defaultEveryKm == null
+
+    /** Items an electric scooter has: no engine oil, air filter, spark plug or PUC. */
+    val forEv get() = this == BRAKES || this == INSURANCE
 }
 
 /** A care item's saved state for one bike. [doneOdometerTenths] = odometer when it was last done. */

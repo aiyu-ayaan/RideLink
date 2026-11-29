@@ -43,33 +43,48 @@ RideLink connects your phone to your TVS SmartXonnect scooter display over Bluet
 - **Multi-scooter garage**: Pair and manage multiple scooters with per-bike model profiles and auto-reconnect.
 - **Material 3 Expressive UI**: Built entirely in Jetpack Compose with dynamic color, adaptive layouts, dark/light themes, and floating pill navigation.
 - **22 Indian languages + English**: In-app language picker (**Settings → In-App → Language**) supporting System default, English, and all 22 Scheduled Indian Languages (Hindi, Bengali, Telugu, Marathi, Tamil, Urdu, Gujarati, Kannada, Malayalam, Odia, Punjabi, Assamese, Kashmiri, Nepali, Sindhi, Sanskrit, Maithili, Santali, Konkani, Dogri, Manipuri, and Bodo).
-- **Auto model detection**: Recognises the SmartXonnect LCD (Race XP), older Ntorq and 2025+ clusters from their own frames.
+- **Every TVS family**: Ntorq, Raider, Apache, Ronin, Jupiter, Zest and iQube, each with its own frame format; Ntorq displays are recognised on their own.
 - **Race XP extras**: Race stats, display brightness, SMS sender, birthday greeting, last parked location and missed-call auto-reply.
 - **Developer tools**: Demo navigation through every turn type, arrow and alert code sweeps, and a live frame console.
 - **In-app updates**: Built-in GitHub Releases updater supporting Stable, Beta, and Alpha release channels.
 
 ## Supported scooters
 
-RideLink detects the display from the frames it sends and picks the right protocol by itself (Settings → Scooter → Auto). You can also pick the model by hand.
+Every Ntorq 125 is recognised from the frames its display sends (Settings → Scooter → Auto). For every other
+vehicle, and for the Ntorq U716 and Ntorq XT, pick the model once in **Settings → Scooter**: each family speaks its
+own frame format.
 
-| Scooter | Years | Display | Protocol in RideLink | Turn-by-turn | Status |
-|---|---|---|---|---|---|
-| **NTORQ 125 Race XP** | 2020 – 2026 | SmartXonnect LCD, arrow pictogram + 2 text lines | SmartXonnect (auto-detected) | Arrow + distance + direction words | ✅ Tested on a 2026 Race XP |
-| **NTORQ 125** Standard / Race Edition / Super Squad / Marvel editions | 2018 – 2024 | SmartXonnect LCD | SmartXonnect (auto-detected) | Arrow + distance + direction words | 🟡 Same protocol as the Race XP, not yet tested |
-| **NTORQ 125 XT** | 2023+ | Hybrid TFT + LCD | Older Ntorq (U577 premium) | Arrow + distance | 🟡 Untested on a real scooter |
-| **NTORQ 125** (U716) / U577 base | 2022 – 2024 | LCD | Older Ntorq | Arrow + distance | 🟡 Untested |
-| **NTORQ 125** 2025+ (U812, N251 Standard, U458 Race, U377 Super Squad) | 2025+ | Digital cluster | 2025+ Ntorq | Arrow + distance + text | 🟡 Built from the TVS app, untested |
-| **NTORQ 150** | 2025+ | TFT / LCD | Not supported yet | – | ❌ |
+| Vehicle | Display | Pick in Settings → Scooter | Turn-by-turn | Status |
+|---|---|---|---|---|
+| **NTORQ 125 Race XP** (2020 – 2026) | SmartXonnect LCD | Auto, or *Ntorq 125 SmartXonnect LCD* | Arrow + distance + direction words | ✅ Confirmed by riders |
+| **NTORQ 125** Standard / Race Edition / Super Squad / Marvel (2018 – 2024) | SmartXonnect LCD | Auto | Arrow + distance + direction words | ✅ Supported |
+| **NTORQ 125 XT** (2023+) | Hybrid TFT + LCD | *Ntorq XT, TFT (U577 premium)* | Arrow + distance | ✅ Supported |
+| **NTORQ 125** U716 / U577 base (2022 – 2024) | LCD | *Ntorq 125 (U716)* / *U577 base* | Arrow + distance | ✅ Supported |
+| **NTORQ 125** 2025+ (U812, N251, U458 Race, U377 Super Squad) | Digital cluster | Auto | Arrow + distance + text | ✅ Supported |
+| **Raider 125** (TFT and LCD clusters) | SmartXonnect TFT / LCD | *Raider 125* | Arrow + distance + direction words | ✅ Supported |
+| **Apache** RR 310, RTR 310, RTR 4V (U449 / U469), basic Apache (U796 / U797), N597 | TFT / LCD | *Apache …* | Arrow + distance + prefix arrows | ✅ Supported |
+| **Ronin** | LCD | *Ronin* | Arrow + distance + direction words | ✅ Supported |
+| **Jupiter** U279 / U566 / U745, **Jupiter 125 SmartXonnect** U408 / U532, **Zest 110** | Digital cluster / LCD | *Jupiter …* / *Zest 110* | Arrow + distance | ✅ Supported |
+| **iQube** (2020 onwards, S, ST, Orbiter U829) | Digital cluster | *iQube …* | Arrow + distance | ✅ Supported |
+| **NTORQ 150** | TFT / LCD | – | – | ❌ Not yet: needs a newer TVS Connect version to study |
+| **iQube U388**, **TVS X** | TFT | – | – | ❌ Not supported: the display only pairs with an account-bound security handshake |
 
-What works on every supported display: Google Maps turn-by-turn, caller ID with accept/reject from the scooter switch, missed calls, phone battery, signal, clock sync, WhatsApp/Facebook/Instagram counts, rider name and custom text lines, overspeed alert, live ride data and ride analytics.
+What works on every supported display: Google Maps turn-by-turn, caller ID with accept/reject from the handlebar
+switch, missed calls, phone battery, signal, clock sync, rider name and custom text lines, overspeed alert, live ride
+data and ride analytics. RideLink only shows the screens your display has, so the app adapts to the model you pick.
 
-Extras on the SmartXonnect LCD (Race XP): race stats (best lap, top speed, 0–60), display brightness, SMS sender, birthday / purchase-day greeting, plus experimental notification-light clear, food delivery alerts and last-ride CO2.
+- **Ntorq SmartXonnect LCD (Race XP)**: race stats (best lap, top speed, 0–60), display brightness, SMS sender,
+  birthday / purchase-day greeting, plus experimental notification-light clear, food delivery alerts and last-ride CO2.
+- **TFT displays (2025+ Ntorq, Ntorq XT, Jupiter, Zest, Raider TFT)**: weather + AQI, place name and music info.
+- **Raider**: gear, SMS sender, weather and music on the TFT cluster.
+- **Apache / Ronin**: gear, ride mode, cruising range, lean angle and lap timer.
+- **Jupiter U279**: *Find my scooter* lights the find-my-vehicle sign on the display.
+- **iQube**: battery percent, range and trip A / B; fuel features stay hidden and Care lists only what an EV needs.
 
-Extras on TFT displays: weather + AQI, place name and music info.
-
-Tested your scooter? Use the [vehicle report form](https://github.com/aiyu-ayaan/RideLink/issues/new?template=vehicle_report.yml) with the model and year and a Console log (Settings → Developer options → Save logs) so it can move to ✅.
-
-Other TVS vehicles (Raider, Apache, Ronin, Jupiter, iQube and more) are not supported yet. See [vehicle support](docs/VEHICLE_SUPPORT.md).
+**Something not working on your scooter, or a screen missing?** Please
+[open an issue with the vehicle report form](https://github.com/aiyu-ayaan/RideLink/issues/new?template=vehicle_report.yml)
+with the model, year and a Console log (Settings → Developer options → Save logs). It is the fastest way to get your
+display fixed. More detail per vehicle: [vehicle support](docs/VEHICLE_SUPPORT.md).
 
 ## Screenshots
 

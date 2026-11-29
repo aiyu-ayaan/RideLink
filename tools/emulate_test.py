@@ -20,7 +20,7 @@ except ImportError:
     for name in ("dbus", "dbus.exceptions", "dbus.service", "dbus.mainloop", "dbus.mainloop.glib", "gi", "gi.repository"):
         sys.modules[name] = mock.MagicMock()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fake_cluster import XOR_KEYS, decode, xor  # noqa: E402
+from fake_cluster import XOR_KEYS, checksum_ok, decode, tx_key, xor  # noqa: E402
 
 H = bytes.fromhex
 # Plain frames from ClusterProtocolTest.kt.
@@ -58,6 +58,7 @@ check(xor(short, 0xEA) == short, "frames under 4 bytes pass through")
 for model, (tx, rx) in sorted(XOR_KEYS.items()):
     for f in FRAMES:
         kind = decode(f).split()[0]
+        tx = tx_key(model, f)
         # Phone -> display: the app XORs with tx, the display undoes it with the same key.
         got = xor(xor(f, tx), tx)
         check(got == f and decode(got) == decode(f), f"{model}: display reads {kind} frame")
@@ -65,6 +66,25 @@ for model, (tx, rx) in sorted(XOR_KEYS.items()):
             check(xor(f, tx) != f, f"{model}: a plain sender would garble {kind} on this display")
     # Display -> phone: the display XORs with rx, the app decodes with the same key before parsing.
     check(xor(xor(TELEMETRY, rx), rx) == TELEMETRY, f"{model}: app reads display frames")
+
+# Raider (FrameCrypto.encode): navigation always plain, music always 0xED, data 0xED only on pre-2023 firmware.
+SONG = H("5b62" + "536f6e67" + "00" * 12 + "00ff")
+check(tx_key("raider", NAV_PREMIUM) is None and tx_key("raider-legacy", NAV_PREMIUM) is None, "raider: navigation plain")
+check(tx_key("raider", SONG) == 0xED and tx_key("raider-legacy", SONG) == 0xED, "raider: music always 0xED")
+check(tx_key("raider", RIDER) is None and tx_key("raider-legacy", RIDER) == 0xED, "raider: data 0xED only on old firmware")
+# Checksum helper matches ClusterProtocolTest.checksumMatchesStockAddChecksum (social counts vector).
+check(checksum_ok(H("5b9c2a3309" + "00" * 13 + "a2ff")), "checksum helper accepts the stock vector")
+check(not checksum_ok(H("5b9c2a3309" + "00" * 13 + "a3ff")), "checksum helper rejects a wrong byte")
+
+# Apache / Ronin navigation (FrameCrypto.encode): checksum first, then the XOR; the display undoes the XOR and the
+# checksum still holds. Vector from ClusterProtocolTest.apacheNavigationIsChecksummedThenXored.
+APACHE_NAV = H("5a4e012c000a0111700a0101000001000000" + "00ff")
+summed = APACHE_NAV[:18] + bytes([(255 - sum(APACHE_NAV[:18]) % 256) % 256]) + b"\xff"
+for model in ("apache-ea", "apache-eb", "ronin"):
+    key = tx_key(model, summed)
+    got = xor(xor(summed, key), key)
+    check(checksum_ok(got) and xor(summed, key) != summed, f"{model}: nav checksum survives the XOR")
+check(not checksum_ok(APACHE_NAV), "unsummed Apache nav is flagged")
 
 print(f"\n{len(failures)} failed" if failures else "\nall passed")
 sys.exit(1 if failures else 0)

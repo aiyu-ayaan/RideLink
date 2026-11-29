@@ -403,8 +403,104 @@ placeholder string in stock).
 ## Model detection
 The display never reports its model; the stock app takes `VehicleId` from the TVS account.
 RideLink's Auto mode uses the 2025+ format until a frame proves otherwise:
-- `5A 16` or `5B 42` -> SmartXonnect LCD (saved as the scooter's model; wins over a manual pick).
+- `5A 16` or `5B 42` -> SmartXonnect LCD (saved as the scooter's model; wins over a manual Ntorq pick).
 - `5A 6B` or `5A 29` -> older Ntorq (U577 premium format).
+
+Detection only ever returns Ntorq models and is ignored when a non-Ntorq model is picked (`ClusterModel.resolve`):
+Apache sends `5A 16` / `5A 29` and the Raider `5A 6B` too (development/docs/vehicles/INVENTORY.md section 6).
+`5A 11` [9] (model code) is logged to the Console and kept per scooter in `garage.db` (`display_code`); only
+0xE3 (Raider LCD) is known.
+
+## Link options per model (`ClusterModel.mtu`, `ClusterLink`)
+- MTU: 512 by default; Raider 137 (`N360HelperService.requestMtu`), Apache RR310 / RTR 310 141
+  (`KEYS.U399_CLUSTER_MTU`, `U400_CLUSTER_MTU`), Ronin none (`U368HelperService` never asks).
+- Write type: with response when the characteristic has `PROPERTY_WRITE`, else without (stock type 1).
+- Service: `TVSMVGSA…`, else the first service that has both `5352` and `5354` (legacy displays get theirs from
+  the TVS server). Every discovered service and characteristic is logged as `Link: service …`.
+
+## Raider 125 (vehicle 29, `N360DataSenderToCluster`, `N360ClusterDataReceiver`, `RaiderFrameIdentifier`)
+Full research: development/docs/vehicles/RAIDER.md. Picked by hand (Settings -> Scooter -> Raider 125).
+
+- Frame XOR (`FrameCrypto.encode`): BLE name character 5 (0-based, `Utils.updateCheckSumEncryption`:
+  `substring(5, 6)`) is the firmware year letter, `B` = 2023 … `S` = 2040. Older firmware (or a name under
+  7 characters) XORs every data frame with **0xED** both ways (`N360EncryptDecryptDataUtils`). Music frames
+  (`5B 62`, `5B 65`, `5B 60`) are always 0xED (`writeMusicData`); navigation `5A 4E` / `5B 4F` always plain
+  (`BaseConnectHelperService.writeNavigationData`).
+- Status `5B 4A` (`sendMobileData`): `netBatt overspeed temp 02 hour12 min sec ampm(PM 1) missed netType d m yy
+  unread voiceAssist 00 callStatus FF`; battery 0..4 (`getN360BatteryLevel`: ≤10 % 0, ≤24 1, ≤49 2, ≤74 3, else 4);
+  call status 1 / 2 / 5 else 0. RideLink sends unread 0 and voice assist 0.
+- Navigation: the SmartXonnect pair (`TVSMMapActivity.N251N109U347sendNavigationData`, `isN360Theme`), with the
+  arrows from `getClusterPictogramMappingForRaider` (`0>0 1>1 2>2 3>10 4>11 5>12 6>9 7>57 8>22 15>2 16>12
+  65>27 66>28 67>29 68>48 69>31 70>32`, 71 sent as 33 instead of stock 0), resent every 2.2 s like the LCD.
+- Custom line 1 (`sendMobileData51`): `5B 4C <feedbackId 0> <tftState 0> <text, 15> FF`. Line 2 is `5B 63`.
+  The LCD (5A 11 [9] = 0xE3) gets the pop-up pair 4 times, 250 ms apart in stock (`sendCustomData`).
+- Artist `5B 65` (`sendArtistName`). Weather (`sendWeatherData`, TFT only, no screen switch):
+  `5B 5D <icon> <AQI hi> <AQI lo> <description, 14 bytes, space padded> FF`; day icons clouds 1, thunderstorm 3,
+  snow 4, rain 5, fog 9 (`getWeatherIcon`).
+- From the display: `5A 10` speed [2], odometer [3..5], fuel [6], average [7], top [9], switch [11] (bit 7 is a
+  flag, the low bits are the call buttons), average mileage [13], trip [14..15], RPM [16..17]; `5A 11` gear [5].
+
+## Apache (vehicles 23, 31, 32, 33, 35, 36, 42) and Ronin (25)
+Full research: development/docs/vehicles/APACHE.md, RONIN.md. Picked by hand.
+
+- Frame XOR (`FrameCrypto.encode`, INVENTORY.md section 5): RR310 / RTR 310 / U796 / U797 0xEA both ways, N597 0xEA
+  to the display and plain back, U449 / U469 / Ronin 0xEB both ways. Navigation frames (`5A 4E`, `5B 4F`) get the
+  checksum in byte 18 first (`TVSMMapActivity.writeDataForU368` / `U399` / `U400` / `U449`,
+  `ApacheMobileToCluster.addChecksumWriteEncryptedData`), so the nav text holds 16 characters.
+- Apache status: RR310 (`U399DataSenderToCluster.sendMobileData`) `netBatt overspeed 00 02 hour min sec ampm(PM 1)
+  missed 00 d m yy missedSms voiceAssist crash 00 FF`; RTR 310 (`U400SenderDataToCluster.sendMobileData`) the same
+  head with `callStatus voiceAssist 00 00`; unified (`BlePacketsProvider.sendApacheMobileData`) `netBatt overspeed
+  00 00 hour min sec ampm(AM 1) missed netType d m yy` + N597 `call va 00 00`, U449 / U469 `00 va 00 00`, U796 /
+  U797 `00 va 00 call`. Battery 0..5 (`getIceBatteryLevel`). RideLink sends missed SMS, voice assist and crash 0.
+- Ronin status (`U368SendDataToCluster.sendMobileData`, 12 h branch): `netBatt overspeed 00 smsSent hour min sec
+  ampm(PM 1) missed 00 d m yy missedSms voiceAssist crash 00 FF`, battery 0..4 (`getU368BatteryLevel`: ≤20 % 0,
+  ≤40 1, ≤60 2, ≤80 3, else 4).
+- Apache navigation (`BleNavigationSendData.sendApacheNavigationDataToCluster`): `5A 4E dist(2, 0 sent as 1)
+  etaMin(2) left(3) arrow lines status unit alert prefix 00 00 00 00 FF` + `5B 4F <text>`; prefix 1 turn ahead,
+  3 / 4 left / right under 65 m, 5 straight or over 1 km; arrival (stopped or ≤ 20 m left) arrow 34 and status 0.
+  Arrows: `getIceClusterPictogramId` (the U812 table, U-turn 9).
+- Ronin navigation (`TVSMMapActivity.U368sendNavigationData`): `5A 4E dist(2, 50 m steps) etaMin(2) left(3) code
+  lines 01 00 00 stage 00 00 00 chk FF` + `5B 4F`; code = TVS short-instruction code from
+  `res/en_tvs_short_instuctions.json` (left 0, sharp left 1, keep left 2, right 3, sharp right 4, keep right 5,
+  slight left 15, slight right 16, U-turn 41, destination 8, roundabout exits 65..71, straight 7); stage 1 / 3 / 4 /
+  5 / 8 as Apache, 8 = arrived. Both resent every 2.2 s (stock 500 ms).
+- Custom line 1: Apache `5B 4C 00 <feedbackId 0> <text> FF` (`sendMobileData5`); Ronin plain `5B 4C <text> FF`.
+- From the display (`com.tvs.bike.core.protocol.apache`; Ronin `U368ClusterDataManager` uses the same 5A 10 with the
+  ignition flag in [11] bit 7): `5A 10` as the Raider; `5A 11` gear [5], vehicle mode [17]; `5A 12` lean angle [2],
+  cruising range [3..4]; `5A 16` lap number [5], best lap min [6] s [7] cs [8].
+
+## Jupiter and Zest (vehicle 22 themes 0..4, Zest 40)
+U279 (theme 3), U566 (2), U745 (4) and Zest U714 use the Jupiter-family frames above, plain. Arrows: U279, U745 and
+Zest take the Mappls id unchanged (`getNewPictogramMappingBasedOnClusterVersion` passes it through); U566 the U577
+premium table (software > 7 branch). Overspeed off = 70 on the Zest. Find my vehicle (U279): status [17] = 1 for
+the next 10 status frames after Settings -> Find my scooter. U408 / U532 (themes 0 / 1) are SmartXonnect Jupiters
+on the Ntorq SmartXonnect frames (`N109U347N251DataSenderToCluster`, `N251N109U347sendNavigationData`).
+
+## iQube (EV account ids; development/docs/vehicles/EV.md)
+Models by status tail and key group: U347 (also UG, UG plus, gen 3, U702), U829 (also U829 A / B, U759), U546 (also
+V1), U467, U467 plus (also UG, S gen 3, plus UG, U710S). EV ids collide with the ICE ones (`ClusterModel.ev`).
+- Keys (`BleEngine.writeCharacteristicToCentral`): U467 and U467 plus 0xEB to the display, plain back; the rest plain.
+  U467 helpers request MTU 141.
+- Status (`BlePacketsProvider.sendIQubeMobileData`): `5B 4A netBatt 78 temp+127 02 hour min sec ampm(PM 1) missed
+  netType`, no date, then U347 zero pad, U829 call status at [18], U467 / U546 call status at [12], U467 plus
+  `call 00 00 00 voiceAssist 00 00`. Battery `getBatteryLevel`: under 10 % 0, else percent / 25 (0..4).
+- Navigation: `byteArrayForNavigation` with the Mappls id unchanged and `navOn` (byte 11) 0, also when stopped.
+- From the display: `5A 13` / `5A 23` battery % [2], distance to empty [3..4] (`U467BatteryPercentage`); `5A 19`
+  trip A [3..4], trip B [8..9] (`U546TripData`). Speed and odometer layout still needs an iQube log.
+- U388 and TVS X are not supported: their display only accepts a phone that answers an access-control challenge
+  tied to the TVS account (`U388ChallengeFrameData`).
+
+## First-generation Ntorq over classic Bluetooth (vehicle 8, `NTORQ_SPP`)
+Full research: development/docs/vehicles/NTORQ.md, "Classic Bluetooth (SPP)". `ClusterLink` opens an RFCOMM socket
+(SPP UUID `00001101-…` when bonded, else channel 1, as `BluetoothSppService.ConnectThread`) instead of GATT.
+Frames are ASCII lines with `#` between fields, no terminator (`SppProtocol`):
+- every 2 s: `M#<signal dBm>#<battery %>#<missed calls>`, 100 ms, `N1#<rider>#<hhmmss><00 AM / 01 PM>#<overspeed>#`
+  (`SppSendDataToCluster.sendMobileData`); RideLink maps the 0..4 signal level to −113 / −105 / −97 / −89 / −75 dBm;
+- place `H#<place>##`; caller `C<name>#`; SMS sender `I<name>#` (`BluetoothSPP` receivers);
+- turns (`TVSMMapActivity.N251SppsendNavigationData`): `G#<instruction>#<distance, 50 m>#After#<left m>#<minutes>`,
+  under 65 m `G#<instruction>##<- <- <-#<left>#<min>` (`-> -> ->` for right), over 1 km
+  `G#Stay Same Rd#<d>#For#…`, arrived `G#You Arrived###<left>#<min>`.
+Other features have no SPP form and are dropped. Display messages are logged only (value layout not read).
 
 ## Bike families (VehicleId from TVS account, stored in prefs `VehicleId`)
 

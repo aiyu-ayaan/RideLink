@@ -28,10 +28,15 @@ object ClusterProtocol {
     const val SMARTXONNECT_NAV_RESEND_MS = 2_200L
     const val SMARTXONNECT_NAV_GAP_MS = 100L
 
-    fun navResendMs(model: ClusterModel) = if (model.family == ClusterFamily.SMARTXONNECT) SMARTXONNECT_NAV_RESEND_MS else NAV_RESEND_MS
+    /** The Raider shares the SmartXonnect method and its 800 ms stock period, so it shares the road-tested resend too. */
+    private fun smartXonnectNav(model: ClusterModel) = model.family == ClusterFamily.SMARTXONNECT || model.family == ClusterFamily.N360 ||
+        // Stock sends Apache / Ronin turns every 500 ms; the LCD-tested 2.2 s / 100 ms rhythm stays under any watchdog.
+        model.family == ClusterFamily.APACHE || model.family == ClusterFamily.RONIN
+
+    fun navResendMs(model: ClusterModel) = if (smartXonnectNav(model)) SMARTXONNECT_NAV_RESEND_MS else NAV_RESEND_MS
 
     /** Pause between the two frames [navigation] returns, in the order they are sent. */
-    fun navGapMs(model: ClusterModel) = if (model.family == ClusterFamily.SMARTXONNECT) SMARTXONNECT_NAV_GAP_MS else NAV_FRAME_GAP_MS
+    fun navGapMs(model: ClusterModel) = if (smartXonnectNav(model)) SMARTXONNECT_NAV_GAP_MS else NAV_FRAME_GAP_MS
 
     private const val START = 0x5B.toByte()
     private const val START_NAV = 0x5A.toByte()
@@ -51,6 +56,7 @@ object ClusterProtocol {
     const val DID_LOCATION = 0x5C
     const val DID_SONG = 0x62
     const val DID_ARTIST = 0x63
+    const val DID_ARTIST_RAIDER = 0x65
     const val DID_PLAY_STATE = 0x60
     const val DID_SMS = 0x53
 
@@ -69,8 +75,15 @@ object ClusterProtocol {
 
     fun riderName(name: String) = text(DID_RIDER_NAME, name)
 
-    /** Custom text line 1 (DID 0x4C), as the stock app's "custom text" setting writes it. */
-    fun customLine1(value: String) = text(DID_TEXT_LINE_1, value)
+    /**
+     * Custom text line 1 (DID 0x4C), as the stock app's "custom text" setting writes it. The Raider puts two parameter
+     * bytes before the text (N360DataSenderToCluster.sendMobileData51: feedback id, TFT state), 0 0 for plain text.
+     */
+    fun customLine1(value: String, model: ClusterModel = ClusterModel.DEFAULT) =
+        // Legacy Apache sendMobileData5 has the same `00 <feedbackId>` pair.
+        if (model.family == ClusterFamily.N360 || model.family == ClusterFamily.APACHE)
+            frame(START, DID_TEXT_LINE_1, byteArrayOf(0, 0) + displayText(value).toByteArray(Charsets.US_ASCII))
+        else text(DID_TEXT_LINE_1, value)
 
     /** Custom text line 2 (DID 0x63). The same DID carries the music artist, so a playing song replaces it. */
     fun customLine2(value: String) = text(DID_TEXT_LINE_2, value)
@@ -106,6 +119,8 @@ object ClusterProtocol {
         /** null = alert off. */
         val overSpeedKmh: Int? = null,
         val callState: CallState = CallState.IDLE,
+        /** Find-my-vehicle flag (Jupiter U279, JupiterMobileToCluster.sendMobileData). */
+        val findMe: Boolean = false,
     )
 
     enum class CallState(val code: Int) { RINGING(0), ACCEPTED(1), DISCONNECTED(2), ENDED(5), IDLE(0xFF) }
@@ -116,10 +131,11 @@ object ClusterProtocol {
         val body = when (model.family) {
             // BlePacketsProvider.sendJupiterMobileData; AM = 0, PM = 1; temp offset +40; missed calls in body[8].
             ClusterFamily.JUPITER -> byteArrayOf(
-                netBatt.toByte(), (s.overSpeedKmh ?: 120).toByte(), (s.temperatureC + 40).coerceIn(-128, 127).toByte(), 0,
+                netBatt.toByte(), (s.overSpeedKmh ?: model.overspeedOff).toByte(), (s.temperatureC + 40).coerceIn(-128, 127).toByte(), 0,
                 s.hour12.toByte(), s.minute.toByte(), s.second.toByte(), (if (s.isPm) 1 else 0).toByte(),
                 // Stock sends 0 missed calls here; RideLink sends the real count so the call icon can show.
-                s.missedCalls.coerceIn(0, 255).toByte(), s.networkType.toByte(), s.day.toByte(), s.month.toByte(), (s.year % 100).toByte(), 0, 0, 0,
+                s.missedCalls.coerceIn(0, 255).toByte(), s.networkType.toByte(), s.day.toByte(), s.month.toByte(), (s.year % 100).toByte(), 0, 0,
+                (if (s.findMe && model.capabilities.findMe) 1 else 0).toByte(),
             )
             // BlePacketsProvider.sendNtorqMobileData; AM = 1, PM = 0; 0xFF = no overspeed alert.
             ClusterFamily.NTORQ -> {
@@ -134,13 +150,31 @@ object ClusterProtocol {
             }
             // N109U347N251DataSenderToCluster.sendMobileData, themes other than U445B/U566 (Race XP "Racing 2.0",
             // Marvel, Default): temperature 0, byte 3 = 2, network type 0, then unread and voice-assist state 0.
-            ClusterFamily.SMARTXONNECT -> byteArrayOf(
+            // SPP displays get their status as ASCII (SppProtocol); this frame is dropped on the way out.
+            ClusterFamily.SMARTXONNECT, ClusterFamily.SPP -> byteArrayOf(
                 netBatt.toByte(), (s.overSpeedKmh ?: 120).toByte(), 0, 2,
                 s.hour12.toByte(), s.minute.toByte(), s.second.toByte(), (if (s.isPm) 1 else 0).toByte(),
                 s.missedCalls.coerceIn(0, 255).toByte(), 0, s.day.toByte(), s.month.toByte(), (s.year % 100).toByte(), 0, 0, 0, 0,
             )
-            // No models of these families yet; each lands with its own status frame.
-            ClusterFamily.N360, ClusterFamily.APACHE, ClusterFamily.RONIN, ClusterFamily.IQUBE -> error("no status frame for ${model.family}")
+            // N360DataSenderToCluster.sendMobileData: battery 0..4, byte 5 = 2, AM 0 / PM 1, unread [15], voice assist
+            // [16], call status [18] (1, 2 or 5, else 0).
+            ClusterFamily.N360 -> byteArrayOf(
+                ((s.signalLevel.coerceIn(0, 9) shl 4) or raiderBattery(s.batteryPercent)).toByte(), (s.overSpeedKmh ?: 120).toByte(),
+                s.temperatureC.coerceIn(0, 127).toByte(), 2,
+                s.hour12.toByte(), s.minute.toByte(), s.second.toByte(), (if (s.isPm) 1 else 0).toByte(),
+                s.missedCalls.coerceIn(0, 255).toByte(), s.networkType.toByte(), s.day.toByte(), s.month.toByte(), (s.year % 100).toByte(),
+                // shortcut: unread SMS count stays 0; RideLink does not read the SMS inbox.
+                0, 0, 0, s.callState.code.takeIf { it in RAIDER_CALL_CODES }?.toByte() ?: 0,
+            )
+            ClusterFamily.APACHE -> apacheStatus(model, s, netBatt)
+            // U368SendDataToCluster.sendMobileData (12 h branch): battery 0..4, SMS-sent [5], missed SMS [15],
+            // voice assist [16], crash alert [17], all 0 from RideLink.
+            ClusterFamily.RONIN -> byteArrayOf(
+                ((s.signalLevel.coerceIn(0, 9) shl 4) or roninBattery(s.batteryPercent)).toByte(), (s.overSpeedKmh ?: 120).toByte(), 0, 0,
+                s.hour12.toByte(), s.minute.toByte(), s.second.toByte(), (if (s.isPm) 1 else 0).toByte(),
+                s.missedCalls.coerceIn(0, 255).toByte(), 0, s.day.toByte(), s.month.toByte(), (s.year % 100).toByte(), 0, 0, 0, 0,
+            )
+            ClusterFamily.IQUBE -> iqubeStatus(model, s)
         }
         return frame(START, DID_STATUS, body)
     }
@@ -160,7 +194,11 @@ object ClusterProtocol {
      * [smartXonnectNavigation].
      */
     fun navigation(model: ClusterModel, step: NavStep): List<ByteArray> {
-        if (model.family == ClusterFamily.SMARTXONNECT) return smartXonnectNavigation(step)
+        // The Raider runs the same legacy navigation method as the SmartXonnect LCD (isN360Theme branches).
+        if (model.family == ClusterFamily.SMARTXONNECT || model.family == ClusterFamily.N360) return smartXonnectNavigation(step, model)
+        if (model.family == ClusterFamily.APACHE) return apacheNavigation(step, model)
+        if (model.family == ClusterFamily.SPP) return listOfNotNull(SppProtocol.navigation(step))
+        if (model.family == ClusterFamily.RONIN) return roninNavigation(step, model)
         // The direction in words, not the Maps street name: the 2026 Race XP LCD has no arrow segments and shows
         // this text as the turn ("250 m / SHARP LEFT"), as stock does with the Mappls short text.
         val textFrame = frame(START, DID_NAV_TEXT, directionText(step.maneuver).take(TEXT_MAX).toByteArray(Charsets.UTF_8))
@@ -174,7 +212,8 @@ object ClusterProtocol {
             model.pictogram(step.maneuver).toByte(),
             // Stock: 2 when the text is over 17 chars, else 1. Every directionText fits, so always 1.
             1,
-            (if (step.stopped) 0xFF else 0).toByte(),
+            // byteArrayForNavigation (iQube) keeps navOn 0 even when stopped.
+            (if (step.stopped && model.family != ClusterFamily.IQUBE) 0xFF else 0).toByte(),
             0, 0, 0, 0, 0, 0, 0,
         )
         return listOf(textFrame, frame(START_NAV, DID_NAV_CONTROL, control))
@@ -254,15 +293,15 @@ object ClusterProtocol {
      * navigating. Alerts (traffic camera etc.) are U445B only.
      * A stopped route sends "You Arrived" when the last turn was the destination, else nothing (stock just stops).
      */
-    fun smartXonnectNavigation(step: NavStep): List<ByteArray> {
+    fun smartXonnectNavigation(step: NavStep, model: ClusterModel = ClusterModel.NTORQ_SMARTXONNECT): List<ByteArray> {
         val arrived = step.stopped
         if (arrived && step.maneuver != Maneuver.DESTINATION) return emptyList()
         // A 0 m straight step (route start, cruising) left the distance blank on the LCD (issue #4): show the route left.
         val toTurn = step.distanceToTurnM.coerceAtLeast(0)
         val shown = if (toTurn == 0 && step.maneuver == Maneuver.STRAIGHT) step.distanceLeftM.coerceAtLeast(50) else toTurn
         val d = if (arrived) 0 else smartXonnectDistance(shown)
-        val straight = ClusterModel.NTORQ_SMARTXONNECT.pictogram(Maneuver.STRAIGHT)
-        var code = ClusterModel.NTORQ_SMARTXONNECT.pictogram(step.maneuver)
+        val straight = model.pictogram(Maneuver.STRAIGHT)
+        var code = model.pictogram(step.maneuver)
         var text = directionText(step.maneuver)
         val lines = if (text.length > TEXT_MAX) 2 else 1
         val stage: Int
@@ -285,6 +324,68 @@ object ClusterProtocol {
             code.toByte(), lines.toByte(), 1, 0, 0, stage.toByte(), 0, 0, 0, 0,
         )
         return listOf(frame(START_NAV, DID_NAV_CONTROL, control), frame(START, DID_NAV_TEXT, text.take(TEXT_MAX).toByteArray(Charsets.UTF_8)))
+    }
+
+    /** Arrival arrow on Apache displays (BluetoothConstants.DATA_ID_USER_ID). */
+    const val APACHE_ARRIVED_ARROW = 34
+
+    /**
+     * Apache (BleNavigationSendData.sendApacheNavigationDataToCluster, ApacheClusterNavigationData.toByteArray):
+     * `5A 4E dist(2) etaMin(2) left(3) arrow lines status unit alert prefix 00 00 00 00 FF`, then the legacy text frame
+     * `5B 4F` (U399 / U400 / U449 send the pair). Distance 0 goes out as 1. Prefix: 1 turn within 65..1000 m, 3 / 4 left /
+     * right under 65 m, 5 straight or over 1 km (with "STAY SAME RD"). Arrived (stopped, or under 20 m left): arrow 34,
+     * status 0. [FrameCrypto.encode] adds the checksum and the XOR.
+     */
+    fun apacheNavigation(step: NavStep, model: ClusterModel): List<ByteArray> {
+        val arrived = step.stopped || step.distanceLeftM <= 20
+        if (step.stopped && step.maneuver != Maneuver.DESTINATION) return emptyList()
+        val d = step.distanceToTurnM.coerceIn(0, 0xFFFF).let { if (it == 0) 1 else it }
+        var text = directionText(step.maneuver)
+        var arrow = model.pictogram(step.maneuver)
+        val prefix = when {
+            arrived -> { text = ARRIVED; arrow = APACHE_ARRIVED_ARROW; 0 }
+            step.maneuver == Maneuver.STRAIGHT || d >= 1000 -> { text = STAY_ON_ROAD; 5 }
+            d < 65 && "left" in text -> 3
+            d < 65 && "right" in text -> 4
+            else -> 1
+        }
+        val etaMin = (step.etaSeconds / 60).toInt().coerceIn(0, 0xFFFF)
+        val left = step.distanceLeftM.coerceIn(0, 0xFFFFFF)
+        val control = byteArrayOf(
+            (d shr 8).toByte(), d.toByte(), (etaMin shr 8).toByte(), etaMin.toByte(),
+            (left shr 16).toByte(), (left shr 8).toByte(), left.toByte(),
+            arrow.toByte(), (if (text.length > TEXT_MAX) 2 else 1).toByte(), (if (arrived) 0 else 1).toByte(), 0, 0, prefix.toByte(),
+        )
+        return listOf(frame(START_NAV, DID_NAV_CONTROL, control), frame(START, DID_NAV_TEXT, text.take(TEXT_MAX - 1).toByteArray(Charsets.UTF_8)))
+    }
+
+    /**
+     * Ronin (TVSMMapActivity.U368sendNavigationData, 500 ms in stock): `5A 4E dist(2, 50 m steps) etaMin(2) left(3) code
+     * lines 01 00 00 stage 00 00 00 <checksum> FF`, then `5B 4F <text> FF`; code is the TVS short-instruction code
+     * ([ClusterModel.pictogram]), straight 7. Stage: 1 turn ahead, 3 / 4 left / right under 65 m, 5 straight or over
+     * 1 km, 8 arrived. [FrameCrypto.encode] adds the checksum and the XOR.
+     */
+    fun roninNavigation(step: NavStep, model: ClusterModel): List<ByteArray> {
+        if (step.stopped && step.maneuver != Maneuver.DESTINATION) return emptyList()
+        val d = if (step.stopped) 0 else Math.round(step.distanceToTurnM.coerceAtLeast(0) / 50.0).toInt() * 50
+        var text = directionText(step.maneuver)
+        var code = model.pictogram(step.maneuver)
+        val stage = when {
+            step.stopped -> { text = ARRIVED; 8 }
+            step.maneuver == Maneuver.STRAIGHT || d > 1000 -> { text = STAY_ON_ROAD; code = 7; 5 }
+            d < 65 && "left" in text -> 3
+            d < 65 && "right" in text -> 4
+            else -> 1
+        }
+        val dist = d.coerceAtMost(0xFFFF)
+        val etaMin = (step.etaSeconds / 60).toInt().coerceIn(0, 0xFFFF)
+        val left = step.distanceLeftM.coerceIn(0, 0xFFFFFF)
+        val control = byteArrayOf(
+            (dist shr 8).toByte(), dist.toByte(), (etaMin shr 8).toByte(), etaMin.toByte(),
+            (left shr 16).toByte(), (left shr 8).toByte(), left.toByte(),
+            code.toByte(), (if (text.length > TEXT_MAX) 2 else 1).toByte(), 1, 0, 0, stage.toByte(),
+        )
+        return listOf(frame(START_NAV, DID_NAV_CONTROL, control), frame(START, DID_NAV_TEXT, text.take(TEXT_MAX - 1).toByteArray(Charsets.UTF_8)))
     }
 
     /**
@@ -384,6 +485,12 @@ object ClusterProtocol {
      */
     fun weather(model: ClusterModel, w: Weather): ByteArray {
         val aqi = w.aqi.coerceIn(0, 0xFFFF)
+        // N360DataSenderToCluster.sendWeatherData: no rain byte, 14 description bytes, space padded.
+        if (model.family == ClusterFamily.N360) {
+            val text = utf8Take(w.description, WEATHER_TEXT_MAX + 1).copyOf(WEATHER_TEXT_MAX + 1)
+            for (i in text.indices) if (text[i] == 0.toByte()) text[i] = 0x20
+            return frame(START, DID_WEATHER, byteArrayOf(model.weatherIcon(w.kind).toByte(), (aqi shr 8).toByte(), aqi.toByte()) + text)
+        }
         val text = utf8Take(w.description, WEATHER_TEXT_MAX).copyOf(WEATHER_TEXT_MAX)
         for (i in text.indices) if (text[i] == 0.toByte()) text[i] = 0x20
         val head = byteArrayOf(model.weatherIcon(w.kind).toByte(), (aqi shr 8).toByte(), aqi.toByte(), w.rainPercent.coerceIn(0, 100).toByte())
@@ -413,8 +520,9 @@ object ClusterProtocol {
      */
     fun song(title: String) = checksummed(text(DID_SONG, title.take(TEXT_MAX - 1)))
 
-    /** Artist (`BleMusicDataSourceImpl`; Raider uses 0x65, Ntorq 0x63). Checksummed, 16 characters. */
-    fun artist(name: String) = checksummed(text(DID_ARTIST, name.take(TEXT_MAX - 1)))
+    /** Artist (`BleMusicDataSourceImpl`; Raider uses 0x65, N360DataSenderToCluster.sendArtistName). Checksummed, 16 characters. */
+    fun artist(name: String, model: ClusterModel = ClusterModel.DEFAULT) =
+        checksummed(text(if (model.family == ClusterFamily.N360) DID_ARTIST_RAIDER else DID_ARTIST, name.take(TEXT_MAX - 1)))
 
     enum class PlayState { PLAYING, PAUSED, STOPPED }
 
@@ -456,6 +564,76 @@ object ClusterProtocol {
      */
     fun speedKmh(frame: ByteArray): Int? =
         if (frame.size > 2 && frame[0] == START_NAV && frame[1] == 0x10.toByte()) frame[2].toInt() and 0xFF else null
+
+    private val RAIDER_CALL_CODES = setOf(1, 2, 5)
+
+    /** Call state byte for the Apache tails: the stock code, 0 when no call. */
+    private fun apacheCall(s: PhoneStatus) = (if (s.callState == CallState.IDLE) 0 else s.callState.code).toByte()
+
+    /**
+     * Apache status body. RR310 / RTR 310 (legacy U399DataSenderToCluster / U400SenderDataToCluster.sendMobileData):
+     * `netBatt overspeed 00 02 hour min sec ampm(PM 1) missed 00 d m yy`, then RR310 `missedSms voiceAssist crash 00`,
+     * RTR 310 `callStatus voiceAssist 00 00`. Unified (BlePacketsProvider.sendApacheMobileData):
+     * `netBatt overspeed 00 00 hour min sec ampm(AM 1) missed netType d m yy` then N597 `call va 00 00`,
+     * U449 / U469 `00 va 00 00`, U796 / U797 `00 va 00 call`. RideLink sends voice assist, missed SMS and crash 0.
+     */
+    private fun apacheStatus(model: ClusterModel, s: PhoneStatus, netBatt: Int): ByteArray {
+        val legacy = model == ClusterModel.APACHE_RR310 || model == ClusterModel.APACHE_RTR310
+        val head = byteArrayOf(
+            netBatt.toByte(), (s.overSpeedKmh ?: 120).toByte(), 0, (if (legacy) 2 else 0).toByte(),
+            s.hour12.toByte(), s.minute.toByte(), s.second.toByte(), (if (if (legacy) s.isPm else !s.isPm) 1 else 0).toByte(),
+            s.missedCalls.coerceIn(0, 255).toByte(), (if (legacy) 0 else s.networkType).toByte(),
+            s.day.toByte(), s.month.toByte(), (s.year % 100).toByte(),
+        )
+        val tail = when (model) {
+            ClusterModel.APACHE_RTR310, ClusterModel.APACHE_N597 -> byteArrayOf(apacheCall(s), 0, 0, 0)
+            ClusterModel.APACHE_U796, ClusterModel.APACHE_U797 -> byteArrayOf(0, 0, 0, apacheCall(s))
+            else -> byteArrayOf(0, 0, 0, 0)
+        }
+        return head + tail
+    }
+
+    /** BluetoothUtil.getBatteryLevel (iQube): under 10 % 0, else percent / 25 (integer division, 0..4). */
+    fun iqubeBattery(percent: Int) = if (percent in 0..9) 0 else (percent / 25).coerceIn(0, 4)
+
+    /**
+     * iQube (BlePacketsProvider.sendIQubeMobileData): `netBatt 78 temp+127 02 hour min sec ampm(PM 1) missed netType`,
+     * no date, then by group: U347 zero pad; U829 / U759 call status at [18]; U467 / U546 call status at [12];
+     * U467 plus `call 00 00 00 voiceAssist 00 00`. Call status 0 when no call.
+     */
+    private fun iqubeStatus(model: ClusterModel, s: PhoneStatus): ByteArray {
+        val head = byteArrayOf(
+            ((s.signalLevel.coerceIn(0, 9) shl 4) or iqubeBattery(s.batteryPercent)).toByte(), 0x78,
+            (s.temperatureC + 127).coerceIn(0, 255).toByte(), 2,
+            s.hour12.toByte(), s.minute.toByte(), s.second.toByte(), (if (s.isPm) 1 else 0).toByte(),
+            s.missedCalls.coerceIn(0, 99).toByte(), s.networkType.toByte(),
+        )
+        val call = apacheCall(s)
+        val tail = when (model) {
+            ClusterModel.IQUBE_U829 -> ByteArray(7).also { it[6] = call }
+            ClusterModel.IQUBE_U467, ClusterModel.IQUBE_U546, ClusterModel.IQUBE_U467_PLUS -> ByteArray(7).also { it[0] = call }
+            else -> ByteArray(7)
+        }
+        return head + tail
+    }
+
+    /** BluetoothUtil.getU368BatteryLevel: 0..4 bars. */
+    fun roninBattery(percent: Int) = when {
+        percent <= 20 -> 0
+        percent <= 40 -> 1
+        percent <= 60 -> 2
+        percent <= 80 -> 3
+        else -> 4
+    }
+
+    /** BluetoothUtil.getN360BatteryLevel: 0..4 bars. */
+    fun raiderBattery(percent: Int) = when {
+        percent <= 10 -> 0
+        percent <= 24 -> 1
+        percent <= 49 -> 2
+        percent <= 74 -> 3
+        else -> 4
+    }
 
     /** BluetoothUtil.getIceBatteryLevel: 0..5 bars. */
     fun batteryLevel(percent: Int) = when (percent) {

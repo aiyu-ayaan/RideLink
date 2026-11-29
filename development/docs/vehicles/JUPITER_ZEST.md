@@ -1,5 +1,8 @@
 # Jupiter and Zest
 
+**Status (2026-11-29): implemented** (phase 4) as `JUPITER_U279`, `JUPITER_U566`, `JUPITER_U745`, `ZEST_U714`
+(Jupiter family) and `JUPITER_U408`, `JUPITER_U532` (SmartXonnect family). Arrow tables resolved below.
+
 Byte indexes 0-based. Labels: Observed / Inferred / Unknown.
 
 ## Models and stacks
@@ -37,12 +40,14 @@ Inferred.
 ## Pictogram tables (Observed: `BleNavigationDataSourceImp.sendNavigationDataToCluster`)
 
 - U812, N251 new, U458 new, U377 new: `getPictogramMappingForNtorqU812` (RideLink's `NEW_NTORQ` table).
-- Other Jupiter-receiver models (U279, U745, U566, Zest): `getNewPictogramMappingBasedOnClusterVersion`, except
-  U566 with cluster software version > 7, which takes the other branch of the same line. Inside that function the
-  U279 / U745 / U812 / Zest / new Ntorq models skip the big switch and go through a map lookup further down; the
-  switch is keyed on a different id space (1..60) than the Mappls ids RideLink produces. **Unknown**: read
-  `getNewPictogramMappingBasedOnClusterVersion` and `getClusterPictoId` in full and record each model's table before
-  implementing. Until then, sending the U812 table to a Jupiter is a guess.
+- U279, U745, Zest (and U812 when it reaches this function): `getNewPictogramMappingBasedOnClusterVersion` returns
+  the id it is given, so these displays take the **Mappls maneuver id unchanged**. Observed.
+- U566: with cluster software > 7 `sendNavigationDataToCluster` uses the U577 premium table (parsed as hex);
+  otherwise the big switch in `getNewPictogramMappingBasedOnClusterVersion`, which is keyed on a 1..53 id space that
+  is not the Mappls one (case 1 sharp left would give 22, the destination arrow). RideLink sends the premium table to
+  every U566. Observed / Inferred.
+- iQube (`IQubeClusterDataReceiver` branch): `byteArrayForNavigation` with the raw id, so also unchanged; byte 11
+  (`navOn`) is 0 except for vehicles 29, 37, 38. Observed.
 
 ## Cluster → phone (Observed: `com.tvs.bike.core.protocol.jupiter.*`)
 

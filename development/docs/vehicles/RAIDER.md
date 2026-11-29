@@ -1,5 +1,10 @@
 # TVS Raider 125 (vehicle 29, internal N360)
 
+**Status (2026-11-29): implemented** as `ClusterModel.RAIDER` (phase 2): status frame, SmartXonnect navigation with
+the Raider arrows, firmware-date XOR, custom line with parameter bytes, artist `5B 65`, weather, telemetry (gear,
+switch at [11]) and the LCD rules. Byte layouts in `PROTOCOL.md` ("Raider 125"). Still open: trip A / B frame id and
+call-status meanings (issue #45), owner check (issue #46).
+
 Requested in issue #19. Byte indexes 0-based. Labels: Observed / Inferred / Unknown.
 
 ## Which stock code runs it
@@ -138,7 +143,7 @@ Song `5B 62`, artist **`5B 65`** (not `63`), play state `5B 60`, volume frame fr
 | Vehicle data | `5A F1 <illumination × 2, max 10> <ride mode> 00 00 00 00 00 <d> <m> <yy> 00 00 01 00 00 00 00 FF` | `lambda$onVehicleData$0`. Observed |
 | Birthday | `5B 7E <whose> <day> <month 1..12> <yy> 00… FF` | `sendBirthDate`. Observed |
 | Location | `5B 5C <place> FF` | `sendCurrentLocation`. Observed |
-| Weather | `5B 5D …` | `sendWeatherData`. Layout Unknown, read the method |
+| Weather | `5B 5D <icon> <AQI (2)> <description, space padded> FF`, TFT only | `sendWeatherData`. Observed |
 | Cricket / football / news | `5B 81`, `5B 91`, `5B 96` (news frames are 75 bytes, need the 137 MTU) | server data; out of scope |
 | Disconnect | `5B 4A 01 00 00 00 00 00 00 00 00 00 00 00 00 00 10 11 12 FF` | `sendDisconnectCommandToCluster`. Observed |
 

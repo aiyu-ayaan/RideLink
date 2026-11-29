@@ -62,7 +62,9 @@ class CareMonitor @Inject constructor(
                     LowFuelWatch(s.lowFuelKm),
                 ).also { session = it }
                 val now = System.currentTimeMillis()
-                val bars = t.fuelBars(controller.currentModel().family)
+                val model = controller.currentModel()
+                // EVs: no fuel log, refuel detection or low-fuel prompt (capability flag).
+                val bars = if (model.capabilities.fuel) t.fuelBars(model.family) else null
                 val odo = t.odometerTenths
 
                 val before = current.refuel.baseline
@@ -71,7 +73,7 @@ class CareMonitor @Inject constructor(
                     controller.note("Refuel detected at ${odo / 10.0} km (fuel $before -> $bars bars)")
                     _events.tryEmit(Event.Refuel(odo / 10.0, before, bars ?: 0))
                 }
-                if (s.lowFuelAlert && current.lowFuel.feed(t.rangeKm, bars, now)) {
+                if (s.lowFuelAlert && model.capabilities.fuel && current.lowFuel.feed(t.rangeKm, bars, now)) {
                     controller.note("Low fuel: range ${t.rangeKm} km, ${bars} bars")
                     _events.tryEmit(Event.LowFuel(t.rangeKm?.takeIf { it > 0 }, bars))
                 }
@@ -84,15 +86,15 @@ class CareMonitor @Inject constructor(
                 }
                 if (!current.dueChecked && odo != null) {
                     current.dueChecked = true
-                    checkDue(odo)
+                    checkDue(odo, ev = !model.capabilities.fuel)
                 }
             }
         }
     }
 
-    private fun dueNow(odometerTenths: Int?): List<CareStatus> {
+    private fun dueNow(odometerTenths: Int?, ev: Boolean = false): List<CareStatus> {
         val today = LocalDate.now()
-        return store.records.value.map { CareMath.status(it, odometerTenths, today) }
+        return store.records.value.filter { !ev || it.item.forEv }.map { CareMath.status(it, odometerTenths, today) }
             .filter { it.urgency == Urgency.SOON || it.urgency == Urgency.OVERDUE }
     }
 
@@ -122,11 +124,11 @@ class CareMonitor @Inject constructor(
         _events.tryEmit(Event.Due(due))
     }
 
-    private suspend fun checkDue(odometerTenths: Int) {
+    private suspend fun checkDue(odometerTenths: Int, ev: Boolean) {
         val s = settings.current()
         if (!s.careReminders) return
         val today = LocalDate.now()
-        val due = dueNow(odometerTenths)
+        val due = dueNow(odometerTenths, ev)
         if (due.isEmpty()) return
         // The display gets it on every connect; the phone notification at most once a day.
         controller.flashText(careDisplayText(due.first()))

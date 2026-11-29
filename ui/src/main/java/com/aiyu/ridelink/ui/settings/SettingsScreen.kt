@@ -146,6 +146,27 @@ private val ClusterModel.label
         ClusterModel.NTORQ_N251 -> R.string.model_n251
         ClusterModel.NTORQ_U458 -> R.string.model_u458
         ClusterModel.NTORQ_U377 -> R.string.model_u377
+        ClusterModel.NTORQ_SPP -> R.string.model_ntorq_spp
+        ClusterModel.RAIDER -> R.string.model_raider
+        ClusterModel.APACHE_RR310 -> R.string.model_apache_rr310
+        ClusterModel.APACHE_RTR310 -> R.string.model_apache_rtr310
+        ClusterModel.APACHE_U449 -> R.string.model_apache_u449
+        ClusterModel.APACHE_U469 -> R.string.model_apache_u469
+        ClusterModel.APACHE_U796 -> R.string.model_apache_u796
+        ClusterModel.APACHE_U797 -> R.string.model_apache_u797
+        ClusterModel.APACHE_N597 -> R.string.model_apache_n597
+        ClusterModel.RONIN -> R.string.model_ronin
+        ClusterModel.JUPITER_U279 -> R.string.model_jupiter_u279
+        ClusterModel.JUPITER_U566 -> R.string.model_jupiter_u566
+        ClusterModel.JUPITER_U745 -> R.string.model_jupiter_u745
+        ClusterModel.ZEST_U714 -> R.string.model_zest
+        ClusterModel.JUPITER_U408 -> R.string.model_jupiter_u408
+        ClusterModel.JUPITER_U532 -> R.string.model_jupiter_u532
+        ClusterModel.IQUBE_U347 -> R.string.model_iqube_u347
+        ClusterModel.IQUBE_U829 -> R.string.model_iqube_u829
+        ClusterModel.IQUBE_U546 -> R.string.model_iqube_u546
+        ClusterModel.IQUBE_U467 -> R.string.model_iqube_u467
+        ClusterModel.IQUBE_U467_PLUS -> R.string.model_iqube_u467_plus
     }
 
 private val Series.label
@@ -318,11 +339,16 @@ fun SettingsScreen(
             if (caps.weather) item { SwitchRow(R.string.settings_weather, R.string.settings_weather_hint, s.showWeather, vm::setShowWeather) }
             if (caps.location) item { SwitchRow(R.string.settings_location, R.string.settings_location_hint, s.showLocation, vm::setShowLocation) }
             if (caps.music) item { SwitchRow(R.string.settings_music, R.string.settings_music_hint, s.showMusic, vm::setShowMusic) }
+            if (caps.findMe) item {
+                Row(Modifier.fillMaxWidth().padding(horizontal = Dimens.gutter), horizontalArrangement = Arrangement.End) {
+                    FilledTonalButton(onClick = vm::findMe, enabled = linkReady) { Text(stringResource(R.string.settings_find_me)) }
+                }
+            }
+            if (caps.smsSender) item { SwitchRow(R.string.settings_sms_alerts, R.string.settings_sms_alerts_hint, s.smsAlerts, vm::setSmsAlerts) }
             // Only the SmartXonnect LCD (Race XP) has these.
             if ((s.model ?: detected)?.family == ClusterFamily.SMARTXONNECT) {
                 item { Section(R.string.settings_sx_title) }
                 item { BrightnessSlider(s.displayBrightness, vm::setDisplayBrightness) }
-                item { SwitchRow(R.string.settings_sms_alerts, R.string.settings_sms_alerts_hint, s.smsAlerts, vm::setSmsAlerts) }
                 item { DateRow(R.string.settings_birthday, s.birthday, vm::setBirthday) }
                 item { DateRow(R.string.settings_purchase_date, s.purchaseDate, vm::setPurchaseDate) }
                 item { Section(R.string.settings_experimental) }
@@ -470,6 +496,8 @@ fun SettingsScreen(
                     supportingContent = {
                         Column {
                             Text(stringResource(R.string.model_auto_using, stringResource((detected ?: ClusterModel.DEFAULT).label)))
+                            // Auto never XORs (issue #22): these two displays need the frame key their pick brings.
+                            Text(stringResource(R.string.model_auto_xor_hint), color = MaterialTheme.colorScheme.tertiary)
                             // Raw 5A 11 bytes, to match against the TVS VehicleId table (38 = U577 premium, 39 = U812).
                             val code = telemetry.vehicleModel
                             if (code != null) {

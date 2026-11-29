@@ -50,6 +50,19 @@ data class DisplayTelemetry(
     val batteryVoltage: Int? = null,
     /** 5A 18 [12..13]. */
     val engineRunTime: Int? = null,
+    /** Gear position, 5A 11 [5] (Raider, Apache, Ronin). */
+    val gear: Int? = null,
+    /** Apache vehicle / ride mode, 5A 11 [17], raw. */
+    val rideMode: Int? = null,
+    /** Apache lean angle, 5A 12 [2], raw degrees. */
+    val leanAngle: Int? = null,
+    /** Apache lap number, 5A 16 [5]. */
+    val lapNumber: Int? = null,
+    /** EV battery percent, 5A 13 / 5A 23 [2] (U467BatteryPercentage). */
+    val evBatteryPercent: Int? = null,
+    /** EV trip A / B distance, 5A 19 [3..4] / [8..9] (U546TripData), raw. */
+    val tripA: Int? = null,
+    val tripB: Int? = null,
 ) {
     val odometerKm: Double? get() = odometerTenths?.let { it / 10.0 }
     val tripKm: Double? get() = tripTenths?.let { it / 10.0 }
@@ -59,10 +72,17 @@ data class DisplayTelemetry(
      * (N251ClusterDataReceiver: `String.format("0x%02X ", b[6]).substring(3, 4)`, NtorqSpeedOMeter1.getFuelLevel: second
      * hex digit); the high nibble is the backlight on the U445B / U566 themes. JupiterSpeedOMeter1 stores the whole byte.
      */
-    fun fuelBars(family: ClusterFamily): Int? = fuelLevel?.let { if (family == ClusterFamily.JUPITER) it else it and 0x0F }
+    fun fuelBars(family: ClusterFamily): Int? = fuelLevel?.let {
+        // shortcut: Raider (legacy N251-style receiver) assumed to share the SmartXonnect nibble; confirm from a log.
+        if (family == ClusterFamily.JUPITER) it else it and 0x0F
+    }
 
-    /** Folds one notified frame in; unknown frames return this unchanged. */
-    fun merge(frame: ByteArray): DisplayTelemetry {
+    /**
+     * Folds one notified frame in; unknown frames return this unchanged. [family] picks the `5A 10` / `5A 11` layout:
+     * the Raider (com.tvs.bike.core.protocol.raider, RaiderFrameIdentifier) has the switch at [11], average mileage at
+     * [13], a 2-byte trip at [14..15], RPM at [16..17] and the gear at `5A 11` [5].
+     */
+    fun merge(frame: ByteArray, family: ClusterFamily = ClusterFamily.JUPITER): DisplayTelemetry {
         if (frame.size < 3 || frame[0] != 0x5A.toByte()) return this
         fun u8(i: Int) = frame.getOrNull(i)?.toInt()?.and(0xFF)
         fun be(from: Int, len: Int): Int? {
@@ -71,7 +91,40 @@ data class DisplayTelemetry(
             for (i in from until from + len) v = (v shl 8) or (frame[i].toInt() and 0xFF)
             return v
         }
-        return when (frame[1].toInt() and 0xFF) {
+        val did = frame[1].toInt() and 0xFF
+        // Apache (com.tvs.bike.core.protocol.apache) and Ronin (U368 parser, same platform) share the Raider 5A 10 / 5A 11.
+        if (family == ClusterFamily.APACHE || family == ClusterFamily.RONIN) when (did) {
+            0x11 -> return merge(frame, ClusterFamily.N360).copy(rideMode = u8(17) ?: rideMode)
+            // ApacheSpeedOMeter3: lean angle [2], cruising range [3..4].
+            0x12 -> return copy(leanAngle = u8(2) ?: leanAngle, rangeKm = be(3, 2) ?: rangeKm)
+            // ApacheSpeedOMeter4 lap timer: best lap min [6] s [7] centiseconds [8], lap number [5].
+            0x16 -> return copy(
+                raceBestLapCs = if (frame.size > 8) u8(6)!! * 6000 + u8(7)!! * 100 + u8(8)!! else raceBestLapCs,
+                lapNumber = u8(5) ?: lapNumber,
+            )
+            0x10 -> return merge(frame, ClusterFamily.N360)
+        }
+        if (family == ClusterFamily.IQUBE) when (did) {
+            // Battery percent [2], distance to empty [3..4].
+            0x13, 0x23 -> return copy(evBatteryPercent = u8(2) ?: evBatteryPercent, rangeKm = be(3, 2) ?: rangeKm)
+            0x19 -> return copy(tripA = be(3, 2) ?: tripA, tripB = be(8, 2) ?: tripB)
+        }
+        if (family == ClusterFamily.N360) when (did) {
+            0x10 -> return copy(
+                speedKmh = u8(2) ?: speedKmh,
+                odometerTenths = be(3, 3) ?: odometerTenths,
+                fuelLevel = u8(6) ?: fuelLevel,
+                averageSpeedKmh = u8(7) ?: averageSpeedKmh,
+                topSpeedKmh = u8(9) ?: topSpeedKmh,
+                // The legacy receiver drops frames with bit 7 set; CallButton.from reads the low bits only.
+                switchStatus = u8(11) ?: switchStatus,
+                averageEconomy = u8(13) ?: averageEconomy,
+                tripTenths = be(14, 2) ?: tripTenths,
+                rpm = be(16, 2) ?: rpm,
+            )
+            0x11 -> return merge(frame).copy(gear = u8(5) ?: gear)
+        }
+        return when (did) {
             // Speedometer 1.
             0x10 -> copy(
                 speedKmh = u8(2) ?: speedKmh,

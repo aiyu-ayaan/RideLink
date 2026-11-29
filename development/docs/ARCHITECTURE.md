@@ -20,12 +20,12 @@ sequenceDiagram
     participant L as RideNotificationListener + MusicWatcher
     participant C as ClusterController (singleton)
     participant W as WeatherRepository (Open-Meteo, coarse location)
-    participant B as ClusterLink (GATT)
+    participant B as ClusterLink (GATT, or RFCOMM for NTORQ_SPP)
     participant D as Scooter display
 
     Note over C,B: auto-connect when paired: ClusterService.start() -> C.start() -> B.connect(saved address)
     Note over C,B: ClusterService holds a partial wake lock while Ready, so loops run with the screen off
-    B->>D: connect, MTU 512, enable notify 5354
+    B->>D: connect, MTU per model (ClusterModel.mtu), service by 5352 + 5354, enable notify 5354
     B-->>C: LinkState.Ready
     C->>B: rider name 5B 52, social counts 5B 9C, song/artist/state 5B 62/63/60
     loop every 2 s
@@ -46,8 +46,25 @@ sequenceDiagram
     D-->>B: notify frames (5A 10 / 11 / 19 ride data, 5A 6B music, ...)
     B-->>C: incoming -> log, Auto model detection, DisplayTelemetry
     C->>C: 5A 10 [12] switch: accept / reject call via CallControl (TelecomManager)
-    B->>D: write with response (5352)
+    C->>C: send(frame): FrameCrypto.encode (per-model XOR, nav checksum) or SppProtocol.translate (SPP)
+    B->>D: write with response (5352) when the characteristic allows it, else without
 ```
+
+## Vehicle families
+
+```mermaid
+graph TD
+    M["ClusterModel (picked in Settings, or Auto for Ntorq)"] --> R["ClusterModel.resolve(picked, detected)"]
+    R --> F["ClusterFamily: NTORQ, JUPITER, SMARTXONNECT, N360 (Raider), APACHE, RONIN, IQUBE, SPP"]
+    R --> K["Capabilities (music, weather, place, chat counts, SMS, fuel / battery, gear, ride mode, lean, laps, find me)"]
+    F --> P["ClusterProtocol: status / navigation / text per family"]
+    F --> X["FrameCrypto.encode / decode: the one frame transform"]
+    F --> T["DisplayTelemetry.merge(frame, family)"]
+    F --> S["SppProtocol: ASCII lines over RFCOMM"]
+    K --> UI["Settings toggles, Ride cards, Care (EV: no fuel)"]
+```
+
+Detection (`ClusterModel.detect`) only returns Ntorq models and is ignored once another family is picked.
 
 ## Ride analytics
 
