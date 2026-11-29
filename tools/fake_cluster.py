@@ -51,8 +51,32 @@ TEXT_DIDS = {
 
 
 # (phone -> display key, display -> phone key) per --model; PROTOCOL.md "Frame obfuscation".
-XOR_KEYS = {"plain": (None, None), "u716": (0xEB, None), "u577p": (0xEA, 0xEA)}
-TX_KEY = RX_KEY = None  # set from --model in main()
+XOR_KEYS = {
+    "plain": (None, None), "u716": (0xEB, None), "u577p": (0xEA, 0xEA),
+    # Raider: firmware 2023+ plain, older 0xED both ways; music always 0xED and navigation always plain (tx_key).
+    "raider": (None, None), "raider-legacy": (0xED, 0xED),
+    "apache-ea": (0xEA, 0xEA), "apache-eb": (0xEB, 0xEB), "apache-n597": (0xEA, None), "ronin": (0xEB, 0xEB),
+    "iqube-eb": (0xEB, None),
+}
+MODEL = "plain"  # set from --model in main()
+NAV_DIDS = {(0x5A, 0x4E), (0x5B, 0x4F)}
+RAIDER_MUSIC_DIDS = {(0x5B, 0x62), (0x5B, 0x65), (0x5B, 0x60)}
+
+
+def tx_key(model, wire):
+    """Key the phone used for this frame (FrameCrypto.encode); start byte and DID are never XORed."""
+    did = tuple(wire[:2])
+    if model.startswith("raider"):
+        if did in NAV_DIDS:
+            return None
+        if did in RAIDER_MUSIC_DIDS:
+            return 0xED
+    return XOR_KEYS[model][0]
+
+
+def checksum_ok(frame):
+    """BluetoothUtil.addChecksum: byte 18 = 255 - (sum of bytes 0..17) mod 256."""
+    return len(frame) == 20 and frame[18] == (255 - sum(frame[:18]) % 256) % 256
 
 
 def xor(frame, key):
@@ -212,8 +236,11 @@ class WriteChar(Characteristic):
     @dbus.service.method(GATT_CHRC, in_signature="aya{sv}")
     def WriteValue(self, value, options):
         wire = bytes(value)
-        frame = xor(wire, TX_KEY)
+        frame = xor(wire, tx_key(MODEL, wire))
         extra = f"  (wire {wire.hex(' ')})" if frame != wire else ""
+        # Apache and Ronin navigation frames carry a checksum (writeDataForU368 / addChecksumWriteEncryptedData).
+        if MODEL.startswith(("apache", "ronin")) and tuple(frame[:2]) in NAV_DIDS and not checksum_ok(frame):
+            extra += "  BAD CHECKSUM"
         self.logger.log(f"RX {frame.hex(' ')}  | {decode(frame)}{extra}")
 
 
@@ -235,7 +262,7 @@ class NotifyChar(Characteristic):
 
     def push(self, frame):
         # Typed frames are plain; the display's key applies on the air.
-        self.value = [dbus.Byte(b) for b in xor(frame, RX_KEY)]
+        self.value = [dbus.Byte(b) for b in xor(frame, XOR_KEYS[MODEL][1])]
         if not self.notifying:
             self.logger.log("cannot send: phone not subscribed")
             return
@@ -281,10 +308,11 @@ def main():
     ap.add_argument("--adapter", default="hci0")
     ap.add_argument("--name", default="TVSBT01", help="must contain 'TVS' and not 'HUD'; keep short")
     ap.add_argument("--model", choices=sorted(XOR_KEYS), default="plain",
-                    help="frame XOR to emulate: u716 (phone->display 0xEB), u577p (0xEA both ways)")
+                    help="frame XOR to emulate: u716 (phone->display 0xEB), u577p (0xEA both ways), raider (2023+ "
+                         "firmware), raider-legacy (0xED), apache-ea / apache-eb / apache-n597, ronin, iqube-eb")
     args = ap.parse_args()
-    global TX_KEY, RX_KEY
-    TX_KEY, RX_KEY = XOR_KEYS[args.model]
+    global MODEL
+    MODEL = args.model
 
     dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
     bus = dbus.SystemBus()
