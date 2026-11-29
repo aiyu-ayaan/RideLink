@@ -146,6 +146,7 @@ private val ClusterModel.label
         ClusterModel.NTORQ_N251 -> R.string.model_n251
         ClusterModel.NTORQ_U458 -> R.string.model_u458
         ClusterModel.NTORQ_U377 -> R.string.model_u377
+        ClusterModel.NTORQ_SPP -> R.string.model_ntorq_spp
         ClusterModel.RAIDER -> R.string.model_raider
         ClusterModel.APACHE_RR310 -> R.string.model_apache_rr310
         ClusterModel.APACHE_RTR310 -> R.string.model_apache_rtr310

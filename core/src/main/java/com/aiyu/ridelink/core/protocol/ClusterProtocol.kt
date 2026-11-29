@@ -150,7 +150,8 @@ object ClusterProtocol {
             }
             // N109U347N251DataSenderToCluster.sendMobileData, themes other than U445B/U566 (Race XP "Racing 2.0",
             // Marvel, Default): temperature 0, byte 3 = 2, network type 0, then unread and voice-assist state 0.
-            ClusterFamily.SMARTXONNECT -> byteArrayOf(
+            // SPP displays get their status as ASCII (SppProtocol); this frame is dropped on the way out.
+            ClusterFamily.SMARTXONNECT, ClusterFamily.SPP -> byteArrayOf(
                 netBatt.toByte(), (s.overSpeedKmh ?: 120).toByte(), 0, 2,
                 s.hour12.toByte(), s.minute.toByte(), s.second.toByte(), (if (s.isPm) 1 else 0).toByte(),
                 s.missedCalls.coerceIn(0, 255).toByte(), 0, s.day.toByte(), s.month.toByte(), (s.year % 100).toByte(), 0, 0, 0, 0,
@@ -196,6 +197,7 @@ object ClusterProtocol {
         // The Raider runs the same legacy navigation method as the SmartXonnect LCD (isN360Theme branches).
         if (model.family == ClusterFamily.SMARTXONNECT || model.family == ClusterFamily.N360) return smartXonnectNavigation(step, model)
         if (model.family == ClusterFamily.APACHE) return apacheNavigation(step, model)
+        if (model.family == ClusterFamily.SPP) return listOfNotNull(SppProtocol.navigation(step))
         if (model.family == ClusterFamily.RONIN) return roninNavigation(step, model)
         // The direction in words, not the Maps street name: the 2026 Race XP LCD has no arrow segments and shows
         // this text as the turn ("250 m / SHARP LEFT"), as stock does with the Mappls short text.

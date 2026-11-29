@@ -490,6 +490,18 @@ V1), U467, U467 plus (also UG, S gen 3, plus UG, U710S). EV ids collide with the
 - U388 and TVS X are not supported: their display only accepts a phone that answers an access-control challenge
   tied to the TVS account (`U388ChallengeFrameData`).
 
+## First-generation Ntorq over classic Bluetooth (vehicle 8, `NTORQ_SPP`)
+Full research: development/docs/vehicles/NTORQ.md, "Classic Bluetooth (SPP)". `ClusterLink` opens an RFCOMM socket
+(SPP UUID `00001101-…` when bonded, else channel 1, as `BluetoothSppService.ConnectThread`) instead of GATT.
+Frames are ASCII lines with `#` between fields, no terminator (`SppProtocol`):
+- every 2 s: `M#<signal dBm>#<battery %>#<missed calls>`, 100 ms, `N1#<rider>#<hhmmss><00 AM / 01 PM>#<overspeed>#`
+  (`SppSendDataToCluster.sendMobileData`); RideLink maps the 0..4 signal level to −113 / −105 / −97 / −89 / −75 dBm;
+- place `H#<place>##`; caller `C<name>#`; SMS sender `I<name>#` (`BluetoothSPP` receivers);
+- turns (`TVSMMapActivity.N251SppsendNavigationData`): `G#<instruction>#<distance, 50 m>#After#<left m>#<minutes>`,
+  under 65 m `G#<instruction>##<- <- <-#<left>#<min>` (`-> -> ->` for right), over 1 km
+  `G#Stay Same Rd#<d>#For#…`, arrived `G#You Arrived###<left>#<min>`.
+Other features have no SPP form and are dropped. Display messages are logged only (value layout not read).
+
 ## Bike families (VehicleId from TVS account, stored in prefs `VehicleId`)
 
 | Variant | BikeTypes (VehicleId) | Service class | Receiver |

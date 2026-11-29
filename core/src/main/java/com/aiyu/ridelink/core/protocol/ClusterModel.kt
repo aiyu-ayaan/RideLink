@@ -6,7 +6,7 @@ package com.aiyu.ridelink.core.protocol
  * Race XP "Racing 2.0" and Marvel): its own nav control and status layouts in TVSMMapActivity and
  * N109U347N251DataSenderToCluster.
  */
-enum class ClusterFamily { NTORQ, JUPITER, SMARTXONNECT, N360, APACHE, RONIN, IQUBE }
+enum class ClusterFamily { NTORQ, JUPITER, SMARTXONNECT, N360, APACHE, RONIN, IQUBE, SPP }
 
 /** Product line, for grouping the model picker. Families cut across it (a Jupiter can run the Ntorq 2025+ protocol). */
 enum class Series { NTORQ, RAIDER, RONIN, APACHE, JUPITER, IQUBE }
@@ -100,6 +100,9 @@ enum class ClusterModel(
     NTORQ_N251(43, ClusterFamily.JUPITER),
     NTORQ_U458(44, ClusterFamily.JUPITER),
     NTORQ_U377(45, ClusterFamily.JUPITER),
+
+    /** First-generation Ntorq 125 with a classic Bluetooth cluster (vehicle 8 `N251Spp`): ASCII lines, [SppProtocol]. */
+    NTORQ_SPP(8, ClusterFamily.SPP, mtu = null),
 
     /** Raider 125 (RAIDER.md). Frame XOR depends on the firmware date in the BLE name, see [FrameCrypto.encode]. */
     RAIDER(29, ClusterFamily.N360, mtu = 137),
@@ -217,6 +220,8 @@ enum class ClusterModel(
         ClusterFamily.RONIN -> Capabilities(
             music = false, weather = false, location = true, socialCounts = false, smsSender = true, gear = true, rideMode = true,
         )
+        // SppSendDataToCluster: status, rider name, place, turns, caller and SMS sender only.
+        ClusterFamily.SPP -> Capabilities(music = false, weather = false, location = true, socialCounts = false, smsSender = true)
         ClusterFamily.IQUBE -> Capabilities(
             music = false, weather = false, location = false, socialCounts = false, smsSender = false, fuel = false, battery = true,
         )
@@ -258,7 +263,7 @@ enum class ClusterModel(
          * its turn arrow blank.
          */
         fun resolve(picked: ClusterModel?, detected: ClusterModel?): ClusterModel =
-            if (picked != null && !picked.isNtorq) picked
+            if (picked != null && (!picked.isNtorq || picked.family == ClusterFamily.SPP)) picked
             else detected?.takeIf { it.family == ClusterFamily.SMARTXONNECT } ?: picked ?: detected ?: DEFAULT
 
         /**

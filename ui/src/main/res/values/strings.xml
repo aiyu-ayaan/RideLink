@@ -710,4 +710,5 @@
     <string name="ride_trip_a">Trip A</string>
     <string name="ride_trip_b">Trip B</string>
     <string name="model_auto_xor_hint">Ntorq 125 (U716) or Ntorq XT TFT (U577 premium)? Pick it below: Auto cannot tell them apart, and these displays need their own frame format. Other scooters (Raider, Apache, Ronin, Jupiter, iQube) must be picked too.</string>
+    <string name="model_ntorq_spp">Ntorq 125, first generation (classic Bluetooth)</string>
 </resources>

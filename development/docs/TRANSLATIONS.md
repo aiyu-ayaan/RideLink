@@ -24,3 +24,4 @@ every other language until a translation lands. Each key below still needs all 2
 - iQube (phase 5): `model_iqube_u347`, `model_iqube_u829`, `model_iqube_u546`, `model_iqube_u467`, `model_iqube_u467_plus`, `ride_ev_battery`, `ride_trip_a`, `ride_trip_b`
 - Auto mode hint (#22): `model_auto_xor_hint`
 - Website (`docs/i18n.js`, English block is the source; other languages fall back to it): `scooters.subtitle`, `scooters.row5.*`, `scooters.row6.*` … `scooters.row9.*`
+- Classic Bluetooth Ntorq (#35): `model_ntorq_spp`

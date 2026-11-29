@@ -30,6 +30,7 @@ import com.aiyu.ridelink.core.phone.RejectMessage
 import com.aiyu.ridelink.core.protocol.CallButton
 import com.aiyu.ridelink.core.protocol.DisplayTelemetry
 import com.aiyu.ridelink.core.protocol.FrameCrypto
+import com.aiyu.ridelink.core.protocol.SppProtocol
 import com.aiyu.ridelink.core.protocol.FrameDecoder
 import com.aiyu.ridelink.core.settings.GarageStore
 import com.aiyu.ridelink.core.settings.SettingsRepository
@@ -360,6 +361,7 @@ class ClusterController @Inject constructor(
             val s = settings.current()
             val address = s.deviceAddress ?: return@launch
             link.mtu = model(s).mtu
+            link.classic = model(s).family == ClusterFamily.SPP
             link.connect(address)
             link.state.collect { state ->
                 if (state is LinkState.Ready) onReady()
@@ -406,7 +408,13 @@ class ClusterController @Inject constructor(
             while (isActive) {
                 val now = settings.current()
                 // Under navLock so the status frame cannot land between the two frames of a turn (issue #4).
-                navLock.withLock { send(ClusterProtocol.status(model(now), phoneStatus(now))) }
+                val m = model(now)
+                navLock.withLock {
+                    if (m.family == ClusterFamily.SPP) SppProtocol.status(phoneStatus(now), now.riderName).forEachIndexed { i, line ->
+                        if (i > 0) delay(SPP_LINE_GAP_MS)
+                        send(line)
+                    } else send(ClusterProtocol.status(m, phoneStatus(now)))
+                }
                 if (findMeFrames > 0) findMeFrames--
                 // Stock writes no custom lines during a route; on the Race XP LCD they share the text area with
                 // the turn, so live lines (speed, time) would keep replacing it. They come back when the route ends.
@@ -1010,6 +1018,10 @@ class ClusterController @Inject constructor(
     }
 
     private suspend fun send(frame: ByteArray): Boolean {
+        // Classic Bluetooth displays take ASCII lines: translate, or drop what they have no form for.
+        if (picked?.family == ClusterFamily.SPP) {
+            return SppProtocol.translate(frame).fold(true) { ok, line -> link.send(line).also { log(line, it) } && ok }
+        }
         // Auto (no pick) never transforms: detect() cannot tell the XORing Ntorq models apart.
         val wire = picked?.let { FrameCrypto.encode(it, frame, legacyFirmware) } ?: frame
         return link.send(wire).also { log(frame, it, wire = wire) }
@@ -1147,6 +1159,8 @@ class ClusterController @Inject constructor(
                 // XOR leaves bytes 0 and 1 plain, so detect() below reads either; everything else needs the plain frame.
                 val frame = picked?.let { FrameCrypto.decode(it, raw, legacyFirmware) } ?: raw
                 log(frame, ok = true, rx = true, wire = raw)
+                // shortcut: SPP display messages are only logged; their value layout is not read yet (NTORQ.md).
+                if (picked?.family == ClusterFamily.SPP) return@collect
                 // Other families send DIDs that look like an Ntorq's; only an Ntorq (or Auto) pick listens to detect().
                 ClusterModel.detect(frame)?.takeIf { picked?.isNtorq != false }?.let { found ->
                     if (_detected.value != found) {
@@ -1183,6 +1197,8 @@ class ClusterController @Inject constructor(
         const val LOG_SIZE = 300
         const val RAIDER_LCD_CODE = 0xE3
         const val FIND_ME_FRAMES = 10
+        /** SppSendDataToCluster waits 100 ms between lines. */
+        const val SPP_LINE_GAP_MS = 100L
         /** Keep-alive poll while turns are held (call, pop-up) or the link is down; never a busy loop. */
         const val NAV_KEEPALIVE_MIN_WAIT_MS = 250L
         const val DEMO_STEP_MS = 1_500L

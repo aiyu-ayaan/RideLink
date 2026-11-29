@@ -14,6 +14,8 @@ object FrameDecoder {
     fun decode(f: ByteArray, family: ClusterFamily? = null): String? {
         if (f.size < 3) return null
         val start = f[0].toInt() and 0xFF
+        // Classic Bluetooth (SPP) displays talk in ASCII lines.
+        if (family == ClusterFamily.SPP) return "SPP '${f.toString(Charsets.US_ASCII).trim()}'"
         val did = f[1].toInt() and 0xFF
         fun u(i: Int) = f.getOrNull(i)?.toInt()?.and(0xFF)
         fun be(from: Int, len: Int): Int? {

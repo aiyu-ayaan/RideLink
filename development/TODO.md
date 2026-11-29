@@ -78,7 +78,7 @@
 - [x] P0 Phase 0: XOR frames for U716 (TX 0xEB) and U577 premium (TX/RX 0xEA) (`FrameCrypto`, `tools/emulate_test.py`) (2026-11-29)
 - [x] Phase 0 follow-up: Auto mode never XORs (detect() cannot tell U716 / U577 base / premium apart); tell U716 and U577 premium riders to pick their model (Settings hint + `model_auto_using`, 23 locales), or detect premium from its 0xEA RX payload once a capture confirms it (#22)
 - [ ] Confirm on a real U716 / U577 premium (Console log with RX lines via the vehicle issue form) (#23)
-- [ ] P0 Vehicle 8 `N251Spp` and non-TI vehicle 9 clusters use classic Bluetooth SPP for data (found by BLE scan, then RFCOMM); possible cause of issue #15 "detected but keeps searching" (research `SppSendDataToCluster` first) (#34)
+- [x] P0 Vehicle 8 `N251Spp` and non-TI vehicle 9 clusters use classic Bluetooth SPP for data: researched and added as `NTORQ_SPP` (RFCOMM link + `SppProtocol`, #34, #35); display messages still need a rider log
 - [x] Phase 1: multi-family foundation (#36 closed)
 - [x] Phase 2: Raider: firmware-date XOR 0xED, status frame, Raider pictogram table, TFT/LCD from `5A 11` [9] (#41-#44); owner check open (#46)
 - [x] Phase 3: Apache (RR310, RTR 310, U449/U469, U796/U797, N597) and Ronin: XOR 0xEA/0xEB, checksum nav, gear / mode / range / laps (#48-#51, #53); Ronin RX confirmation open (#54)
@@ -92,7 +92,6 @@
 
 ## Later
 - [ ] Turn arrow fallback if a Maps update renames its `maneuver_*` drawables (Console note then says `0 Maps icons`) (#66)
-- [ ] Legacy Ntorq SmartXonnect (VehicleCode "9") uses separate code, not analysed (#34)
 - [x] Optional Google sign-in (Firebase Auth) with skippable welcome screen
 - [x] Firestore cloud backup: WorkManager schedule (manual/daily/weekly/monthly, Wi-Fi only), Back up now,
       incremental by hash, conflict choice (merge / use cloud / use phone), restore, delete; Firebase Analytics on

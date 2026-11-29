@@ -39,7 +39,7 @@ class ClusterModelTest {
     }
 
     @Test fun linkOptions() {
-        ClusterModel.entries.filter { it.isNtorq }.forEach { assertEquals(it.name, ClusterProtocol.MTU, it.mtu) }
+        ClusterModel.entries.filter { it.isNtorq && it.family != ClusterFamily.SPP }.forEach { assertEquals(it.name, ClusterProtocol.MTU, it.mtu) }
         assertEquals(ClusterProtocol.SMARTXONNECT_NAV_RESEND_MS, ClusterProtocol.navResendMs(ClusterModel.NTORQ_SMARTXONNECT))
         assertEquals(ClusterProtocol.NAV_RESEND_MS, ClusterProtocol.navResendMs(ClusterModel.NTORQ_U812))
     }
