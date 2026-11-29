@@ -153,4 +153,10 @@ class DisplayTelemetryTest {
         assertEquals(null, MusicCommand.from(f(0x5A, 0x10, 0x00)))
         assertEquals(null, MusicCommand.from(f(0x5A, 0x6B)))
     }
+
+    @Test fun calibrationReplyFrom5A37() {
+        val f = ByteArray(20).also { b -> listOf(0x5A, 0x37, 0x0A, 0x12, 0x02, 0, 0, 0x30, 0x75, 0x33).forEachIndexed { i, v -> b[i] = v.toByte() } }
+        assertEquals(CalibrationReply(0x0A, 18, 2, listOf(0, 0, 0x30, 0x75)), CalibrationReply.from(f))
+        assertEquals(null, CalibrationReply.from(byteArrayOf(0x5A, 0x37, 0)))
+    }
 }

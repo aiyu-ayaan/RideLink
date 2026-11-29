@@ -274,6 +274,32 @@ object ClusterProtocol {
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, END,
     )
 
+    /** Vehicle timers in `5B 73` calibration frames (BluetoothConstants.FOLLOW_ME_HEAD_LAMP / IDLE_START_STOP_CALIBRATION_ID). */
+    enum class VehicleTimer(val id: Int) { FOLLOW_ME_HEADLAMP(18), IDLE_START_STOP(9) }
+
+    /** BluetoothConstants.WRITE_REQUEST_CALIBRATION, also the default command of BlePacketsProvider.sendCalibrationUpdate. */
+    const val CALIBRATION_WRITE_REQUEST = 8
+
+    /** NtorqMobileToCluster.calibrationWriteRequest: `5B 73 08` and 17 zero bytes, no end byte. */
+    fun calibrationWriteRequest(): ByteArray = ByteArray(FRAME_SIZE).also {
+        it[0] = 0x5B; it[1] = 0x73; it[2] = CALIBRATION_WRITE_REQUEST.toByte()
+    }
+
+    /**
+     * BlePacketsProvider.sendCalibrationUpdate: `5B 73 <command> <id> <length> <data 4> <checksum> 00… FF`.
+     * Data is the value's big-endian two's-complement bytes (BigInteger.toByteArray) reversed, left-padded to 4;
+     * length is the count of those bytes. Checksum = -(command + id + 4 + data bytes) mod 256.
+     * Stock names the value `timeInMilliSec`; the settings screen that picks it is not in the decompile.
+     */
+    fun calibration(timer: VehicleTimer, value: Int, command: Int = CALIBRATION_WRITE_REQUEST): ByteArray {
+        require(value >= 0) { "calibration value must not be negative" }
+        val raw = java.math.BigInteger.valueOf(value.toLong()).toByteArray().reversedArray()
+        val data = ByteArray(4 - raw.size) + raw
+        val sum = command + timer.id + data.size + data.sumOf { it.toInt() }
+        val head = byteArrayOf(0x5B, 0x73, command.toByte(), timer.id.toByte(), raw.size.toByte()) + data + ((-sum) and 0xFF).toByte()
+        return head + ByteArray(FRAME_SIZE - 1 - head.size) + END
+    }
+
     /** Rounded like stock: 5 m steps under 25 m, else 50 m (TVSMMapActivity.N251N109U347sendNavigationData). */
     fun smartXonnectDistance(m: Int): Int = if (m < 25) Math.round(m / 5.0).toInt() * 5 else Math.round(m / 50.0).toInt() * 50
 

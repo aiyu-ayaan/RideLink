@@ -83,7 +83,7 @@
 - [x] Phase 1: multi-family foundation (#36 closed)
 - [x] Phase 2: Raider: firmware-date XOR 0xED, status frame, Raider pictogram table, TFT/LCD from `5A 11` [9] (#41-#44); owner check open (#46)
 - [x] Phase 3: Apache (RR310, RTR 310, U449/U469, U796/U797, N597) and Ronin: XOR 0xEA/0xEB, checksum nav, gear / mode / range / laps (#48-#51, #53); Ronin RX confirmation open (#54)
-- [x] Phase 4: Jupiter U279/U566/U745, Zest U714, legacy Jupiter U408/U532, arrow tables recorded (#56, #57); headlamp / idle timers open (#58)
+- [x] Phase 4: Jupiter U279/U566/U745, Zest U714, legacy Jupiter U408/U532, arrow tables recorded (#56, #57); headlamp / idle timers: `5B 73` encoder and `5A 37` reply log done, Settings entries wait for a rider log with the timer units (#58)
 - [x] Phase 5: iQube family: battery %, range, trip A/B; hide fuel features for EVs (#61, #62); iQube speed / odometer from a log (#60)
 - [x] Research gaps closed from the decompile: legacy RR310 / RTR 310 status bytes (#49), Jupiter / EV arrow tables (#56)
 - [ ] Research gaps that need a rider log: Raider trip A/B DID and call-status values (#45), Ronin RX mapping (#54), iQube speed / odometer (#60)

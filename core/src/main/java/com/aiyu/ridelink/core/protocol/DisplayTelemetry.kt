@@ -202,3 +202,17 @@ enum class MusicCommand(val code: Int) {
         }
     }
 }
+
+/**
+ * Display answer to a calibration frame, `5A 37` (JupiterCalibrationResponse / NtorqCalibrationResponse, 1-based
+ * positions there): command [2], calibration id [3], data length [4], data [5..8], checksum [9].
+ */
+data class CalibrationReply(val command: Int, val id: Int, val length: Int, val data: List<Int>) {
+    companion object {
+        fun from(frame: ByteArray): CalibrationReply? {
+            if (frame.size < 10 || frame[0] != 0x5A.toByte() || frame[1] != 0x37.toByte()) return null
+            fun u(i: Int) = frame[i].toInt() and 0xFF
+            return CalibrationReply(u(2), u(3), u(4), (5..8).map(::u))
+        }
+    }
+}

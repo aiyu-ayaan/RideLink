@@ -350,6 +350,19 @@ restarting it. RideLink does the same for every model, gated by the "music on th
 Ntorq (U716 / U577), the Raider and the iQube (with `5A 54`) displays; the SmartXonnect has none, Jupiter-family
 (2025+ Ntorq) support is unknown (development/docs/vehicles/FEATURES.md).
 
+### Vehicle timers, `5B 73` calibration (`BlePacketsProvider.sendCalibrationUpdate`, `NtorqMobileToCluster`)
+`5B 73 <command> <id> <length> <data 4> <checksum> 00… FF` (20 bytes). Ids (`BluetoothConstants`): 18 follow-me
+headlamp, 9 idle start-stop, 23 TSL on/off. Commands: 0 nothing, 1 clear log, 5 read, 8 write request (the default
+`sendCalibrationUpdate` uses), 10 write. Data = the value's `BigInteger.toByteArray()` bytes reversed and left-padded
+with zeros to 4; length = the count of those bytes (so 128..255 count 2). Checksum = `256 - (command + id + 4 + data
+bytes) mod 256`, signed bytes as Java sums them (same result mod 256). `calibrationWriteRequest` sends `5B 73 08` and
+17 zero bytes with no `FF`. The U577 variants use `5A F2 <a> <b> 00… FF` instead (`sendVehicleTimerControl`: headlamp
+`<value> <other>`, idle stop `<other> <value>`). The display answers `5A 37` (`JupiterCalibrationResponse` /
+`NtorqCalibrationResponse`): command [2], id [3], length [4], data [5..8], checksum [9].
+Open: stock calls the value `timeInMilliSec`, but the screen that chooses it is not in the decompile, so units and
+allowed ranges are unconfirmed. RideLink has the encoder (`ClusterProtocol.calibration`) and logs `5A 37` replies;
+it writes no timer until a rider log shows the display's values (#58).
+
 ## SmartXonnect LCD (vehicle code 9, legacy app: `TVSMMapActivity`, `N109U347N251DataSenderToCluster`, `N251ClusterDataReceiver`)
 Account code "9" (`nTorq251`) covers the legacy Ntorq trims; the theme id comes from the account
 (`N251Theme`: Default 0, Marvel 2/3/4, Racing 2.0 = 5 = Race XP (`u458_ntroq_tile_bg`), U445B 6, Spiderman 7, Thor 8).
