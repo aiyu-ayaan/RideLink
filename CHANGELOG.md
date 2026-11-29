@@ -1,5 +1,34 @@
 # Changelog
 
+## [1.2.0](https://github.com/aiyu-ayaan/RideLink/compare/v1.1.0...v1.2.0) (2026-11-29)
+
+### 🏍️ More TVS vehicles
+
+RideLink now knows more than the Ntorq. Pick your model in **Settings → Scooter**.
+
+**The new vehicles are built from each display's protocol and checked with unit tests only. None has been tried on a real vehicle yet.** If you own one, please [report how it behaves](https://github.com/aiyu-ayaan/RideLink/issues/new?template=vehicle_report.yml).
+
+### Features
+
+* **Raider 125** (TFT and LCD clusters): navigation, calls, gear and ride data, with weather and music on the TFT (requested in #19)
+* **Apache and Ronin:** navigation, calls, gear, ride mode, range, lean angle and lap timer
+* **Jupiter and Zest 110:** navigation, calls and phone status, plus *Find my scooter* on the Jupiter U279
+* **iQube:** battery percent, range and trip A / B, with fuel features hidden
+* **First-generation Ntorq** with a classic Bluetooth cluster: navigation and phone status
+* **Music buttons:** the buttons on the display now control the app that is playing
+* **Backup conflicts:** a notification tells you when a scheduled backup stops, and opens **Settings → Backup**
+* **Model picker** grouped by series. Screens your display cannot show stay hidden
+* The new vehicle and backup text is translated into all 22 Indian languages
+
+### Bug fixes
+
+* Turn arrows are still recognised when Google Maps renames its direction icons
+* The scooter's Bluetooth service is found by what it offers, which helps displays that differ from the Ntorq
+
+### ⚠ If you ride an Ntorq XT or U716
+
+Picking **Ntorq 125 (U716)** or **Ntorq XT TFT (U577 premium)** now sends these displays their own frame format. It is not yet confirmed on a real vehicle (#23). If your display stops showing data, switch the model to **Auto** and open an issue.
+
 ## [1.1.0](https://github.com/aiyu-ayaan/RideLink/compare/v1.0.0...v1.1.0) (2026-11-27)
 
 ### ☁️ Cloud backup, if you want it
