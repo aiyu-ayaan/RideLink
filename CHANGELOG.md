@@ -2,24 +2,24 @@
 
 ## [1.2.1](https://github.com/aiyu-ayaan/RideLink/compare/v1.2.0...v1.2.1) (2026-11-29)
 
-### Features
+### ⛽ Fuel gauge fix
 
-* Add JavaScript and TypeScript snippets for Next.js
+The app showed the raw fuel level from the display, so a full tank could read 6 on a 5-bar gauge.
 
 ### Bug fixes
 
-* Show the fuel gauge with the same bars as the display
+* Fuel now shows as lit bars out of your gauge, for example **3/5 bars** (#77)
+* **5 bars:** 2025+ Ntorq 125, SmartXonnect Ntorq (2026 Race XP) and Raider 125
+* **6 bars:** older Ntorq (U716, U577) and Jupiter. **8 bars:** Apache
+* **Ronin, RR310 and RTR 310** send a percentage, so they now show **%**
 
-### Other changes
+### Features
 
-* Ui(Settings) : Let the rider set the fuel gauge bar count
-* Fix(Protocol) : Size each fuel gauge from the TVS manuals, show min(step, bars)
-* Fix(Raider) : Show the Raider fuel gauge as one bar per step, out of 6
-* Docs(Protocol) : Document fuel steps, the 5-bar gauge and percent displays
-* Ui(Ride) : Show fuel as bars of 5, or % on percent displays
-* Fix(Protocol) : Map fuel steps to the display's 5-bar gauge per model
-* Ci(Release) : Show the latest release on the site when docs cannot be pushed
-* Docs(Website) : Point the site at v1.2.0
+* **Settings → Scooter → Fuel gauge bars:** if the app and your display differ, pick the count your display has
+
+**On an older SmartXonnect Ntorq with a 6-bar gauge**, set **Fuel gauge bars** to **6**.
+
+Bar counts come from TVS owner's manuals. Only the 2026 Ntorq Race XP and the Raider 125 were checked against a photo of a real display. Please [report](https://github.com/aiyu-ayaan/RideLink/issues/new?template=vehicle_report.yml) a gauge that does not match.
 
 ## [1.2.0](https://github.com/aiyu-ayaan/RideLink/compare/v1.1.0...v1.2.0) (2026-11-29)
 
