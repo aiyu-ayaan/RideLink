@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.aiyu.ridelink.core.protocol.ClusterFamily
+import com.aiyu.ridelink.core.protocol.ClusterModel
 import com.aiyu.ridelink.core.protocol.ClusterProtocol
 import com.aiyu.ridelink.core.protocol.DisplayTelemetry
 import com.aiyu.ridelink.core.protocol.WeatherKind
@@ -194,8 +195,18 @@ internal val DisplayTelemetry.hasRideData
  * send `5A 19` (the 2026 Race XP LCD sends only 5A 10/11/16/18; stock reads mileage from 5A 19 [8] only for the
  * U566 / U445B themes) get the fuel-log mileage [logKmpl] instead, and no range tile.
  */
+/** Fuel as the display shows it: lit bars of its 5-bar gauge, or a percentage on RR310 / RTR 310 / Ronin. */
 @Composable
-internal fun RideDataCard(t: DisplayTelemetry, family: ClusterFamily, logKmpl: Double?) {
+internal fun fuelTile(t: DisplayTelemetry, model: ClusterModel): TileSpec =
+    if (model.fuelPercent) TileSpec(stringResource(R.string.ride_fuel), t.fuelPercent(model)?.toString(), "%")
+    else TileSpec(
+        stringResource(R.string.ride_fuel),
+        t.fuelGauge(model)?.let { "$it/${ClusterModel.FUEL_GAUGE_BARS}" },
+        stringResource(R.string.detail_fuel_unit),
+    )
+
+@Composable
+internal fun RideDataCard(t: DisplayTelemetry, model: ClusterModel, logKmpl: Double?) {
     val content = MaterialTheme.colorScheme.onSurface
     fun km(x: Double?) = x?.let { "%.1f".format(it) }
     val kmUnit = stringResource(R.string.unit_km)
@@ -214,8 +225,8 @@ internal fun RideDataCard(t: DisplayTelemetry, family: ClusterFamily, logKmpl: D
                     // Some displays never fill the trip bytes: a constant 0 is no reading.
                     TileSpec(stringResource(R.string.ride_trip), km(t.tripKm?.takeIf { it > 0 }), kmUnit),
                     // EVs: battery percent (5A 13 / 5A 23) in place of the fuel gauge.
-                    if (family == ClusterFamily.IQUBE) TileSpec(stringResource(R.string.ride_ev_battery), t.evBatteryPercent?.toString(), "%")
-                    else TileSpec(stringResource(R.string.ride_fuel), t.fuelBars(family)?.toString(), stringResource(R.string.detail_fuel_unit)),
+                    if (model.family == ClusterFamily.IQUBE) TileSpec(stringResource(R.string.ride_ev_battery), t.evBatteryPercent?.toString(), "%")
+                    else fuelTile(t, model),
                     TileSpec(stringResource(R.string.ride_range), t.rangeKm?.toString(), kmUnit),
                     TileSpec(stringResource(R.string.ride_trip_a), t.tripA?.toString()),
                     TileSpec(stringResource(R.string.ride_trip_b), t.tripB?.toString()),

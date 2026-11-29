@@ -99,11 +99,11 @@ class AnalyticsViewModel @Inject constructor(
     val recent: StateFlow<List<RideRecord>> = combine(store.rides, bike) { all, b -> all.filter { it.shown(b) }.take(RECENT) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** Rides saved before fuel was stored as bars hold the raw display byte; masking is safe on both. */
+    /** Samples store raw fuel steps (older rides the raw display byte); both become the display's 5-bar gauge. */
     suspend fun samples(id: Long): List<RideSample> {
         val bike = store.rides.value.firstOrNull { it.id == id }?.bike
-        val family = (garage.bikes.value.firstOrNull { it.address == bike }?.model ?: controller.currentModel()).family
-        return store.samples(id).map { s -> s.copy(fuel = DisplayTelemetry(fuelLevel = s.fuel).fuelBars(family)) }
+        val model = garage.bikes.value.firstOrNull { it.address == bike }?.model ?: controller.currentModel()
+        return store.samples(id).map { s -> s.copy(fuel = DisplayTelemetry(fuelLevel = s.fuel).fuelGauge(model)) }
     }
     suspend fun turns(id: Long): List<RideTurn> = store.turns(id)
 

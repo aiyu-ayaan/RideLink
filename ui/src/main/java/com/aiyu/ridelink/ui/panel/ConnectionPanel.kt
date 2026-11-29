@@ -48,7 +48,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aiyu.ridelink.core.ble.LinkState
-import com.aiyu.ridelink.core.protocol.ClusterFamily
 import com.aiyu.ridelink.core.protocol.ClusterModel
 import com.aiyu.ridelink.core.protocol.DisplayTelemetry
 import com.aiyu.ridelink.ui.MainViewModel
@@ -56,6 +55,7 @@ import com.aiyu.ridelink.ui.R
 import com.aiyu.ridelink.ui.askBatteryExemption
 import com.aiyu.ridelink.ui.hasBluetooth
 import com.aiyu.ridelink.ui.ride.TileGrid
+import com.aiyu.ridelink.ui.ride.fuelTile
 import com.aiyu.ridelink.ui.ride.TileSpec
 import com.aiyu.ridelink.ui.theme.Dimens
 
@@ -146,8 +146,7 @@ fun ConnectionPanel(
                     }
                     // Telemetry outlives the link, so waiting for the scooter must not show its last readings.
                     if (link is LinkState.Ready || demo) {
-                        val family = ClusterModel.resolve(settings.model, detected).family
-                        LiveStats(telemetry, family)
+                        LiveStats(telemetry, ClusterModel.resolve(settings.model, detected))
                     } else if (bikes.size > 1) {
                         Text(stringResource(R.string.panel_saved), style = MaterialTheme.typography.titleSmall, color = c.primary)
                         bikes.forEach { bike ->
@@ -194,7 +193,7 @@ fun ConnectionPanel(
 
 /** What the display is reporting right now; values it never sends are left out. */
 @Composable
-private fun LiveStats(t: DisplayTelemetry, family: ClusterFamily) {
+private fun LiveStats(t: DisplayTelemetry, model: ClusterModel) {
     val km = stringResource(R.string.unit_km)
     val kmh = stringResource(R.string.dash_kmh)
     fun tenths(v: Double?) = v?.let { "%.1f".format(it) }
@@ -203,7 +202,7 @@ private fun LiveStats(t: DisplayTelemetry, family: ClusterFamily) {
         TileGrid(
             listOf(
                 TileSpec(stringResource(R.string.chart_ride_speed), t.speedKmh?.toString(), kmh),
-                TileSpec(stringResource(R.string.ride_fuel), t.fuelBars(family)?.toString(), stringResource(R.string.detail_fuel_unit)),
+                fuelTile(t, model),
                 TileSpec(stringResource(R.string.ride_range), t.rangeKm?.toString(), km),
                 TileSpec(stringResource(R.string.ride_mileage), t.averageEconomy?.takeIf { it > 0 }?.toString(), stringResource(R.string.unit_kmpl)),
                 TileSpec(stringResource(R.string.ride_odometer), tenths(t.odometerKm), km),

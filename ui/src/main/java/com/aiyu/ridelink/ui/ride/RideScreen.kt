@@ -142,7 +142,6 @@ fun RideScreen(vm: MainViewModel, onConnect: () -> Unit, onDisconnect: () -> Uni
     val careUi by care.ui.collectAsStateWithLifecycle()
     // Same rule as ClusterController.model: a display that proved it is SmartXonnect wins over the saved pick.
     val model = ClusterModel.resolve(settings.model, detected)
-    val family = model.family
 
     // Re-check grants each time we come back from system settings.
     var refresh by remember { mutableIntStateOf(0) }
@@ -209,7 +208,7 @@ fun RideScreen(vm: MainViewModel, onConnect: () -> Unit, onDisconnect: () -> Uni
     }
     val details: @Composable ColumnScope.() -> Unit = {
             AnimatedVisibility(settings.showRideData && telemetry.hasRideData, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-                RideDataCard(telemetry, family, careUi.averageKmpl.takeUnless { careUi.ev })
+                RideDataCard(telemetry, model, careUi.averageKmpl.takeUnless { careUi.ev })
             }
             AnimatedVisibility(settings.showVehicle && telemetry.hasHealth, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
                 VehicleCard(telemetry)
