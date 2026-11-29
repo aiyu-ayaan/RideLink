@@ -23,3 +23,4 @@ every other language until a translation lands. Each key below still needs all 2
 - Jupiter and Zest (phase 4): `model_jupiter_u279`, `model_jupiter_u566`, `model_jupiter_u745`, `model_zest`, `model_jupiter_u408`, `model_jupiter_u532`, `settings_find_me`
 - iQube (phase 5): `model_iqube_u347`, `model_iqube_u829`, `model_iqube_u546`, `model_iqube_u467`, `model_iqube_u467_plus`, `ride_ev_battery`, `ride_trip_a`, `ride_trip_b`
 - Auto mode hint (#22): `model_auto_xor_hint`
+- Website (`docs/i18n.js`, English block is the source; other languages fall back to it): `scooters.subtitle`, `scooters.row5.*`, `scooters.row6.*` … `scooters.row9.*`

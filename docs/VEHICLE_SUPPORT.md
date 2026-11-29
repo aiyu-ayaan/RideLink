@@ -5,24 +5,29 @@ the riding features. Progress is tracked in [issue #20](https://github.com/aiyu-
 
 ## Supported
 
-The NTORQ 125 variants. See the [supported scooters table](../README.md#supported-scooters) for their test status.
+Ntorq 125 (all generations with BLE), Raider 125, Apache (RR 310, RTR 310, RTR 4V U449 / U469, basic U796 / U797,
+N597), Ronin, Jupiter (U279, U566, U745, SmartXonnect U408 / U532), Zest 110 and iQube. See the
+[supported scooters table](../README.md#supported-scooters). Pick the model in Settings → Scooter; Ntorq displays
+are also recognised on their own.
+
+| Vehicle | Notes |
+|---|---|
+| Raider ([#19](https://github.com/aiyu-ayaan/RideLink/issues/19)) | SmartXonnect-style navigation with its own arrow table. TFT and LCD clusters are told apart by the model code the display sends; the frame format follows the cluster firmware date in its Bluetooth name. Gear and trip data shown. |
+| Apache | Per-model frame format. Gear, ride mode, cruising range, lean angle and lap timer shown. |
+| Ronin | Navigation with the TVS turn codes; gear and ride data. |
+| Jupiter / Zest | 2025+ Ntorq protocol with each model's arrow table. Zest overspeed default 70. U279 find my vehicle. |
+| iQube | Battery %, range and trip A / B. Fuel features hidden, EV care items only. |
 
 ## Not supported yet
 
-The notes come from static analysis of the official app. None of them is confirmed on a real vehicle.
-
-| Vehicle | What is known so far |
+| Vehicle | Why |
 |---|---|
-| NTORQ 150 | Not in the TVS Connect version analysed; needs a newer one. |
-| Raider ([#19](https://github.com/aiyu-ayaan/RideLink/issues/19)) | SmartXonnect-style navigation with its own arrow table. TFT and LCD clusters are told apart by the model code the display sends. Older cluster firmware obfuscates frames. Status frame, gear and trip data mapped. |
-| Apache | RR310, RTR 310, RTR 4V and basic Apache codes mapped. Frames are obfuscated per model. Gear, ride mode, range and lap timer data mapped. |
-| Ronin | Mapped. Frames are always obfuscated. Status and navigation frames recorded. |
-| Jupiter (U279, U566, U745) | Same family as the 2025+ NTORQ (status frame and receiver). U566 uses MTU 515. U279 has find-my-vehicle. Arrow tables still to record. |
-| Zest 110 (U714) | Jupiter family. Overspeed byte is 70. |
-| iQube | Status frame, battery % and range mapped. Fuel features would be hidden. |
+| NTORQ 150 | Not in the TVS Connect version studied; needs a newer one. |
+| First-generation Ntorq with a classic Bluetooth cluster | Uses classic Bluetooth (SPP) instead of BLE ([#33](https://github.com/aiyu-ayaan/RideLink/issues/33)). |
 | U388 and TVS X | Not planned: the display requires an account-bound security handshake. |
 
-Detailed research notes live in the maintainer's development docs.
+If your vehicle connects but something is wrong or missing, please report it (below): a Console log usually shows
+the fix.
 
 ## Report your vehicle
 
@@ -39,4 +44,4 @@ Remove names, phone numbers, locations and Bluetooth addresses from the log befo
 
 Follow the phased plan in `development/docs/vehicles/IMPLEMENTATION_PLAN.md`. In short: every byte layout goes into
 `PROTOCOL.md` with byte-exact tests in `ClusterProtocolTest`, each model gets capability flags so only supported
-features show, and a vehicle is marked tested only after a rider confirms it on the real vehicle.
+features show.
