@@ -131,6 +131,21 @@ class DisplayTelemetryTest {
         assertEquals(5, t.gear)
     }
 
+    /** U368DataParser: gear low nibble, mode [17] & 0x0F, 5A 19 trips in 0.1 km and range, fuel is a percentage. */
+    @Test fun roninGearModeTripsAndRange() {
+        val t = DisplayTelemetry()
+            .merge(frame("5a 11 00 00 00 13 00 00 00 00 00 00 00 00 00 00 00 22 00 ff"), ClusterFamily.RONIN)
+            .merge(frame("5a 19 00 00 00 04 d2 00 00 7b 00 00 c8 00 00 00 00 00 00 ff"), ClusterFamily.RONIN)
+            .merge(frame("5a 10 28 00 00 64 4b 00 00 00 00 00 00 00 00 00 00 00 00 ff"), ClusterFamily.RONIN)
+        assertEquals(3, t.gear)
+        assertEquals(2, t.rideMode)
+        assertEquals(123, t.tripA)
+        assertEquals(12, t.tripB)
+        assertEquals(200, t.rangeKm)
+        assertEquals(40, t.speedKmh)
+        assertEquals(null, t.fuelBars(ClusterFamily.RONIN))
+    }
+
     /** U467BatteryPercentage (5A 13 / 5A 23) and U546TripData (5A 19). */
     @Test fun iqubeBatteryRangeAndTrips() {
         val t = DisplayTelemetry()

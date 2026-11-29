@@ -487,8 +487,9 @@ Full research: development/docs/vehicles/APACHE.md, RONIN.md. Picked by hand.
   slight left 15, slight right 16, U-turn 41, destination 8, roundabout exits 65..71, straight 7); stage 1 / 3 / 4 /
   5 / 8 as Apache, 8 = arrived. Both resent every 2.2 s (stock 500 ms).
 - Custom line 1: Apache `5B 4C 00 <feedbackId 0> <text> FF` (`sendMobileData5`); Ronin plain `5B 4C <text> FF`.
-- From the display (`com.tvs.bike.core.protocol.apache`; Ronin `U368ClusterDataManager` uses the same 5A 10 with the
-  ignition flag in [11] bit 7): `5A 10` as the Raider; `5A 11` gear [5], vehicle mode [17]; `5A 12` lean angle [2],
+- From the display (`com.tvs.bike.core.protocol.apache`; Ronin `U368DataParser.getParsedData` uses the same 5A 10 with
+  the ignition flag in [11] bit 7, fuel as a percentage, gear in the low nibble of `5A 11` [5], mode [17] & 0x0F, and
+  `5A 19` trip A [5..6] / trip B [8..9] in 0.1 km with range [11..12], development/docs/vehicles/RONIN.md): `5A 10` as the Raider; `5A 11` gear [5], vehicle mode [17]; `5A 12` lean angle [2],
   cruising range [3..4]; `5A 16` lap number [5], best lap min [6] s [7] cs [8].
 
 ## Jupiter and Zest (vehicle 22 themes 0..4, Zest 40)
