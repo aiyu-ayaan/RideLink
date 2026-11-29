@@ -78,6 +78,9 @@ class ClusterLink @Inject constructor(@ApplicationContext private val context: C
     /** Why the link went down or came back, for the Console log and saved logs. */
     val events = _events.asSharedFlow()
 
+    /** MTU to request on the next connect, null = keep the default (set from the model before [connect]). */
+    @Volatile var mtu: Int? = ClusterProtocol.MTU
+
     private var gatt: BluetoothGatt? = null
     private var writeChar: BluetoothGattCharacteristic? = null
     private var wanted: String? = null
@@ -260,12 +263,17 @@ class ClusterLink @Inject constructor(@ApplicationContext private val context: C
     suspend fun send(frame: ByteArray): Boolean = writeLock.withLock {
         val g = gatt ?: return false
         val c = writeChar ?: return false
+        // With response (stock write type 2) when the characteristic allows it; displays that only take write
+        // without response (stock type 1) complete at once, with no callback to wait for.
+        val type = if (c.properties and BluetoothGattCharacteristic.PROPERTY_WRITE != 0) BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+        else BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
         val done = CompletableDeferred<Boolean>().also { pendingWrite = it }
+        if (type == BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE) done.complete(true)
         val started = if (Build.VERSION.SDK_INT >= 33) {
-            g.writeCharacteristic(c, frame, BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT) == BluetoothStatusCodes.SUCCESS
+            g.writeCharacteristic(c, frame, type) == BluetoothStatusCodes.SUCCESS
         } else {
             @Suppress("DEPRECATION")
-            c.writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+            c.writeType = type
             @Suppress("DEPRECATION")
             c.value = frame
             @Suppress("DEPRECATION")
@@ -288,7 +296,8 @@ class ClusterLink @Inject constructor(@ApplicationContext private val context: C
                     main.removeCallbacks(watchdog)
                     main.postDelayed(watchdog, SETUP_TIMEOUT_MS)
                     // Some stacks refuse the MTU request and never call back; discover at the default MTU then.
-                    if (!g.requestMtu(ClusterProtocol.MTU)) g.discoverServices()
+                    val want = mtu
+                    if (want == null || !g.requestMtu(want)) g.discoverServices()
                     return@post
                 }
                 // Out of range, scooter switched off, or GATT error 133: wait for it to come back.
@@ -304,9 +313,17 @@ class ClusterLink @Inject constructor(@ApplicationContext private val context: C
         override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
             main.post {
                 if (g !== gatt) return@post
-                // An empty or failed discovery happens on a fresh link; starting over usually fixes it.
-                val service = g.getService(ClusterProtocol.SERVICE)
+                // Every service and characteristic, so a rider's Console log shows what an unknown display serves.
+                g.services.forEach { sv ->
+                    _events.tryEmit("Link: service ${sv.uuid} chars ${sv.characteristics.joinToString { "${it.uuid.toString().take(8)}/${it.properties}" }}")
+                }
+                // Legacy displays get their service UUID from the TVS server (INVENTORY.md section 4); any service with
+                // both TVS characteristics will do when the known one is missing.
+                val service = g.getService(ClusterProtocol.SERVICE) ?: g.services.firstOrNull {
+                    it.getCharacteristic(ClusterProtocol.WRITE) != null && it.getCharacteristic(ClusterProtocol.NOTIFY) != null
+                }
                 val write = service?.getCharacteristic(ClusterProtocol.WRITE)
+                // An empty or failed discovery happens on a fresh link; starting over usually fixes it.
                 if (status != BluetoothGatt.GATT_SUCCESS || write == null) {
                     Log.w(TAG, "discovery failed (status $status, service ${service != null})")
                     // A stale service cache survives ignition off; stock BluetoothPeripheral clears it the same way.
