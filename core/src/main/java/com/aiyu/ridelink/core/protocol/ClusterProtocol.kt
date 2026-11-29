@@ -28,10 +28,13 @@ object ClusterProtocol {
     const val SMARTXONNECT_NAV_RESEND_MS = 2_200L
     const val SMARTXONNECT_NAV_GAP_MS = 100L
 
-    fun navResendMs(model: ClusterModel) = if (model.family == ClusterFamily.SMARTXONNECT) SMARTXONNECT_NAV_RESEND_MS else NAV_RESEND_MS
+    /** The Raider shares the SmartXonnect method and its 800 ms stock period, so it shares the road-tested resend too. */
+    private fun smartXonnectNav(model: ClusterModel) = model.family == ClusterFamily.SMARTXONNECT || model.family == ClusterFamily.N360
+
+    fun navResendMs(model: ClusterModel) = if (smartXonnectNav(model)) SMARTXONNECT_NAV_RESEND_MS else NAV_RESEND_MS
 
     /** Pause between the two frames [navigation] returns, in the order they are sent. */
-    fun navGapMs(model: ClusterModel) = if (model.family == ClusterFamily.SMARTXONNECT) SMARTXONNECT_NAV_GAP_MS else NAV_FRAME_GAP_MS
+    fun navGapMs(model: ClusterModel) = if (smartXonnectNav(model)) SMARTXONNECT_NAV_GAP_MS else NAV_FRAME_GAP_MS
 
     private const val START = 0x5B.toByte()
     private const val START_NAV = 0x5A.toByte()
@@ -51,6 +54,7 @@ object ClusterProtocol {
     const val DID_LOCATION = 0x5C
     const val DID_SONG = 0x62
     const val DID_ARTIST = 0x63
+    const val DID_ARTIST_RAIDER = 0x65
     const val DID_PLAY_STATE = 0x60
     const val DID_SMS = 0x53
 
@@ -69,8 +73,13 @@ object ClusterProtocol {
 
     fun riderName(name: String) = text(DID_RIDER_NAME, name)
 
-    /** Custom text line 1 (DID 0x4C), as the stock app's "custom text" setting writes it. */
-    fun customLine1(value: String) = text(DID_TEXT_LINE_1, value)
+    /**
+     * Custom text line 1 (DID 0x4C), as the stock app's "custom text" setting writes it. The Raider puts two parameter
+     * bytes before the text (N360DataSenderToCluster.sendMobileData51: feedback id, TFT state), 0 0 for plain text.
+     */
+    fun customLine1(value: String, model: ClusterModel = ClusterModel.DEFAULT) =
+        if (model.family == ClusterFamily.N360) frame(START, DID_TEXT_LINE_1, byteArrayOf(0, 0) + displayText(value).toByteArray(Charsets.US_ASCII))
+        else text(DID_TEXT_LINE_1, value)
 
     /** Custom text line 2 (DID 0x63). The same DID carries the music artist, so a playing song replaces it. */
     fun customLine2(value: String) = text(DID_TEXT_LINE_2, value)
@@ -139,8 +148,18 @@ object ClusterProtocol {
                 s.hour12.toByte(), s.minute.toByte(), s.second.toByte(), (if (s.isPm) 1 else 0).toByte(),
                 s.missedCalls.coerceIn(0, 255).toByte(), 0, s.day.toByte(), s.month.toByte(), (s.year % 100).toByte(), 0, 0, 0, 0,
             )
+            // N360DataSenderToCluster.sendMobileData: battery 0..4, byte 5 = 2, AM 0 / PM 1, unread [15], voice assist
+            // [16], call status [18] (1, 2 or 5, else 0).
+            ClusterFamily.N360 -> byteArrayOf(
+                ((s.signalLevel.coerceIn(0, 9) shl 4) or raiderBattery(s.batteryPercent)).toByte(), (s.overSpeedKmh ?: 120).toByte(),
+                s.temperatureC.coerceIn(0, 127).toByte(), 2,
+                s.hour12.toByte(), s.minute.toByte(), s.second.toByte(), (if (s.isPm) 1 else 0).toByte(),
+                s.missedCalls.coerceIn(0, 255).toByte(), s.networkType.toByte(), s.day.toByte(), s.month.toByte(), (s.year % 100).toByte(),
+                // shortcut: unread SMS count stays 0; RideLink does not read the SMS inbox.
+                0, 0, 0, s.callState.code.takeIf { it in RAIDER_CALL_CODES }?.toByte() ?: 0,
+            )
             // No models of these families yet; each lands with its own status frame.
-            ClusterFamily.N360, ClusterFamily.APACHE, ClusterFamily.RONIN, ClusterFamily.IQUBE -> error("no status frame for ${model.family}")
+            ClusterFamily.APACHE, ClusterFamily.RONIN, ClusterFamily.IQUBE -> error("no status frame for ${model.family}")
         }
         return frame(START, DID_STATUS, body)
     }
@@ -160,7 +179,8 @@ object ClusterProtocol {
      * [smartXonnectNavigation].
      */
     fun navigation(model: ClusterModel, step: NavStep): List<ByteArray> {
-        if (model.family == ClusterFamily.SMARTXONNECT) return smartXonnectNavigation(step)
+        // The Raider runs the same legacy navigation method as the SmartXonnect LCD (isN360Theme branches).
+        if (model.family == ClusterFamily.SMARTXONNECT || model.family == ClusterFamily.N360) return smartXonnectNavigation(step, model)
         // The direction in words, not the Maps street name: the 2026 Race XP LCD has no arrow segments and shows
         // this text as the turn ("250 m / SHARP LEFT"), as stock does with the Mappls short text.
         val textFrame = frame(START, DID_NAV_TEXT, directionText(step.maneuver).take(TEXT_MAX).toByteArray(Charsets.UTF_8))
@@ -254,15 +274,15 @@ object ClusterProtocol {
      * navigating. Alerts (traffic camera etc.) are U445B only.
      * A stopped route sends "You Arrived" when the last turn was the destination, else nothing (stock just stops).
      */
-    fun smartXonnectNavigation(step: NavStep): List<ByteArray> {
+    fun smartXonnectNavigation(step: NavStep, model: ClusterModel = ClusterModel.NTORQ_SMARTXONNECT): List<ByteArray> {
         val arrived = step.stopped
         if (arrived && step.maneuver != Maneuver.DESTINATION) return emptyList()
         // A 0 m straight step (route start, cruising) left the distance blank on the LCD (issue #4): show the route left.
         val toTurn = step.distanceToTurnM.coerceAtLeast(0)
         val shown = if (toTurn == 0 && step.maneuver == Maneuver.STRAIGHT) step.distanceLeftM.coerceAtLeast(50) else toTurn
         val d = if (arrived) 0 else smartXonnectDistance(shown)
-        val straight = ClusterModel.NTORQ_SMARTXONNECT.pictogram(Maneuver.STRAIGHT)
-        var code = ClusterModel.NTORQ_SMARTXONNECT.pictogram(step.maneuver)
+        val straight = model.pictogram(Maneuver.STRAIGHT)
+        var code = model.pictogram(step.maneuver)
         var text = directionText(step.maneuver)
         val lines = if (text.length > TEXT_MAX) 2 else 1
         val stage: Int
@@ -384,6 +404,12 @@ object ClusterProtocol {
      */
     fun weather(model: ClusterModel, w: Weather): ByteArray {
         val aqi = w.aqi.coerceIn(0, 0xFFFF)
+        // N360DataSenderToCluster.sendWeatherData: no rain byte, 14 description bytes, space padded.
+        if (model.family == ClusterFamily.N360) {
+            val text = utf8Take(w.description, WEATHER_TEXT_MAX + 1).copyOf(WEATHER_TEXT_MAX + 1)
+            for (i in text.indices) if (text[i] == 0.toByte()) text[i] = 0x20
+            return frame(START, DID_WEATHER, byteArrayOf(model.weatherIcon(w.kind).toByte(), (aqi shr 8).toByte(), aqi.toByte()) + text)
+        }
         val text = utf8Take(w.description, WEATHER_TEXT_MAX).copyOf(WEATHER_TEXT_MAX)
         for (i in text.indices) if (text[i] == 0.toByte()) text[i] = 0x20
         val head = byteArrayOf(model.weatherIcon(w.kind).toByte(), (aqi shr 8).toByte(), aqi.toByte(), w.rainPercent.coerceIn(0, 100).toByte())
@@ -413,8 +439,9 @@ object ClusterProtocol {
      */
     fun song(title: String) = checksummed(text(DID_SONG, title.take(TEXT_MAX - 1)))
 
-    /** Artist (`BleMusicDataSourceImpl`; Raider uses 0x65, Ntorq 0x63). Checksummed, 16 characters. */
-    fun artist(name: String) = checksummed(text(DID_ARTIST, name.take(TEXT_MAX - 1)))
+    /** Artist (`BleMusicDataSourceImpl`; Raider uses 0x65, N360DataSenderToCluster.sendArtistName). Checksummed, 16 characters. */
+    fun artist(name: String, model: ClusterModel = ClusterModel.DEFAULT) =
+        checksummed(text(if (model.family == ClusterFamily.N360) DID_ARTIST_RAIDER else DID_ARTIST, name.take(TEXT_MAX - 1)))
 
     enum class PlayState { PLAYING, PAUSED, STOPPED }
 
@@ -456,6 +483,17 @@ object ClusterProtocol {
      */
     fun speedKmh(frame: ByteArray): Int? =
         if (frame.size > 2 && frame[0] == START_NAV && frame[1] == 0x10.toByte()) frame[2].toInt() and 0xFF else null
+
+    private val RAIDER_CALL_CODES = setOf(1, 2, 5)
+
+    /** BluetoothUtil.getN360BatteryLevel: 0..4 bars. */
+    fun raiderBattery(percent: Int) = when {
+        percent <= 10 -> 0
+        percent <= 24 -> 1
+        percent <= 49 -> 2
+        percent <= 74 -> 3
+        else -> 4
+    }
 
     /** BluetoothUtil.getIceBatteryLevel: 0..5 bars. */
     fun batteryLevel(percent: Int) = when (percent) {

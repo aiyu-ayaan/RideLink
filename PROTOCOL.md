@@ -403,8 +403,42 @@ placeholder string in stock).
 ## Model detection
 The display never reports its model; the stock app takes `VehicleId` from the TVS account.
 RideLink's Auto mode uses the 2025+ format until a frame proves otherwise:
-- `5A 16` or `5B 42` -> SmartXonnect LCD (saved as the scooter's model; wins over a manual pick).
+- `5A 16` or `5B 42` -> SmartXonnect LCD (saved as the scooter's model; wins over a manual Ntorq pick).
 - `5A 6B` or `5A 29` -> older Ntorq (U577 premium format).
+
+Detection only ever returns Ntorq models and is ignored when a non-Ntorq model is picked (`ClusterModel.resolve`):
+Apache sends `5A 16` / `5A 29` and the Raider `5A 6B` too (development/docs/vehicles/INVENTORY.md section 6).
+`5A 11` [9] (model code) is logged to the Console and kept per scooter in `garage.db` (`display_code`); only
+0xE3 (Raider LCD) is known.
+
+## Link options per model (`ClusterModel.mtu`, `ClusterLink`)
+- MTU: 512 by default; Raider 137 (`N360HelperService.requestMtu`), Apache RR310 / RTR 310 141
+  (`KEYS.U399_CLUSTER_MTU`, `U400_CLUSTER_MTU`), Ronin none (`U368HelperService` never asks).
+- Write type: with response when the characteristic has `PROPERTY_WRITE`, else without (stock type 1).
+- Service: `TVSMVGSA…`, else the first service that has both `5352` and `5354` (legacy displays get theirs from
+  the TVS server). Every discovered service and characteristic is logged as `Link: service …`.
+
+## Raider 125 (vehicle 29, `N360DataSenderToCluster`, `N360ClusterDataReceiver`, `RaiderFrameIdentifier`)
+Full research: development/docs/vehicles/RAIDER.md. Picked by hand (Settings -> Scooter -> Raider 125).
+
+- Frame XOR (`FrameCrypto.encode`): BLE name character 5 (0-based, `Utils.updateCheckSumEncryption`:
+  `substring(5, 6)`) is the firmware year letter, `B` = 2023 … `S` = 2040. Older firmware (or a name under
+  7 characters) XORs every data frame with **0xED** both ways (`N360EncryptDecryptDataUtils`). Music frames
+  (`5B 62`, `5B 65`, `5B 60`) are always 0xED (`writeMusicData`); navigation `5A 4E` / `5B 4F` always plain
+  (`BaseConnectHelperService.writeNavigationData`).
+- Status `5B 4A` (`sendMobileData`): `netBatt overspeed temp 02 hour12 min sec ampm(PM 1) missed netType d m yy
+  unread voiceAssist 00 callStatus FF`; battery 0..4 (`getN360BatteryLevel`: ≤10 % 0, ≤24 1, ≤49 2, ≤74 3, else 4);
+  call status 1 / 2 / 5 else 0. RideLink sends unread 0 and voice assist 0.
+- Navigation: the SmartXonnect pair (`TVSMMapActivity.N251N109U347sendNavigationData`, `isN360Theme`), with the
+  arrows from `getClusterPictogramMappingForRaider` (`0>0 1>1 2>2 3>10 4>11 5>12 6>9 7>57 8>22 15>2 16>12
+  65>27 66>28 67>29 68>48 69>31 70>32`, 71 sent as 33 instead of stock 0), resent every 2.2 s like the LCD.
+- Custom line 1 (`sendMobileData51`): `5B 4C <feedbackId 0> <tftState 0> <text, 15> FF`. Line 2 is `5B 63`.
+  The LCD (5A 11 [9] = 0xE3) gets the pop-up pair 4 times, 250 ms apart in stock (`sendCustomData`).
+- Artist `5B 65` (`sendArtistName`). Weather (`sendWeatherData`, TFT only, no screen switch):
+  `5B 5D <icon> <AQI hi> <AQI lo> <description, 14 bytes, space padded> FF`; day icons clouds 1, thunderstorm 3,
+  snow 4, rain 5, fog 9 (`getWeatherIcon`).
+- From the display: `5A 10` speed [2], odometer [3..5], fuel [6], average [7], top [9], switch [11] (bit 7 is a
+  flag, the low bits are the call buttons), average mileage [13], trip [14..15], RPM [16..17]; `5A 11` gear [5].
 
 ## Bike families (VehicleId from TVS account, stored in prefs `VehicleId`)
 

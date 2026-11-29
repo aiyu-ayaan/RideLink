@@ -97,11 +97,15 @@ enum class ClusterModel(
     NTORQ_U812(39, ClusterFamily.JUPITER),
     NTORQ_N251(43, ClusterFamily.JUPITER),
     NTORQ_U458(44, ClusterFamily.JUPITER),
-    NTORQ_U377(45, ClusterFamily.JUPITER);
+    NTORQ_U377(45, ClusterFamily.JUPITER),
+
+    /** Raider 125 (RAIDER.md). Frame XOR depends on the firmware date in the BLE name, see [FrameCrypto.encode]. */
+    RAIDER(29, ClusterFamily.N360, mtu = 137);
 
     /** Mappls turn id to cluster arrow id, per BleNavigationDataSourceImp. */
     fun pictogram(m: Maneuver): Int = when (this) {
         // The U577 tables have no roundabout exits; they get the plain roundabout arrow.
+        RAIDER -> RAIDER_TABLE[m.mappls] ?: 0
         NTORQ_U577_BASE -> BASE_U577[m.mappls] ?: BASE_U577[Maneuver.ROUNDABOUT.mappls].takeIf { m.isRoundabout } ?: 5
         // Stock app parses the premium table value as hex: "10" becomes 0x10.
         NTORQ_U577_PREMIUM -> (PREMIUM_U577[m.mappls] ?: PREMIUM_U577[Maneuver.ROUNDABOUT.mappls].takeIf { m.isRoundabout } ?: 64)
@@ -149,9 +153,9 @@ enum class ClusterModel(
         // Stock sends no music to the SmartXonnect LCD, where 5B 63 is the second text line, not the artist.
         ClusterFamily.SMARTXONNECT ->
             Capabilities(music = false, weather = false, location = true, socialCounts = true, smsSender = true, birthday = true)
-        // Weather (5B 5D on the Raider) has its own layout, not read yet; music is TFT only (see N360 notes).
+        // TFT Raider; the LCD cluster (5A 11 [9] = 0xE3) gets no weather or music, see ClusterController.raiderLcd.
         ClusterFamily.N360 -> Capabilities(
-            music = true, weather = false, location = true, socialCounts = true, smsSender = true, gear = true, birthday = true,
+            music = true, weather = true, location = true, socialCounts = true, smsSender = true, gear = true, birthday = true,
         )
         // Legacy Apache senders have no 5B 9C or music method; the unified ones are unconfirmed.
         ClusterFamily.APACHE -> Capabilities(
@@ -226,6 +230,14 @@ enum class ClusterModel(
         /** getPictogramMappingForNtorqU812, the Mappls ids RideLink produces. */
         private val NEW_NTORQ = mapOf(
             0 to 0, 1 to 1, 2 to 2, 3 to 10, 4 to 11, 5 to 12, 6 to 19, 7 to 57, 8 to 22, 15 to 7, 16 to 17,
+            65 to 27, 66 to 28, 67 to 29, 68 to 48, 69 to 31, 70 to 32, 71 to 33,
+        )
+        /**
+         * BleNavigationDataSourceImp.getClusterPictogramMappingForRaider for the Mappls ids RideLink produces. Stock
+         * sends 0 for 71 (sharp-right roundabout); 33 is the arrow every other table uses for it.
+         */
+        private val RAIDER_TABLE = mapOf(
+            0 to 0, 1 to 1, 2 to 2, 3 to 10, 4 to 11, 5 to 12, 6 to 9, 7 to 57, 8 to 22, 15 to 2, 16 to 12,
             65 to 27, 66 to 28, 67 to 29, 68 to 48, 69 to 31, 70 to 32, 71 to 33,
         )
         private val PREMIUM_U577 = mapOf(0 to 0, 1 to 1, 2 to 2, 3 to 10, 4 to 11, 5 to 12, 6 to 9, 7 to 57, 8 to 22, 15 to 7, 16 to 17, 68 to 48)
