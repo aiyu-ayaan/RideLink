@@ -4,6 +4,7 @@ import android.animation.Animator
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.View
@@ -12,6 +13,7 @@ import android.view.animation.PathInterpolator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.mutableStateOf
 import androidx.core.animation.doOnEnd
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.splashscreen.SplashScreenViewProvider
@@ -23,6 +25,9 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    /** Page a notification asked for ([EXTRA_OPEN]), until the app has opened it. */
+    private val openPage = mutableStateOf<String?>(null)
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocale.wrap(newBase))
     }
@@ -31,14 +36,24 @@ class MainActivity : ComponentActivity() {
         installSplashScreen().setOnExitAnimationListener(::playSplashExit)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // A recreated activity keeps its page stack; only a fresh launch follows the extra.
+        if (savedInstanceState == null) openPage.value = intent?.getStringExtra(EXTRA_OPEN)
         setContent {
             RideLinkTheme {
                 RideLinkRoot(
                     onConnect = { ClusterService.start(this) },
                     onDisconnect = { ClusterService.stop(this) },
+                    openPage = openPage.value,
+                    onPageOpened = { openPage.value = null },
                 )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.getStringExtra(EXTRA_OPEN)?.let { openPage.value = it }
     }
 
     /**
@@ -86,10 +101,12 @@ class MainActivity : ComponentActivity() {
         }.onFailure { remove() }
     }
 
-    private companion object {
-        const val EXIT_MS = 380L
+    companion object {
+        /** Intent extra naming a page to open, e.g. [com.aiyu.ridelink.ui.OPEN_BACKUP]. */
+        const val EXTRA_OPEN = "open"
+        private const val EXIT_MS = 380L
         /** Never hold the app back by more than the icon animation itself. */
-        const val ICON_MAX_MS = 1_000L
-        const val WATCHDOG_SLACK_MS = 500L
+        private const val ICON_MAX_MS = 1_000L
+        private const val WATCHDOG_SLACK_MS = 500L
     }
 }

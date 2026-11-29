@@ -25,3 +25,4 @@ every other language until a translation lands. Each key below still needs all 2
 - Auto mode hint (#22): `model_auto_xor_hint`
 - Website (`docs/i18n.js`, English block is the source; other languages fall back to it): `scooters.subtitle`, `scooters.row5.*`, `scooters.row6.*` … `scooters.row9.*`
 - Classic Bluetooth Ntorq (#35): `model_ntorq_spp`
+- Backup conflict notification (#65): `channel_backup`, `notify_backup_conflict_title`, `notify_backup_conflict_body`

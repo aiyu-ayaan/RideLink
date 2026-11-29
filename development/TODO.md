@@ -99,4 +99,4 @@
       fresh-install restore, use phone, use cloud, delete + marker, sign-in check respects marker, release build
 - [x] Re-pair a saved scooter (history follows the new address), Play Store style account dialog, usage statistics switch
 - [ ] Backup: test on two real phones (conflict, merge, restore on a fresh install) against the live rules (#64)
-- [ ] Backup: notify when a scheduled backup stops on a conflict (today it only shows in Settings -> Backup) (#65)
+- [x] Backup: notify when a scheduled backup stops on a conflict; the notification opens Settings -> Backup (#65)
