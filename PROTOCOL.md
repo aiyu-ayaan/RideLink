@@ -400,6 +400,24 @@ then **100 ms** later `5B 4F <text up to 17> FF`. Raw bytes, no checksum.
 - Stock sends nothing when a route is cancelled (timer cancelled); RideLink does the same, and sends the
   "You Arrived" frame when the route ended at the destination.
 
+### U445B / U566 themes (`TVSMMapActivity.N251N109U347sendNavigationData`, `N251ThemeUtils.isU445BTheme` / `isU566Theme`)
+Not implemented; recorded for when a rider with one of these themes sends a log (#24). The theme id is
+`KEYS.CURRENT_THEME` from the TVS account (U445B = 6), so RideLink would need a Settings pick.
+- Distance: always 2 bytes (`Utils.intTo2Bytes`) on U445B instead of `[0, d]` up to 255.
+- Alert block, the last 3 bytes before `FF` of `5A 4E`: `<type> <distance (2)>` from the Mappls `NavEvent`
+  (`getAlertTypeFromNavEvent`: name contains "light" 17, "heavy" 18; accident / roadwork / traffic camera 18,
+  road closed 32, else 0; distance = `NavEvent.getDistanceLeft` via `BluetoothUtil.intToBytes(…, 2)`).
+  Google Maps notifications carry no such events, so RideLink would send zeros.
+- Code remap (`getPictogramForU445b`, applied to the code before it is written): 1..8 and 11..25 unchanged,
+  26 -> 73, 41 -> 28, 50..57 -> 29..36, 65..71 -> 44..50, 75 -> 9, everything else (0, 9, 10, 27..40, 42..49,
+  58..64, 72..74, 76..79) -> 0.
+- Navigation control 2 (`sendNavigationControl2(LegStep.ref(), destinationReached)`, 100 ms after `5B 4F`):
+  `5A 49 <road ref bytes> 00… <arrived 0/1> <travelled m (2)> <travelled min (2)> 00 00 <postfix>`, 33 bytes in all.
+  Byte order of the 2-byte values (`BluetoothUtil.intToBytes`) was not checked.
+- Open: jadx mangled the branch structure (`if (!isU445BTheme() || isU566Theme())` guards both the alert / remap path
+  and the early return before control 2), so which theme gets the remap, the alert block and `5A 49` is not
+  certain from the decompile. Needs a U445B or U566 log.
+
 Status, DID `4A` (`sendMobileData`): `netBatt overspeed(120 off) 00 02 hour12 min sec ampm(0 AM) missed 00
 day month yy 00 voiceAssist 00 00` (temperature 0, byte 3 = 2, network type 0 on these themes).
 No music frames (`5B 63` is this display's second text line, used for "NAVIGATION / ASSIST ON"); location `5B 5C`,

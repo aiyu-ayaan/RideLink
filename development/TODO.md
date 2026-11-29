@@ -67,7 +67,7 @@
 - [ ] Signal bars, call icon, notification badge: still missing? compare decoded STATUS lines, try model U577 premium (#29)
 - [ ] Pair the user's Ntorq 125 Race XP (2026, U458) and confirm the display accepts the 2025+ status frame (#32)
 - [ ] Race XP (SmartXonnect LCD): left family arrows confirmed (ids 0/1/2); check right 10, sharp right 11, slight right 12, keep left 7 / right 17, U-turn 19, destination 22, straight 57, roundabout 48 / exits 28 / 32 with Demo navigation (Console -> Arrow codes 0 to 80 to see any other id) (#30)
-- [ ] SmartXonnect U445B / U566 themes: alert block, code remap and 5A 49 control 2 not implemented (theme id comes from the TVS account) (#24)
+- [ ] SmartXonnect U445B / U566 themes: layouts recorded in PROTOCOL.md; encoder and theme pick wait for a U445B / U566 log (theme id comes from the TVS account) (#24)
 - [ ] Real Maps route on the scooter: Console should show `Maps: <street> = <TURN> (icon ... 1.00)`; check the meter stays in nav mode between Maps updates (2 s repeat) (#30)
 - [ ] Calls / WhatsApp on the Race XP: retest with battery optimisation off + wake lock; Console notes show what was detected (#28)
 - [ ] Confirm caller frame clears correctly when a call ends (stock app relies on call state) (#28)
