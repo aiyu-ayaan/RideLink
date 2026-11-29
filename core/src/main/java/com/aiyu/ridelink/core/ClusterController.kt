@@ -407,6 +407,7 @@ class ClusterController @Inject constructor(
                 val now = settings.current()
                 // Under navLock so the status frame cannot land between the two frames of a turn (issue #4).
                 navLock.withLock { send(ClusterProtocol.status(model(now), phoneStatus(now))) }
+                if (findMeFrames > 0) findMeFrames--
                 // Stock writes no custom lines during a route; on the Race XP LCD they share the text area with
                 // the turn, so live lines (speed, time) would keep replacing it. They come back when the route ends.
                 if (_nav.value == null) sendDisplayText(now, force = false)
@@ -1062,7 +1063,16 @@ class ClusterController @Inject constructor(
             temperatureC = _weather.value?.takeIf { s.showWeather }?.temperatureC ?: 0,
             overSpeedKmh = s.overSpeedKmh.takeIf { s.overSpeedAlert },
             missedCalls = if (s.missedCalls) missedCalls.count() else 0,
+            findMe = findMeFrames > 0,
         )
+    }
+
+    /** Status frames left with the find-my-vehicle flag set; stock sets it for the first 10 after the rider asks. */
+    @Volatile private var findMeFrames = 0
+
+    /** Jupiter U279: the display shows find-my-vehicle for the next 10 status frames (about 20 s). */
+    fun findMe() {
+        findMeFrames = FIND_ME_FRAMES
     }
 
     /** TelephonyManager for the SIM that carries mobile data; on dual-SIM phones the default one may report nothing. */
@@ -1172,6 +1182,7 @@ class ClusterController @Inject constructor(
     private companion object {
         const val LOG_SIZE = 300
         const val RAIDER_LCD_CODE = 0xE3
+        const val FIND_ME_FRAMES = 10
         /** Keep-alive poll while turns are held (call, pop-up) or the link is down; never a busy loop. */
         const val NAV_KEEPALIVE_MIN_WAIT_MS = 250L
         const val DEMO_STEP_MS = 1_500L

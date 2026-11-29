@@ -521,4 +521,28 @@ class ClusterProtocolTest {
         assertEquals("5b 4c 00 00 48 49", hex(ClusterProtocol.customLine1("HI", ClusterModel.APACHE_U796)).take(17))
         assertEquals("5b 4c 48 49", hex(ClusterProtocol.customLine1("HI", ClusterModel.RONIN)).take(11))
     }
+
+    // Jupiter and Zest (JUPITER_ZEST.md).
+
+    @Test fun jupiterArrowTables() {
+        Maneuver.entries.forEach {
+            assertEquals(it.mappls, ClusterModel.JUPITER_U279.pictogram(it))
+            assertEquals(it.mappls, ClusterModel.ZEST_U714.pictogram(it))
+            assertEquals(ClusterModel.NTORQ_U577_PREMIUM.pictogram(it), ClusterModel.JUPITER_U566.pictogram(it))
+            assertEquals(ClusterModel.NTORQ_SMARTXONNECT.pictogram(it), ClusterModel.JUPITER_U408.pictogram(it))
+        }
+        assertEquals(515, ClusterModel.JUPITER_U566.mtu)
+    }
+
+    @Test fun zestOverspeedOffIs70() {
+        assertEquals(70, ClusterProtocol.status(ClusterModel.ZEST_U714, status)[3].toInt())
+        assertEquals(120, ClusterProtocol.status(ClusterModel.JUPITER_U745, status)[3].toInt())
+    }
+
+    @Test fun findMyVehicleOnlyOnU279() {
+        val ask = status.copy(findMe = true)
+        assertEquals(1, ClusterProtocol.status(ClusterModel.JUPITER_U279, ask)[17].toInt())
+        assertEquals(0, ClusterProtocol.status(ClusterModel.JUPITER_U279, status)[17].toInt())
+        assertEquals(0, ClusterProtocol.status(ClusterModel.NTORQ_U812, ask)[17].toInt())
+    }
 }

@@ -20,3 +20,4 @@ every other language until a translation lands. Each key below still needs all 2
 ## Keys
 - Raider (phase 2): `model_raider`, `ride_gear`
 - Apache and Ronin (phase 3): `model_apache_rr310`, `model_apache_rtr310`, `model_apache_u449`, `model_apache_u469`, `model_apache_u796`, `model_apache_u797`, `model_apache_n597`, `model_ronin`, `ride_mode`, `ride_lean`, `race_lap`
+- Jupiter and Zest (phase 4): `model_jupiter_u279`, `model_jupiter_u566`, `model_jupiter_u745`, `model_zest`, `model_jupiter_u408`, `model_jupiter_u532`, `settings_find_me`

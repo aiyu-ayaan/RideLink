@@ -694,4 +694,11 @@
     <string name="ride_mode">Ride mode</string>
     <string name="ride_lean">Lean angle</string>
     <string name="race_lap">Lap</string>
+    <string name="model_jupiter_u279">Jupiter (U279, find my vehicle)</string>
+    <string name="model_jupiter_u566">Jupiter (U566)</string>
+    <string name="model_jupiter_u745">Jupiter (U745)</string>
+    <string name="model_zest">Zest 110 (U714)</string>
+    <string name="model_jupiter_u408">Jupiter 125 SmartXonnect (U408)</string>
+    <string name="model_jupiter_u532">Jupiter SmartXonnect (U532)</string>
+    <string name="settings_find_me">Find my scooter</string>
 </resources>

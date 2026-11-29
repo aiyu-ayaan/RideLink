@@ -119,6 +119,8 @@ object ClusterProtocol {
         /** null = alert off. */
         val overSpeedKmh: Int? = null,
         val callState: CallState = CallState.IDLE,
+        /** Find-my-vehicle flag (Jupiter U279, JupiterMobileToCluster.sendMobileData). */
+        val findMe: Boolean = false,
     )
 
     enum class CallState(val code: Int) { RINGING(0), ACCEPTED(1), DISCONNECTED(2), ENDED(5), IDLE(0xFF) }
@@ -129,10 +131,11 @@ object ClusterProtocol {
         val body = when (model.family) {
             // BlePacketsProvider.sendJupiterMobileData; AM = 0, PM = 1; temp offset +40; missed calls in body[8].
             ClusterFamily.JUPITER -> byteArrayOf(
-                netBatt.toByte(), (s.overSpeedKmh ?: 120).toByte(), (s.temperatureC + 40).coerceIn(-128, 127).toByte(), 0,
+                netBatt.toByte(), (s.overSpeedKmh ?: model.overspeedOff).toByte(), (s.temperatureC + 40).coerceIn(-128, 127).toByte(), 0,
                 s.hour12.toByte(), s.minute.toByte(), s.second.toByte(), (if (s.isPm) 1 else 0).toByte(),
                 // Stock sends 0 missed calls here; RideLink sends the real count so the call icon can show.
-                s.missedCalls.coerceIn(0, 255).toByte(), s.networkType.toByte(), s.day.toByte(), s.month.toByte(), (s.year % 100).toByte(), 0, 0, 0,
+                s.missedCalls.coerceIn(0, 255).toByte(), s.networkType.toByte(), s.day.toByte(), s.month.toByte(), (s.year % 100).toByte(), 0, 0,
+                (if (s.findMe && model.capabilities.findMe) 1 else 0).toByte(),
             )
             // BlePacketsProvider.sendNtorqMobileData; AM = 1, PM = 0; 0xFF = no overspeed alert.
             ClusterFamily.NTORQ -> {

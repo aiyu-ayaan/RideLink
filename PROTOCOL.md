@@ -469,6 +469,13 @@ Full research: development/docs/vehicles/APACHE.md, RONIN.md. Picked by hand.
   ignition flag in [11] bit 7): `5A 10` as the Raider; `5A 11` gear [5], vehicle mode [17]; `5A 12` lean angle [2],
   cruising range [3..4]; `5A 16` lap number [5], best lap min [6] s [7] cs [8].
 
+## Jupiter and Zest (vehicle 22 themes 0..4, Zest 40)
+U279 (theme 3), U566 (2), U745 (4) and Zest U714 use the Jupiter-family frames above, plain. Arrows: U279, U745 and
+Zest take the Mappls id unchanged (`getNewPictogramMappingBasedOnClusterVersion` passes it through); U566 the U577
+premium table (software > 7 branch). Overspeed off = 70 on the Zest. Find my vehicle (U279): status [17] = 1 for
+the next 10 status frames after Settings -> Find my scooter. U408 / U532 (themes 0 / 1) are SmartXonnect Jupiters
+on the Ntorq SmartXonnect frames (`N109U347N251DataSenderToCluster`, `N251N109U347sendNavigationData`).
+
 ## Bike families (VehicleId from TVS account, stored in prefs `VehicleId`)
 
 | Variant | BikeTypes (VehicleId) | Service class | Receiver |

@@ -155,6 +155,12 @@ private val ClusterModel.label
         ClusterModel.APACHE_U797 -> R.string.model_apache_u797
         ClusterModel.APACHE_N597 -> R.string.model_apache_n597
         ClusterModel.RONIN -> R.string.model_ronin
+        ClusterModel.JUPITER_U279 -> R.string.model_jupiter_u279
+        ClusterModel.JUPITER_U566 -> R.string.model_jupiter_u566
+        ClusterModel.JUPITER_U745 -> R.string.model_jupiter_u745
+        ClusterModel.ZEST_U714 -> R.string.model_zest
+        ClusterModel.JUPITER_U408 -> R.string.model_jupiter_u408
+        ClusterModel.JUPITER_U532 -> R.string.model_jupiter_u532
     }
 
 private val Series.label
@@ -327,6 +333,11 @@ fun SettingsScreen(
             if (caps.weather) item { SwitchRow(R.string.settings_weather, R.string.settings_weather_hint, s.showWeather, vm::setShowWeather) }
             if (caps.location) item { SwitchRow(R.string.settings_location, R.string.settings_location_hint, s.showLocation, vm::setShowLocation) }
             if (caps.music) item { SwitchRow(R.string.settings_music, R.string.settings_music_hint, s.showMusic, vm::setShowMusic) }
+            if (caps.findMe) item {
+                Row(Modifier.fillMaxWidth().padding(horizontal = Dimens.gutter), horizontalArrangement = Arrangement.End) {
+                    FilledTonalButton(onClick = vm::findMe, enabled = linkReady) { Text(stringResource(R.string.settings_find_me)) }
+                }
+            }
             if (caps.smsSender) item { SwitchRow(R.string.settings_sms_alerts, R.string.settings_sms_alerts_hint, s.smsAlerts, vm::setSmsAlerts) }
             // Only the SmartXonnect LCD (Race XP) has these.
             if ((s.model ?: detected)?.family == ClusterFamily.SMARTXONNECT) {

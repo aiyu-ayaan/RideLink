@@ -36,6 +36,8 @@ data class Capabilities(
     val lapTimer: Boolean = false,
     /** Birthday / purchase-day greeting `5A 7E`. */
     val birthday: Boolean = false,
+    /** Find-my-vehicle flag in the status frame (Jupiter U279 only). */
+    val findMe: Boolean = false,
 )
 
 /**
@@ -115,11 +117,27 @@ enum class ClusterModel(
     APACHE_N597(42, ClusterFamily.APACHE, txXor = 0xEA),
 
     /** Ronin (RONIN.md): legacy U368 stack only, every frame XOR 0xEB, no MTU request. */
-    RONIN(25, ClusterFamily.RONIN, txXor = 0xEB, rxXor = 0xEB, mtu = null);
+    RONIN(25, ClusterFamily.RONIN, txXor = 0xEB, rxXor = 0xEB, mtu = null),
+
+    /**
+     * Jupiter and Zest (JUPITER_ZEST.md): the unified Jupiter protocol of the 2025+ Ntorq, plain frames. U408 / U532 are
+     * the older SmartXonnect Jupiter on the Ntorq SmartXonnect sender. U566 asks for MTU 515 in stock.
+     */
+    JUPITER_U279(22, ClusterFamily.JUPITER, theme = 3),
+    JUPITER_U566(22, ClusterFamily.JUPITER, theme = 2, mtu = 515),
+    JUPITER_U745(22, ClusterFamily.JUPITER, theme = 4),
+    ZEST_U714(40, ClusterFamily.JUPITER),
+    JUPITER_U408(22, ClusterFamily.SMARTXONNECT, theme = 0),
+    JUPITER_U532(22, ClusterFamily.SMARTXONNECT, theme = 1);
 
     /** Mappls turn id to cluster arrow id, per BleNavigationDataSourceImp. */
     fun pictogram(m: Maneuver): Int = when (this) {
         RAIDER -> RAIDER_TABLE[m.mappls] ?: 0
+        // getNewPictogramMappingBasedOnClusterVersion returns the Mappls id unchanged for U279, U745 and Zest.
+        JUPITER_U279, JUPITER_U745, ZEST_U714 -> m.mappls
+        // U566 with cluster software > 7 takes the U577 premium table (sendNavigationDataToCluster); the older branch
+        // switches on another id space, so the newer mapping is used for every U566.
+        JUPITER_U566 -> NTORQ_U577_PREMIUM.pictogram(m)
         // TVS short-instruction codes (en_tvs_short_instuctions.json), as U368sendNavigationData sends them.
         RONIN -> RONIN_TABLE[m] ?: m.mappls
         // The U577 tables have no roundabout exits; they get the plain roundabout arrow.
@@ -164,7 +182,8 @@ enum class ClusterModel(
     /** Family defaults from FEATURES.md, then the per-model exceptions. */
     val capabilities: Capabilities get() = when (family) {
         // TFT 2025+ family: weather, place, music, chat counts. No SMS sender in the unified sender.
-        ClusterFamily.JUPITER -> Capabilities(music = true, weather = true, location = true, socialCounts = true, smsSender = false)
+        ClusterFamily.JUPITER ->
+            Capabilities(music = true, weather = true, location = true, socialCounts = true, smsSender = false, findMe = this == JUPITER_U279)
         // Only the U577 premium TFT has the weather and place screens.
         ClusterFamily.NTORQ -> (this == NTORQ_U577_PREMIUM).let {
             Capabilities(music = true, weather = it, location = it, socialCounts = true, smsSender = false)
@@ -196,6 +215,9 @@ enum class ClusterModel(
     val hasLocation: Boolean get() = capabilities.location
 
     val hasMusic: Boolean get() = capabilities.music
+
+    /** Overspeed limit the status frame carries when the alert is off (PROTOCOL.md: 120, Zest 70). */
+    val overspeedOff: Int get() = if (this == ZEST_U714) 70 else 120
 
     val series: Series get() = when {
         name.startsWith("NTORQ_") -> Series.NTORQ
