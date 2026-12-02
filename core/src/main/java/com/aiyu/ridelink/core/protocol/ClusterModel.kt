@@ -149,8 +149,10 @@ enum class ClusterModel(
     fun pictogram(m: Maneuver): Int = when (this) {
         RAIDER -> RAIDER_TABLE[m.mappls] ?: 0
         // getNewPictogramMappingBasedOnClusterVersion returns the Mappls id unchanged for U279, U745 and Zest.
+        // Jupiter SmartXonnect LCD (U408 / U532) uses the same raw Mappls ids (0..8, 15..16, 65..71).
         // iQube: byteArrayForNavigation with the raw id, so it is unchanged too.
-        JUPITER_U279, JUPITER_U745, ZEST_U714, IQUBE_U347, IQUBE_U829, IQUBE_U546, IQUBE_U467, IQUBE_U467_PLUS -> m.mappls
+        JUPITER_U279, JUPITER_U745, JUPITER_U408, JUPITER_U532, ZEST_U714, IQUBE_U347, IQUBE_U829, IQUBE_U546, IQUBE_U467, IQUBE_U467_PLUS ->
+            if ((this == JUPITER_U408 || this == JUPITER_U532) && m == Maneuver.U_TURN) 41 else m.mappls
         // U566 with cluster software > 7 takes the U577 premium table (sendNavigationDataToCluster); the older branch
         // switches on another id space, so the newer mapping is used for every U566.
         JUPITER_U566 -> NTORQ_U577_PREMIUM.pictogram(m)
@@ -158,9 +160,7 @@ enum class ClusterModel(
         RONIN -> RONIN_TABLE[m] ?: m.mappls
         // The U577 tables have no roundabout exits; they get the plain roundabout arrow.
         NTORQ_U577_BASE -> BASE_U577[m.mappls] ?: BASE_U577[Maneuver.ROUNDABOUT.mappls].takeIf { m.isRoundabout } ?: 5
-        // Stock app parses the premium table value as hex: "10" becomes 0x10.
-        NTORQ_U577_PREMIUM -> (PREMIUM_U577[m.mappls] ?: PREMIUM_U577[Maneuver.ROUNDABOUT.mappls].takeIf { m.isRoundabout } ?: 64)
-            .toString().toInt(16)
+        NTORQ_U577_PREMIUM -> PREMIUM_U577[m.mappls] ?: PREMIUM_U577[Maneuver.ROUNDABOUT.mappls].takeIf { m.isRoundabout } ?: 64
         // Apache: BleNavigationDataSourceImp.getIceClusterPictogramId, the U812 table except the U-turn (6 -> 9).
         else -> if (family == ClusterFamily.APACHE && m == Maneuver.U_TURN) 9
         // U716 is not in any stock nav table; it falls back to the U812 one. The SmartXonnect LCD (2026 Race XP) draws
@@ -197,9 +197,17 @@ enum class ClusterModel(
 
     /** Family defaults from FEATURES.md, then the per-model exceptions. */
     val capabilities: Capabilities get() = when (family) {
-        // TFT 2025+ family: weather, place, music, chat counts. No SMS sender in the unified sender.
+        // TFT 2025+ family: weather, place, music, chat counts. U745 is a segment LCD without TFT weather/music/social.
         ClusterFamily.JUPITER ->
-            Capabilities(music = true, weather = true, location = true, socialCounts = true, smsSender = false, findMe = this == JUPITER_U279)
+            Capabilities(
+                music        = this != JUPITER_U745,
+                weather      = this != JUPITER_U745,
+                location     = true,
+                socialCounts = this != JUPITER_U745,
+                smsSender    = false,
+                birthday     = this == JUPITER_U745,
+                findMe       = this == JUPITER_U279,
+            )
         // Only the U577 premium TFT has the weather and place screens.
         ClusterFamily.NTORQ -> (this == NTORQ_U577_PREMIUM).let {
             Capabilities(music = true, weather = it, location = it, socialCounts = true, smsSender = false)
@@ -263,7 +271,7 @@ enum class ClusterModel(
      * Settings), Zest and the unified Jupiter themes are guessed (6), other Apaches assumed to match the RTR 160 4V TFT (8).
      */
     val fuelGaugeBars: Int get() = when {
-        this == RAIDER || this == NTORQ_SMARTXONNECT -> 5
+        this == RAIDER || this == NTORQ_SMARTXONNECT || this == JUPITER_U745 -> 5
         isNtorq && family == ClusterFamily.JUPITER -> 5
         family == ClusterFamily.APACHE -> 8
         else -> 6

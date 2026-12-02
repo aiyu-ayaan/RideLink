@@ -25,7 +25,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
@@ -63,7 +66,8 @@ fun ConsoleScreen(vm: MainViewModel, onBack: () -> Unit) {
     val sweep by vm.arrowSweep.collectAsStateWithLifecycle()
     val alerts by vm.alertSweep.collectAsStateWithLifecycle()
     val riding by vm.pretendRiding.collectAsStateWithLifecycle()
-    var text by rememberSaveable { mutableStateOf("") }
+    var text       by rememberSaveable { mutableStateOf("") }
+    var arrowInput by rememberSaveable { mutableStateOf("0") }
 
     val context = LocalContext.current
     Scaffold(
@@ -118,6 +122,42 @@ fun ConsoleScreen(vm: MainViewModel, onBack: () -> Unit) {
                     shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
                     modifier = Modifier.weight(1f),
                 ) { Text(stringResource(R.string.console_demo)) }
+            }
+            val arrowNumber = arrowInput.toIntOrNull()?.coerceIn(0, 255)
+
+            Row(
+                Modifier.padding(horizontal = Dimens.gutter).padding(bottom = Dimens.sm).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedButton(
+                    onClick = {
+                        val next = ((arrowNumber ?: 0) - 1).coerceAtLeast(0)
+
+                        arrowInput = next.toString()
+                        vm.sendArrowCode(next)
+                    },
+                ) { Text("-") }
+                OutlinedTextField(
+                    value = arrowInput,
+                    onValueChange = { arrowInput = it.filter(Char::isDigit).take(3) },
+                    label = { Text("Arrow code (0-255)") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f),
+                )
+                OutlinedButton(
+                    onClick = {
+                        val next = ((arrowNumber ?: 0) + 1).coerceAtMost(255)
+
+                        arrowInput = next.toString()
+                        vm.sendArrowCode(next)
+                    },
+                ) { Text("+") }
+                Button(
+                    onClick = { arrowNumber?.let(vm::sendArrowCode) },
+                    enabled = arrowNumber != null,
+                ) { Text(stringResource(R.string.console_send)) }
             }
             // One button per TFT frame, so each can be checked on the display on its own.
             FlowRow(

@@ -10,6 +10,8 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.aiyu.ridelink.core.ClusterController.ButtonAction
+import com.aiyu.ridelink.core.ClusterController.ButtonGesture
 import com.aiyu.ridelink.core.protocol.ClusterModel
 import com.aiyu.ridelink.core.update.UpdateChannel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -122,7 +124,21 @@ data class Settings(
     val backupWifiOnly: Boolean = false,
     /** Anonymous usage statistics through Firebase Analytics (no ride data, names or numbers). */
     val usageStats: Boolean = true,
+    val btnSingle: ButtonAction = ButtonAction.ASSISTANT,
+    val btnDouble: ButtonAction = ButtonAction.NONE,
+    val btnTriple: ButtonAction = ButtonAction.NONE,
+    val btnLong: ButtonAction = ButtonAction.NONE,
+    val btnDoubleHold: ButtonAction = ButtonAction.NONE,
+    val btnTripleHold: ButtonAction = ButtonAction.NONE,
 ) {
+    fun actionFor(gesture: ButtonGesture): ButtonAction = when (gesture) {
+        ButtonGesture.SINGLE -> btnSingle
+        ButtonGesture.DOUBLE -> btnDouble
+        ButtonGesture.TRIPLE -> btnTriple
+        ButtonGesture.LONG -> btnLong
+        ButtonGesture.DOUBLE_HOLD -> btnDoubleHold
+        ButtonGesture.TRIPLE_HOLD -> btnTripleHold
+    }
     companion object {
         val BRIGHTNESS_RANGE = 2..5
         const val DEFAULT_OVERSPEED_KMH = 80
@@ -202,6 +218,12 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val backupFrequency = stringPreferencesKey("backup_frequency")
         val backupWifiOnly = booleanPreferencesKey("backup_wifi_only")
         val usageStats = booleanPreferencesKey("usage_stats")
+        val btnSingle = stringPreferencesKey("btn_single")
+        val btnDouble = stringPreferencesKey("btn_double")
+        val btnTriple = stringPreferencesKey("btn_triple")
+        val btnLong = stringPreferencesKey("btn_long")
+        val btnDoubleHold = stringPreferencesKey("btn_double_hold")
+        val btnTripleHold = stringPreferencesKey("btn_triple_hold")
     }
 
     /** Keys that describe this phone, not the rider: never sent to or restored from the cloud backup. */
@@ -272,6 +294,13 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             backupFrequency = p[K.backupFrequency]?.let { runCatching { BackupFrequency.valueOf(it) }.getOrNull() } ?: BackupFrequency.WEEKLY,
             backupWifiOnly = p[K.backupWifiOnly] ?: false,
             usageStats = p[K.usageStats] ?: true,
+            btnSingle = p[K.btnSingle]?.let { runCatching { ButtonAction.valueOf(it) }.getOrNull() }
+                ?: if (p[K.voiceButton] != false) ButtonAction.ASSISTANT else ButtonAction.NONE,
+            btnDouble = p[K.btnDouble]?.let { runCatching { ButtonAction.valueOf(it) }.getOrNull() } ?: ButtonAction.NONE,
+            btnTriple = p[K.btnTriple]?.let { runCatching { ButtonAction.valueOf(it) }.getOrNull() } ?: ButtonAction.NONE,
+            btnLong = p[K.btnLong]?.let { runCatching { ButtonAction.valueOf(it) }.getOrNull() } ?: ButtonAction.NONE,
+            btnDoubleHold = p[K.btnDoubleHold]?.let { runCatching { ButtonAction.valueOf(it) }.getOrNull() } ?: ButtonAction.NONE,
+            btnTripleHold = p[K.btnTripleHold]?.let { runCatching { ButtonAction.valueOf(it) }.getOrNull() } ?: ButtonAction.NONE,
         )
     }
 
@@ -301,7 +330,29 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setCallButtons(on: Boolean) { context.store.edit { it[K.callButtons] = on } }
     suspend fun setRejectSms(on: Boolean) { context.store.edit { it[K.rejectSms] = on } }
     suspend fun setRejectSmsText(text: String) { context.store.edit { it[K.rejectSmsText] = text } }
-    suspend fun setVoiceButton(on: Boolean) { context.store.edit { it[K.voiceButton] = on } }
+    suspend fun setVoiceButton(on: Boolean) {
+        context.store.edit {
+            it[K.voiceButton] = on
+            it[K.btnSingle] = (if (on) ButtonAction.ASSISTANT else ButtonAction.NONE).name
+        }
+    }
+
+    suspend fun setButtonAction(gesture: ButtonGesture, action: ButtonAction) {
+        val key = when (gesture) {
+            ButtonGesture.SINGLE -> K.btnSingle
+            ButtonGesture.DOUBLE -> K.btnDouble
+            ButtonGesture.TRIPLE -> K.btnTriple
+            ButtonGesture.LONG -> K.btnLong
+            ButtonGesture.DOUBLE_HOLD -> K.btnDoubleHold
+            ButtonGesture.TRIPLE_HOLD -> K.btnTripleHold
+        }
+        context.store.edit {
+            it[key] = action.name
+            if (gesture == ButtonGesture.SINGLE) {
+                it[K.voiceButton] = action != ButtonAction.NONE
+            }
+        }
+    }
     suspend fun setShowRideData(on: Boolean) { context.store.edit { it[K.rideData] = on } }
     suspend fun setShowVehicle(on: Boolean) { context.store.edit { it[K.vehicle] = on } }
     suspend fun setRecordRides(on: Boolean) { context.store.edit { it[K.recordRides] = on } }

@@ -1,0 +1,369 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by net.rubygrapefruit.platform.internal.NativeLibraryLoader in an unnamed module (file:/C:/Users/v/.gradle/wrapper/dists/gradle-9.7.1-bin/1w1c7tv4s851m17nbqdsro2tv/gradle-9.7.1/lib/native-platform-0.22-milestone-29.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+> Task :app:clean
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateDebugResources FROM-CACHE
+> Task :app:packageDebugResources FROM-CACHE
+> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:generateDebugGlobalSynthetics FROM-CACHE
+> Task :app:desugarDebugFileDependencies FROM-CACHE
+> Task :app:mapDebugSourceSetPaths
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :app:mergeDebugJniLibFolders
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:checkDebugDuplicateClasses
+> Task :app:generateReleaseResources FROM-CACHE
+> Task :app:checkReleaseDuplicateClasses
+> Task :ui:clean
+> Task :ui:preBuild UP-TO-DATE
+> Task :ui:preDebugBuild UP-TO-DATE
+> Task :ui:processDebugNavigationResources FROM-CACHE
+> Task :ui:generateDebugResources FROM-CACHE
+> Task :core:clean
+> Task :core:preBuild UP-TO-DATE
+> Task :core:preDebugBuild UP-TO-DATE
+> Task :core:processDebugNavigationResources FROM-CACHE
+> Task :core:generateDebugResources FROM-CACHE
+> Task :core:packageDebugResources FROM-CACHE
+> Task :core:parseDebugLocalResources FROM-CACHE
+> Task :ui:packageDebugResources FROM-CACHE
+> Task :core:generateDebugRFile FROM-CACHE
+> Task :ui:parseDebugLocalResources FROM-CACHE
+> Task :core:generateDebugBuildConfig FROM-CACHE
+> Task :ui:generateDebugRFile FROM-CACHE
+> Task :ui:javaPreCompileDebug FROM-CACHE
+> Task :ui:generateDebugAssets UP-TO-DATE
+> Task :ui:mergeDebugAssets
+> Task :ui:writeDebugAarMetadata
+> Task :ui:extractDeepLinksDebug FROM-CACHE
+> Task :core:kspDebugKotlin FROM-CACHE
+> Task :ui:processDebugManifest FROM-CACHE
+> Task :ui:mapDebugSourceSetPaths
+> Task :ui:compileDebugLibraryResources FROM-CACHE
+> Task :ui:mergeDebugJniLibFolders
+> Task :ui:mergeDebugNativeLibs NO-SOURCE
+> Task :ui:preReleaseBuild UP-TO-DATE
+> Task :ui:copyDebugJniLibsProjectOnly
+> Task :ui:mergeReleaseJniLibFolders
+> Task :ui:mergeReleaseNativeLibs NO-SOURCE
+> Task :ui:copyReleaseJniLibsProjectOnly
+> Task :ui:generateReleaseResources FROM-CACHE
+> Task :ui:packageReleaseResources FROM-CACHE
+> Task :ui:processReleaseNavigationResources FROM-CACHE
+> Task :ui:parseReleaseLocalResources FROM-CACHE
+> Task :ui:generateReleaseRFile FROM-CACHE
+> Task :ui:javaPreCompileRelease FROM-CACHE
+> Task :ui:prepareReleaseArtProfile UP-TO-DATE
+> Task :ui:writeReleaseAarMetadata
+> Task :ui:extractDeepLinksRelease FROM-CACHE
+> Task :ui:processReleaseManifest FROM-CACHE
+> Task :ui:mapReleaseSourceSetPaths
+> Task :ui:compileReleaseLibraryResources FROM-CACHE
+> Task :ui:generateReleaseAssets UP-TO-DATE
+> Task :ui:mergeReleaseAssets
+> Task :ui:extractProguardFiles
+> Task :ui:prepareLintJarForPublish UP-TO-DATE
+> Task :ui:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :ui:writeReleaseLintModelMetadata
+> Task :ui:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :ui:prepareDebugArtProfile UP-TO-DATE
+> Task :ui:writeDebugLintModelMetadata
+> Task :ui:preDebugAndroidTestBuild UP-TO-DATE
+> Task :ui:preDebugUnitTestBuild UP-TO-DATE
+> Task :ui:stripDebugDebugSymbols NO-SOURCE
+> Task :ui:stripReleaseDebugSymbols NO-SOURCE
+> Task :ui:copyDebugJniLibsProjectAndLocalJars
+> Task :ui:copyReleaseJniLibsProjectAndLocalJars
+> Task :ui:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :ui:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:mergeExtDexDebug FROM-CACHE
+> Task :app:processDebugNavigationResources FROM-CACHE
+> Task :app:parseDebugLocalResources FROM-CACHE
+> Task :app:generateDebugRFile FROM-CACHE
+> Task :app:compileDebugNavigationResources FROM-CACHE
+> Task :core:compileDebugKotlin FROM-CACHE
+> Task :core:javaPreCompileDebug FROM-CACHE
+> Task :core:compileDebugJavaWithJavac FROM-CACHE
+> Task :app:mergeDebugResources FROM-CACHE
+> Task :app:packageReleaseResources FROM-CACHE
+> Task :app:javaPreCompileRelease FROM-CACHE
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease FROM-CACHE
+> Task :app:extractProguardFiles
+> Task :app:mergeReleaseStartupProfile UP-TO-DATE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:extractReleaseVersionControlInfo
+> Task :core:transformDebugClassesWithAsm FROM-CACHE
+> Task :core:generateDebugAssets UP-TO-DATE
+> Task :core:mergeDebugAssets
+> Task :core:processDebugJavaRes
+> Task :core:writeDebugAarMetadata
+> Task :core:bundleLibRuntimeToJarDebug
+> Task :core:bundleLibCompileToJarDebug
+> Task :core:extractDeepLinksDebug FROM-CACHE
+> Task :app:collectReleaseDependencies
+> Task :app:mergeDebugAssets
+> Task :core:processDebugManifest FROM-CACHE
+> Task :app:compressDebugAssets FROM-CACHE
+> Task :core:mapDebugSourceSetPaths
+> Task :core:compileDebugLibraryResources FROM-CACHE
+> Task :core:mergeDebugJniLibFolders
+> Task :core:mergeDebugNativeLibs NO-SOURCE
+> Task :core:preReleaseBuild UP-TO-DATE
+> Task :core:copyDebugJniLibsProjectOnly
+> Task :core:mergeReleaseJniLibFolders
+> Task :core:mergeReleaseNativeLibs NO-SOURCE
+> Task :core:copyReleaseJniLibsProjectOnly
+> Task :core:generateReleaseResources FROM-CACHE
+> Task :app:checkDebugAarMetadata
+> Task :app:processDebugMainManifest FROM-CACHE
+> Task :ui:kspDebugKotlin FROM-CACHE
+> Task :core:packageReleaseResources FROM-CACHE
+> Task :app:processDebugManifest FROM-CACHE
+> Task :core:processReleaseNavigationResources FROM-CACHE
+> Task :core:parseReleaseLocalResources FROM-CACHE
+> Task :app:processDebugManifestForPackage FROM-CACHE
+> Task :core:generateReleaseRFile FROM-CACHE
+> Task :core:generateReleaseBuildConfig FROM-CACHE
+> Task :core:kspReleaseKotlin FROM-CACHE
+> Task :app:processDebugResources FROM-CACHE
+> Task :app:mergeDebugNativeLibs
+> Task :app:processReleaseNavigationResources FROM-CACHE
+> Task :app:mergeReleaseNativeLibs
+> Task :app:parseReleaseLocalResources FROM-CACHE
+> Task :app:stripDebugDebugSymbols
+> Task :app:generateReleaseRFile FROM-CACHE
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :app:compileReleaseNavigationResources FROM-CACHE
+> Task :app:extractReleaseNativeSymbolTables FROM-CACHE
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :ui:compileDebugKotlin FROM-CACHE
+> Task :ui:compileDebugJavaWithJavac FROM-CACHE
+> Task :core:compileReleaseKotlin FROM-CACHE
+> Task :core:javaPreCompileRelease FROM-CACHE
+> Task :core:compileReleaseJavaWithJavac FROM-CACHE
+> Task :app:mergeReleaseResources FROM-CACHE
+> Task :app:sdkReleaseDependencyData
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :ui:transformDebugClassesWithAsm FROM-CACHE
+> Task :ui:processDebugJavaRes
+> Task :ui:bundleLibCompileToJarDebug
+> Task :ui:checkDebugAarMetadata
+> Task :ui:extractDebugAnnotations FROM-CACHE
+> Task :app:kspDebugKotlin FROM-CACHE
+> Task :ui:mergeDebugGeneratedProguardFiles
+> Task :ui:mergeDebugConsumerProguardFiles
+> Task :ui:bundleLibRuntimeToJarDebug
+> Task :ui:mergeDebugJavaResource
+> Task :core:transformReleaseClassesWithAsm FROM-CACHE
+> Task :ui:createFullJarDebug
+> Task :core:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :core:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :core:prepareReleaseArtProfile UP-TO-DATE
+> Task :core:writeReleaseAarMetadata
+> Task :core:extractDeepLinksRelease FROM-CACHE
+> Task :core:processReleaseManifest FROM-CACHE
+> Task :core:mapReleaseSourceSetPaths
+> Task :ui:syncDebugLibJars FROM-CACHE
+> Task :core:compileReleaseLibraryResources FROM-CACHE
+> Task :core:bundleLibCompileToJarRelease
+> Task :core:bundleLibRuntimeToJarRelease
+> Task :ui:checkReleaseAarMetadata
+> Task :core:processReleaseJavaRes
+> Task :core:generateReleaseAssets UP-TO-DATE
+> Task :core:mergeReleaseAssets
+> Task :ui:bundleDebugLocalLintAar
+> Task :app:compileDebugKotlin FROM-CACHE
+> Task :core:createFullJarRelease
+> Task :core:extractProguardFiles
+> Task :app:compileDebugJavaWithJavac FROM-CACHE
+> Task :ui:kspReleaseKotlin FROM-CACHE
+> Task :app:processDebugJavaRes
+> Task :app:hiltCollectClassesDebug UP-TO-DATE
+> Task :core:generateReleaseLintModel
+> Task :core:prepareLintJarForPublish UP-TO-DATE
+> Task :app:hiltAggregateDepsDebug FROM-CACHE
+> Task :core:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :core:checkReleaseAarMetadata
+> Task :core:extractReleaseAnnotations FROM-CACHE
+> Task :core:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :core:mergeReleaseJavaResource
+> Task :app:hiltJavaCompileDebug FROM-CACHE
+> Task :core:lintVitalAnalyzeRelease FROM-CACHE
+> Task :core:syncReleaseLibJars FROM-CACHE
+> Task :core:bundleReleaseLocalLintAar
+> Task :core:writeReleaseLintModelMetadata
+> Task :core:generateReleaseLintVitalModel
+> Task :core:checkDebugAarMetadata
+> Task :core:extractDebugAnnotations FROM-CACHE
+> Task :app:transformDebugClassesWithAsm FROM-CACHE
+> Task :core:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :core:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :core:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :core:prepareDebugArtProfile UP-TO-DATE
+> Task :core:mergeDebugJavaResource
+> Task :core:createFullJarDebug
+> Task :core:syncDebugLibJars FROM-CACHE
+> Task :core:bundleDebugLocalLintAar
+> Task :core:bundleLibRuntimeToDirDebug
+> Task :core:writeDebugLintModelMetadata
+> Task :ui:compileReleaseKotlin FROM-CACHE
+> Task :ui:compileReleaseJavaWithJavac FROM-CACHE
+> Task :core:generateDebugLintModel
+> Task :core:lintAnalyzeDebug FROM-CACHE
+> Task :core:preDebugAndroidTestBuild UP-TO-DATE
+> Task :core:generateDebugAndroidTestLintModel
+> Task :core:preDebugUnitTestBuild UP-TO-DATE
+> Task :core:generateDebugUnitTestLintModel
+> Task :core:lintAnalyzeDebugAndroidTest FROM-CACHE
+> Task :core:lintAnalyzeDebugUnitTest FROM-CACHE
+> Task :core:stripDebugDebugSymbols NO-SOURCE
+> Task :core:stripReleaseDebugSymbols NO-SOURCE
+> Task :core:copyDebugJniLibsProjectAndLocalJars
+> Task :core:copyReleaseJniLibsProjectAndLocalJars
+> Task :core:bundleDebugAar
+> Task :core:assembleDebug
+> Task :core:bundleReleaseAar
+> Task :ui:transformReleaseClassesWithAsm FROM-CACHE
+> Task :ui:mergeReleaseGeneratedProguardFiles
+> Task :ui:exportReleaseConsumerProguardFiles
+> Task :ui:processReleaseJavaRes
+> Task :ui:bundleLibRuntimeToJarRelease
+> Task :ui:bundleLibCompileToJarRelease
+> Task :ui:generateReleaseLintModel
+> Task :ui:createFullJarRelease
+> Task :ui:bundleLibRuntimeToDirDebug
+> Task :core:mergeReleaseResources FROM-CACHE
+> Task :app:dexBuilderDebug
+> Task :ui:extractReleaseAnnotations FROM-CACHE
+> Task :ui:mergeReleaseConsumerProguardFiles
+> Task :ui:mergeReleaseJavaResource
+> Task :app:mergeReleaseArtProfile
+> Task :app:kspReleaseKotlin FROM-CACHE
+> Task :ui:lintVitalAnalyzeRelease FROM-CACHE
+> Task :ui:syncReleaseLibJars FROM-CACHE
+> Task :ui:bundleReleaseLocalLintAar
+> Task :app:mergeDebugJavaResource
+> Task :ui:generateReleaseLintVitalModel
+> Task :app:compileReleaseKotlin FROM-CACHE
+> Task :ui:generateDebugLintModel
+> Task :core:verifyReleaseResources FROM-CACHE
+> Task :core:assembleRelease
+> Task :app:mergeProjectDexDebug
+> Task :core:assemble
+> Task :ui:lintAnalyzeDebug FROM-CACHE
+> Task :core:generateDebugLintReportModel
+> Task :app:compileReleaseJavaWithJavac FROM-CACHE
+> Task :core:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :ui:generateDebugAndroidTestLintModel
+> Task :core:kspDebugUnitTestKotlin UP-TO-DATE
+> Task :ui:generateDebugUnitTestLintModel
+> Task :app:mergeLibDexDebug FROM-CACHE
+> Task :ui:lintAnalyzeDebugAndroidTest FROM-CACHE
+> Task :app:hiltCollectClassesRelease UP-TO-DATE
+> Task :ui:lintAnalyzeDebugUnitTest FROM-CACHE
+> Task :app:hiltAggregateDepsRelease FROM-CACHE
+> Task :app:hiltJavaCompileRelease FROM-CACHE
+
+> Task :core:lintReportDebug
+Wrote HTML report to file:///C:/Users/v/Documents/ride/RideLink/core/build/reports/lint-results-debug.html
+Wrote SARIF report to file:///C:/Users/v/Documents/ride/RideLink/core/build/reports/lint-results-debug.sarif
+Lint found 4 errors and 16 warnings. First failure:
+C:\Users\v\Documents\ride\RideLink\core\src\main\java\com\aiyu\ridelink\core\account\UsageStats.kt:25: Error: Missing permissions required by FirebaseAnalytics.getInstance: android.permission.INTERNET and android.permission.ACCESS_NETWORK_STATE and android.permission.WAKE_LOCK [MissingPermission]
+                FirebaseAnalytics.getInstance(context).setAnalyticsCollectionEnabled(it)
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+> Task :core:compileDebugUnitTestKotlin FROM-CACHE
+
+> Task :core:lintDebug FAILED
+Lint found 4 errors, 16 warnings. First failure:
+
+C:\Users\v\Documents\ride\RideLink\core\src\main\java\com\aiyu\ridelink\core\account\UsageStats.kt:25: Error: Missing permissions required by FirebaseAnalytics.getInstance: android.permission.INTERNET and android.permission.ACCESS_NETWORK_STATE and android.permission.WAKE_LOCK [MissingPermission]
+                FirebaseAnalytics.getInstance(context).setAnalyticsCollectionEnabled(it)
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "MissingPermission":
+   This check scans through your code and libraries and looks at the APIs
+   being used, and checks this against the set of permissions required to
+   access those APIs. If the code using those APIs is called at runtime, then
+   the program will crash.
+
+   Furthermore, for permissions that are revocable (with targetSdkVersion 23),
+   client code must also be prepared to handle the calls throwing an exception
+   if the user rejects the request for permission at runtime.
+
+
+The full lint text report is located at:
+  C:\Users\v\Documents\ride\RideLink\core\build\intermediates\lint_intermediate_text_report\debug\lintReportDebug\lint-results-debug.txt
+
+> Task :app:checkReleaseAarMetadata
+> Task :app:processReleaseMainManifest FROM-CACHE
+> Task :ui:bundleDebugAar
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':core:lintDebug' (registered by plugin 'com.android.internal.library').
+> Lint found errors in the project; aborting build.
+  
+  Fix the issues identified by lint, or create a baseline to see only new errors.
+  To create a baseline, run `gradlew updateLintBaseline` after adding the following to the module's build.gradle file:
+  ```
+  android {
+      lint {
+          baseline = file("lint-baseline.xml")
+      }
+  }
+  ```
+  For more details, see https://developer.android.com/studio/write/lint#snapshot
+  
+  Lint found 4 errors, 16 warnings. First failure:
+  
+  C:\Users\v\Documents\ride\RideLink\core\src\main\java\com\aiyu\ridelink\core\account\UsageStats.kt:25: Error: Missing permissions required by FirebaseAnalytics.getInstance: android.permission.INTERNET and android.permission.ACCESS_NETWORK_STATE and android.permission.WAKE_LOCK [MissingPermission]
+                  FirebaseAnalytics.getInstance(context).setAnalyticsCollectionEnabled(it)
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  
+     Explanation for issues of type "MissingPermission":
+     This check scans through your code and libraries and looks at the APIs
+     being used, and checks this against the set of permissions required to
+     access those APIs. If the code using those APIs is called at runtime, then
+     the program will crash.
+  
+     Furthermore, for permissions that are revocable (with targetSdkVersion 23),
+     client code must also be prepared to handle the calls throwing an exception
+     if the user rejects the request for permission at runtime.
+  
+  
+  The full lint text report is located at:
+    C:\Users\v\Documents\ride\RideLink\core\build\intermediates\lint_intermediate_text_report\debug\lintReportDebug\lint-results-debug.txt
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 11s
+249 actionable tasks: 115 executed, 117 from cache, 17 up-to-date
