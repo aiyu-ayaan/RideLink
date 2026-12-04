@@ -1,5 +1,7 @@
 package com.aiyu.ridelink.ui.settings
 
+import com.aiyu.ridelink.ui.analytics.RenameDialog
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Alignment
@@ -232,6 +234,7 @@ fun SettingsScreen(
     var pairing by remember { mutableStateOf(false) }
     // Saved scooter being re-paired: the next scooter picked takes over its address and history.
     var repairing by remember { mutableStateOf<com.aiyu.ridelink.core.settings.Bike?>(null) }
+    var renaming by remember { mutableStateOf<com.aiyu.ridelink.core.settings.Bike?>(null) }
     // Bumped after an export or delete so the saved-log summary re-reads the folder.
     var logTick by remember { mutableIntStateOf(0) }
     val exportLogs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
@@ -465,6 +468,9 @@ fun SettingsScreen(
                     leadingContent = { RadioButton(selected = active, onClick = null) },
                     trailingContent = {
                         Row {
+                        IconButton(onClick = { renaming = b }) {
+                            Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.settings_rename_scooter, label))
+                        }
                         IconButton(onClick = { repairing = b }, enabled = bluetoothOk) {
                             Icon(Icons.AutoMirrored.Rounded.BluetoothSearching, contentDescription = stringResource(R.string.settings_repair_scooter, label))
                         }
@@ -579,6 +585,17 @@ fun SettingsScreen(
     }
 
     if (pairing) PairSheet(vm) { pairing = false }
+    renaming?.let { bike ->
+        RenameDialog(
+            bike.name,
+            // An empty name changes nothing.
+            onSave = { name -> name?.let { vm.rename(bike, it) }; renaming = null },
+            onDismiss = { renaming = null },
+            title = R.string.scooter_rename,
+            label = R.string.scooter_name,
+            hint = R.string.scooter_name_hint,
+        )
+    }
     repairing?.let { old ->
         PairSheet(
             vm,

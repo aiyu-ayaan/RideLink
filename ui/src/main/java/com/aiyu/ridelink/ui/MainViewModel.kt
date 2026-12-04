@@ -66,7 +66,8 @@ class MainViewModel @Inject constructor(
     /** Saves the scooter and makes it the active one. */
     fun pair(cluster: FoundCluster) = viewModelScope.launch {
         link.stopScan()
-        val bike = garage.bikes.value.find { it.address == cluster.address }?.copy(name = cluster.name)
+        // A saved scooter keeps its name: the rider may have renamed it.
+        val bike = garage.bikes.value.find { it.address == cluster.address }?.let { it.copy(name = it.name ?: cluster.name) }
             ?: Bike(cluster.address, cluster.name, model = null)
         garage.add(bike)
         activate(bike)
@@ -80,13 +81,19 @@ class MainViewModel @Inject constructor(
         link.stopScan()
         val active = repo.current().deviceAddress == old.address
         if (active) controller.stopForBikeSwitch()
-        garage.readdress(old.address, old.copy(address = cluster.address, name = cluster.name))
+        val name = old.name ?: cluster.name
+        garage.readdress(old.address, old.copy(address = cluster.address, name = name))
         if (old.address != cluster.address) {
             rides.reassignBike(old.address, cluster.address)
             careStore.reassignBike(old.address, cluster.address)
         }
-        repo.readdressBike(old.address, cluster.address, cluster.name)
+        repo.readdressBike(old.address, cluster.address, name)
         if (active) userStopped = false
+    }
+
+    fun rename(bike: Bike, name: String) = viewModelScope.launch {
+        garage.rename(bike.address, name)
+        if (bike.address == repo.current().deviceAddress) repo.setDevice(bike.address, name)
     }
 
     /** Switches to another saved scooter; AutoConnect connects to it once the old link is idle. */

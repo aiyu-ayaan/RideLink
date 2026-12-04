@@ -91,7 +91,7 @@ fun ConnectionPanel(
     val paired = settings.deviceAddress != null
     val sessionOn = link !is LinkState.Idle
     val status = when (val l = link) {
-        is LinkState.Ready -> stringResource(R.string.status_connected, l.name ?: settings.deviceName ?: l.address)
+        is LinkState.Ready -> stringResource(R.string.status_connected, settings.deviceName ?: l.name ?: l.address)
         is LinkState.Connecting -> stringResource(R.string.status_waiting)
         is LinkState.Failed -> l.reason
         LinkState.Idle -> stringResource(R.string.status_idle)

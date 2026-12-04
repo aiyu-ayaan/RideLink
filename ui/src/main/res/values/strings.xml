@@ -671,6 +671,10 @@
     <string name="backup_row_deleted">Cloud backup deleted</string>
     <string name="backup_sign_out">Sign out</string>
     <string name="backup_sign_out_desc">Backups stop. Data on this phone and in the cloud stays</string>
+    <string name="settings_rename_scooter">Rename %1$s</string>
+    <string name="scooter_rename">Rename scooter</string>
+    <string name="scooter_name">Scooter name</string>
+    <string name="scooter_name_hint">Shown in this app only.</string>
     <string name="settings_repair_scooter">Re-pair %1$s</string>
     <string name="repair_title">Re-pair %1$s</string>
     <string name="repair_hint">Turn the scooter on and pick it below. Its rides, fuel log and service records move to it, also when its Bluetooth address changed.</string>

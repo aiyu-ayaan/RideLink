@@ -53,7 +53,7 @@ class ConnectionTileService : TileService() {
         tile.label = getString(R.string.app_name)
         if (Build.VERSION.SDK_INT >= 29) {
             tile.subtitle = when (link) {
-                is LinkState.Ready -> link.name ?: name
+                is LinkState.Ready -> name ?: link.name
                 is LinkState.Connecting -> getString(R.string.panel_waiting)
                 else -> getString(R.string.panel_off)
             }

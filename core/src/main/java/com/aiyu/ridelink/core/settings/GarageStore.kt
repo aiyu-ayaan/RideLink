@@ -54,6 +54,12 @@ class GarageStore @Inject constructor(@ApplicationContext context: Context, sett
         reload()
     }
 
+    /** The rider's own name for a scooter, kept in the same column as its Bluetooth name. */
+    suspend fun rename(address: String, name: String) = withContext(Dispatchers.IO) {
+        db.writableDatabase.update(T_BIKES, ContentValues().apply { put("name", name) }, "address = ?", arrayOf(address))
+        reload()
+    }
+
     suspend fun setModel(address: String, model: ClusterModel?) = withContext(Dispatchers.IO) {
         db.writableDatabase.update(T_BIKES, ContentValues().apply { put("model", model?.name) }, "address = ?", arrayOf(address))
         reload()

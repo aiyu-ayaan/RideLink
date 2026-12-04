@@ -87,6 +87,7 @@
 - [x] Phase 5: iQube family: battery %, range, trip A/B; hide fuel features for EVs (#61, #62); iQube speed / odometer from a log (#60)
 - [x] Research gaps closed from the decompile: legacy RR310 / RTR 310 status bytes (#49), Jupiter / EV arrow tables (#56)
 - [ ] Raider road test on v1.2.1: plain frames whatever the BLE name, Maps turns without a distance + Arrive ETA, Disconnect notification; verify on the bike (#81)
+- [ ] Rename a saved scooter (Settings -> Scooter); verify on a phone (#82)
 - [ ] Research gaps that need a rider log: Raider trip A/B DID and call-status values (#45), Ronin RX check (dispatch read from U368DataParser; needs a Ronin log) (#54), iQube speed / odometer (#60)
 - [ ] Collect `5A 11` [9] model codes from rider logs (only 0xE3 = Raider LCD is known) (#38)
 - [ ] NTORQ 150: not in 8.13.2; needs a newer TVS Connect APK (#25)

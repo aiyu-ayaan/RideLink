@@ -342,18 +342,25 @@ private fun FilterSheet(filter: RideFilter, maxKm: Double, onApply: (RideFilter)
 
 /** Ride name dialog; an empty name goes back to the automatic one. */
 @Composable
-internal fun RenameDialog(current: String?, onSave: (String?) -> Unit, onDismiss: () -> Unit) {
+internal fun RenameDialog(
+    current: String?,
+    onSave: (String?) -> Unit,
+    onDismiss: () -> Unit,
+    title: Int = R.string.ride_rename,
+    label: Int = R.string.ride_name,
+    hint: Int = R.string.ride_name_hint,
+) {
     var text by rememberSaveable { mutableStateOf(current.orEmpty()) }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
-        title = { Text(stringResource(R.string.ride_rename)) },
+        title = { Text(stringResource(title)) },
         text = {
             OutlinedTextField(
                 value = text,
                 onValueChange = { text = it.take(NAME_MAX) },
-                label = { Text(stringResource(R.string.ride_name)) },
-                supportingText = { Text(stringResource(R.string.ride_name_hint)) },
+                label = { Text(stringResource(label)) },
+                supportingText = { Text(stringResource(hint)) },
                 singleLine = true,
             )
         },

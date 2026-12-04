@@ -97,9 +97,9 @@ class ClusterService : LifecycleService() {
         // Android can leave the listener unbound after an app update; without it no Maps or call events arrive.
         runCatching { NotificationListenerService.requestRebind(ComponentName(this, RideNotificationListener::class.java)) }
         if (statusJob == null) statusJob = lifecycleScope.launch {
-            controller.linkState.collect { state ->
+            combine(controller.linkState, settings.settings.map { it.deviceName }.distinctUntilChanged(), ::Pair).collect { (state, saved) ->
                 val text = when (state) {
-                    is LinkState.Ready -> getString(R.string.status_connected, state.name ?: state.address)
+                    is LinkState.Ready -> getString(R.string.status_connected, saved ?: state.name ?: state.address)
                     is LinkState.Connecting -> getString(R.string.status_waiting)
                     is LinkState.Failed -> state.reason
                     LinkState.Idle -> getString(R.string.status_idle)

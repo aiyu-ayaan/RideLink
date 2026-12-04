@@ -22,3 +22,7 @@ every other language until a translation lands. Each key below still needs all 2
 - `settings_fuel_gauge`
 - `settings_fuel_gauge_hint`
 - `settings_fuel_gauge_auto`
+- `settings_rename_scooter`
+- `scooter_rename`
+- `scooter_name`
+- `scooter_name_hint`
