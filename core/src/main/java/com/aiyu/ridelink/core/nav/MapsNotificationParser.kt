@@ -2,11 +2,13 @@ package com.aiyu.ridelink.core.nav
 
 import com.aiyu.ridelink.core.protocol.ClusterProtocol.NavStep
 import com.aiyu.ridelink.core.protocol.Maneuver
+import java.time.Duration
+import java.time.LocalTime
 
 /**
  * Turns a Google Maps turn-by-turn notification into a [NavStep].
  * Maps puts the distance in one of title/text and the instruction in the other;
- * the sub text holds "12 min · 4.5 km · 10:42 ETA".
+ * the sub text holds "12 min · 4.5 km · 10:42 ETA", or only "Arrive 12:45 pm".
  * shortcut: English-only keyword matching, extend [maneuverOf] when riding with another Maps language.
  */
 object MapsNotificationParser {
@@ -18,6 +20,7 @@ object MapsNotificationParser {
     private val km = Regex("""(\d+(?:[.,]\d+)?)\s*(km|m)\b""", RegexOption.IGNORE_CASE)
     private val separators = Regex("""^(?:[\s·•\-–,]|\b(?:in|then)\b)+|[\s·•\-–,]+$""", RegexOption.IGNORE_CASE)
     private val explicitStraight = Regex("""\b(continue|straight|head)\b""", RegexOption.IGNORE_CASE)
+    private val clock = Regex("""\b(\d{1,2}):(\d{2})\s*([ap])?\.?\s*m?\b""", RegexOption.IGNORE_CASE)
 
     // Maps formats "300 m" / "12 min" with no-break spaces, which Java's \s does not match.
     private val oddSpaces = Regex("[\\u00A0\\u2007\\u202F]")
@@ -26,14 +29,14 @@ object MapsNotificationParser {
      * [iconManeuver] is the turn read from the large icon (MapsTurnIcons). Current Maps only names the street in
      * the text, so the icon wins; the keywords below are the fallback for Maps versions that still write "Turn left".
      */
-    fun parse(title: String?, text: String?, subText: String?, iconManeuver: Maneuver? = null): NavStep? {
+    fun parse(title: String?, text: String?, subText: String?, iconManeuver: Maneuver? = null, now: LocalTime = LocalTime.now()): NavStep? {
         val sub = subText?.replace(oddSpaces, " ")
         val parts = listOfNotNull(title, text).map { it.replace(oddSpaces, " ").trim() }.filter(String::isNotEmpty)
         val etaSeconds = sub?.let(minutes::find)?.let { m ->
             ((m.groupValues[1].toLongOrNull() ?: 0) * 60 + m.groupValues[2].toLong()) * 60
-        } ?: 0
+        } ?: sub?.let { arrivalSeconds(it, now) } ?: 0
         val distanceLeftM = sub?.let(km::find)?.let(::toMeters) ?: 0
-        val distPart = parts.firstOrNull { distance.containsMatchIn(it) } ?: return departure(parts, sub, iconManeuver, etaSeconds, distanceLeftM)
+        val distPart = parts.firstOrNull { distance.containsMatchIn(it) } ?: return withoutDistance(parts, sub, iconManeuver, etaSeconds, distanceLeftM)
         val distMatch = distance.find(distPart)!!
         val distRest = distPart.removeRange(distMatch.range).replace(separators, "")
         val instruction = (parts - distPart).firstOrNull() ?: distRest.ifEmpty { return null }
@@ -51,14 +54,29 @@ object MapsNotificationParser {
     }
 
     /**
-     * A route just started: Maps posts "Head north on 2nd Cross Rd" with no distance yet (issue #4). Taken as a straight
-     * step of 0 m only when it says head / continue / straight and the notification also has an ETA or a turn icon, so
-     * other Maps notifications ("Location sharing") still return null.
+     * A step with no distance, taken as 0 m: a route just started ("Head north on 2nd Cross Rd", issue #4), or the turn
+     * is here ("Turn right onto MG Road" in the title, no text, "Arrive 12:45 pm", issue #81). Only when a field names a
+     * direction and the notification also has an ETA or a turn icon, so other Maps notifications ("Location sharing",
+     * "Rerouting...") still return null.
      */
-    private fun departure(parts: List<String>, sub: String?, icon: Maneuver?, etaSeconds: Long, left: Int): NavStep? {
-        val instruction = parts.firstOrNull { explicitStraight.containsMatchIn(it) } ?: return null
-        if (icon == null && (sub == null || !minutes.containsMatchIn(sub))) return null
-        return NavStep(0, etaSeconds, left, Maneuver.STRAIGHT, instruction)
+    private fun withoutDistance(parts: List<String>, sub: String?, icon: Maneuver?, etaSeconds: Long, left: Int): NavStep? {
+        val instruction = parts.firstOrNull { explicitStraight.containsMatchIn(it) || maneuverOf(it) != Maneuver.STRAIGHT } ?: return null
+        if (icon == null && etaSeconds == 0L && (sub == null || !minutes.containsMatchIn(sub))) return null
+        return NavStep(0, etaSeconds, left, icon ?: maneuverOf(instruction), instruction)
+    }
+
+    /** Seconds from [now] to an arrival clock time ("Arrive 12:45 pm", "Arrive 14:05"); the next day if already past. */
+    private fun arrivalSeconds(sub: String, now: LocalTime): Long? {
+        val m = clock.find(sub) ?: return null
+        var hour = m.groupValues[1].toInt()
+        val minute = m.groupValues[2].toInt()
+        when (m.groupValues[3].lowercase()) {
+            "a" -> if (hour == 12) hour = 0
+            "p" -> if (hour < 12) hour += 12
+        }
+        if (hour > 23 || minute > 59) return null
+        val secs = Duration.between(now.withSecond(0).withNano(0), LocalTime.of(hour, minute)).seconds
+        return if (secs < 0) secs + 86_400 else secs
     }
 
     fun maneuverOf(instruction: String): Maneuver {
@@ -66,7 +84,7 @@ object MapsNotificationParser {
         return when {
             "u-turn" in s || "u turn" in s || "turn around" in s -> Maneuver.U_TURN
             "roundabout" in s -> Maneuver.ROUNDABOUT
-            "arrive" in s || "destination" in s -> Maneuver.DESTINATION
+            "arriv" in s || "destination" in s -> Maneuver.DESTINATION
             "sharp left" in s -> Maneuver.SHARP_LEFT
             "sharp right" in s -> Maneuver.SHARP_RIGHT
             "bear left" in s -> Maneuver.SLIGHT_LEFT

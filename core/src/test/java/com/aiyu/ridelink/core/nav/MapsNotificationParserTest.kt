@@ -4,6 +4,7 @@ import com.aiyu.ridelink.core.protocol.Maneuver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.time.LocalTime
 
 class MapsNotificationParserTest {
     @Test fun distanceInTitle() {
@@ -92,5 +93,24 @@ class MapsNotificationParserTest {
         assertEquals(4_500, s.distanceLeftM)
         assertEquals("Head north on 2nd Cross Rd", s.instruction)
         assertNull(MapsNotificationParser.parse("Head north on 2nd Cross Rd", null, null))
+    }
+
+    @Test fun turnNowWithArrivalTime() {
+        // Issue #81: the turn in the title, no text, only an arrival clock time.
+        val noon = LocalTime.of(12, 37, 50)
+        val s = MapsNotificationParser.parse("Turn right onto MG Road", null, "Arrive 12:45 pm", now = noon)!!
+        assertEquals(0, s.distanceToTurnM)
+        assertEquals(Maneuver.RIGHT, s.maneuver)
+        assertEquals(8 * 60L, s.etaSeconds)
+        assertEquals(Maneuver.LEFT, MapsNotificationParser.parse("Turn left toward Ring Rd", null, "Arrive 1:05 pm", now = noon)!!.maneuver)
+        assertEquals(Maneuver.DESTINATION, MapsNotificationParser.parse("Arriving", "at Home", null, Maneuver.DESTINATION, noon)!!.maneuver)
+        // Past midnight, 24-hour clocks, and the arrival time next to a distance.
+        assertEquals(10 * 60L, MapsNotificationParser.parse("Turn left", null, "Arrive 12:05 am", now = LocalTime.of(23, 55))!!.etaSeconds)
+        assertEquals(30 * 60L, MapsNotificationParser.parse("300 m", "Turn left", "Arrive 14:30", now = LocalTime.of(14, 0))!!.etaSeconds)
+        // Not navigation steps.
+        assertNull(MapsNotificationParser.parse("Rerouting...", null, "Arrive ", now = noon))
+        assertNull(MapsNotificationParser.parse("Starting navigation…", null, null, now = noon))
+        assertNull(MapsNotificationParser.parse("MG Road", null, "Arrive 12:45 pm", now = noon))
+        assertNull(MapsNotificationParser.parse("Turn right onto MG Road", null, null, now = noon))
     }
 }
