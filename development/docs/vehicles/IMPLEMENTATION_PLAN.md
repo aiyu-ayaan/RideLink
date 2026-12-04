@@ -67,7 +67,7 @@ Docs: RAIDER.md.
 1. `ClusterModel.RAIDER` (vehicle 29, family `N360`), capabilities: music (TFT), weather (TFT), social counts, SMS
    sender, gear, range, location, birthday.
 2. Firmware-date crypto: parse the BLE name (chars 5 and 6), store `legacyCrypto: Boolean` on the session; TX / RX
-   XOR 0xED on data frames when the firmware is before 2023; music frames always XOR 0xED; nav frames always plain.
+   data frames plain (the stock firmware-date XOR never triggers, #81); music frames always XOR 0xED; nav frames always plain.
    Unit-test the name parser (`"TVS??B?…"` → plain, `"TVS??A?…"` → XOR, short names → XOR).
 3. `ClusterProtocol`: Raider status frame (RAIDER.md table, battery 0..4); custom line 1 with two parameter bytes;
    artist DID `0x65`; reuse the SmartXonnect nav frame with reroute code 0xFF and the unified Raider pictogram table;

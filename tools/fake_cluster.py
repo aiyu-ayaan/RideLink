@@ -53,8 +53,8 @@ TEXT_DIDS = {
 # (phone -> display key, display -> phone key) per --model; PROTOCOL.md "Frame obfuscation".
 XOR_KEYS = {
     "plain": (None, None), "u716": (0xEB, None), "u577p": (0xEA, 0xEA),
-    # Raider: firmware 2023+ plain, older 0xED both ways; music always 0xED and navigation always plain (tx_key).
-    "raider": (None, None), "raider-legacy": (0xED, 0xED),
+    # Raider: data plain both ways (stock firmware-date XOR never triggers, #81); music always 0xED (tx_key).
+    "raider": (None, None),
     "apache-ea": (0xEA, 0xEA), "apache-eb": (0xEB, 0xEB), "apache-n597": (0xEA, None), "ronin": (0xEB, 0xEB),
     "iqube-eb": (0xEB, None),
 }
@@ -308,8 +308,8 @@ def main():
     ap.add_argument("--adapter", default="hci0")
     ap.add_argument("--name", default="TVSBT01", help="must contain 'TVS' and not 'HUD'; keep short")
     ap.add_argument("--model", choices=sorted(XOR_KEYS), default="plain",
-                    help="frame XOR to emulate: u716 (phone->display 0xEB), u577p (0xEA both ways), raider (2023+ "
-                         "firmware), raider-legacy (0xED), apache-ea / apache-eb / apache-n597, ronin, iqube-eb")
+                    help="frame XOR to emulate: u716 (phone->display 0xEB), u577p (0xEA both ways), raider, "
+                         "apache-ea / apache-eb / apache-n597, ronin, iqube-eb")
     args = ap.parse_args()
     global MODEL
     MODEL = args.model

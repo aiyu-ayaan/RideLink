@@ -43,13 +43,12 @@ Requested in issue #19. Byte indexes 0-based. Labels: Observed / Inferred / Unkn
 ### Encryption rule (Observed: `Utils.updateCheckSumEncryption`, `N360DataSenderToCluster.writeData`, `writeMusicData`, `N360HelperService` RX decrypt)
 
 The cluster's BLE name carries its firmware date: character 5 is the year letter (`B` = 2023, `C` = 2024 …
-`S` = 2040; anything else, including `A`, maps to year 1) and character 6 the month letter (`B` = 2 … `L` = 12,
-default 1). `updateCheckSumEncryption()` is true when year ≥ 2022 and month ≥ 1, which in practice means **year
-letter B or later (2023+ firmware)**.
+`Z` = 2047; **anything else returns 2022**) and character 6 the month letter (`B` = 2 … `L` = 12, default 1).
+`updateCheckSumEncryption()` is `year >= 2022 && month >= 1`, so it is **always true** and stock never XORs data
+frames. Road test (issue #81): a 2025 Raider 125 iGO named `TVS2020810` sends and expects plain frames; RideLink
+1.2.1 read character 5 (`2`) as pre-2023 firmware and XORed everything with 0xED.
 
-- Firmware 2023 or later: data frames go **plain**; incoming frames are plain.
-- Older firmware (year letter `A` or unknown): every data frame is XORed with **0xED** on bytes `2 .. n-2`, and
-  incoming frames are decrypted the same way.
+- Data frames: **plain** both ways, whatever the name.
 - Music frames (`5B 62`, `5B 65`, `5B 60`, volume) are **always** XORed with 0xED (`writeMusicData`), whatever the
   firmware.
 - Navigation frames go plain, without checksum, through `BaseConnectHelperService.writeNavigationData`

@@ -1003,12 +1003,6 @@ class ClusterController @Inject constructor(
 
     private suspend fun textLine1(text: String) = ClusterProtocol.customLine1(text, model(settings.current()))
 
-    /**
-     * Raider firmware before 2023 XORs its data frames; read from the BLE name when the link comes up
-     * ([FrameCrypto.raiderLegacyFirmware]). Only used for Raider models.
-     */
-    @Volatile private var legacyFirmware = false
-
     /** A Raider with the LCD cluster (5A 11 [9] = 0xE3): no weather or music, pop-ups 4 times (RAIDER.md). */
     private val raiderLcd get() = picked?.family == ClusterFamily.N360 && _telemetry.value.vehicleModel == RAIDER_LCD_CODE
 
@@ -1025,7 +1019,7 @@ class ClusterController @Inject constructor(
             return SppProtocol.translate(frame).fold(true) { ok, line -> link.send(line).also { log(line, it) } && ok }
         }
         // Auto (no pick) never transforms: detect() cannot tell the XORing Ntorq models apart.
-        val wire = picked?.let { FrameCrypto.encode(it, frame, legacyFirmware) } ?: frame
+        val wire = picked?.let { FrameCrypto.encode(it, frame) } ?: frame
         return link.send(wire).also { log(frame, it, wire = wire) }
     }
 
@@ -1144,10 +1138,6 @@ class ClusterController @Inject constructor(
             var wasReady = false
             link.state.collect { st ->
                 val ready = st is LinkState.Ready
-                if (st is LinkState.Ready && model(settings.current()).family == ClusterFamily.N360) {
-                    legacyFirmware = FrameCrypto.raiderLegacyFirmware(st.name ?: settings.current().deviceName)
-                    note("Raider firmware ${if (legacyFirmware) "before 2023: frames XOR 0xED" else "2023 or later: plain frames"} (name ${st.name})")
-                }
                 // A drop while the wheels still turn is a lost signal, not parking.
                 if (wasReady && !ready && (_telemetry.value.speedKmh ?: 0) == 0) {
                     weatherRepo.location(precise = true)?.let { settings.setParked(it.latitude, it.longitude, System.currentTimeMillis(), settings.current().deviceAddress) }
@@ -1159,7 +1149,7 @@ class ClusterController @Inject constructor(
         scope.launch {
             link.incoming.collect { raw ->
                 // XOR leaves bytes 0 and 1 plain, so detect() below reads either; everything else needs the plain frame.
-                val frame = picked?.let { FrameCrypto.decode(it, raw, legacyFirmware) } ?: raw
+                val frame = picked?.let { FrameCrypto.decode(it, raw) } ?: raw
                 log(frame, ok = true, rx = true, wire = raw)
                 // shortcut: SPP display messages are only logged; their value layout is not read yet (NTORQ.md).
                 if (picked?.family == ClusterFamily.SPP) return@collect

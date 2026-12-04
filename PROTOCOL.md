@@ -472,9 +472,10 @@ Apache sends `5A 16` / `5A 29` and the Raider `5A 6B` too (development/docs/vehi
 ## Raider 125 (vehicle 29, `N360DataSenderToCluster`, `N360ClusterDataReceiver`, `RaiderFrameIdentifier`)
 Full research: development/docs/vehicles/RAIDER.md. Picked by hand (Settings -> Scooter -> Raider 125).
 
-- Frame XOR (`FrameCrypto.encode`): BLE name character 5 (0-based, `Utils.updateCheckSumEncryption`:
-  `substring(5, 6)`) is the firmware year letter, `B` = 2023 … `S` = 2040. Older firmware (or a name under
-  7 characters) XORs every data frame with **0xED** both ways (`N360EncryptDecryptDataUtils`). Music frames
+- Frame XOR (`FrameCrypto.encode`): data frames go plain both ways. `writeData` and the `N360HelperService` RX
+  path XOR with 0xED (`N360EncryptDecryptDataUtils`) only when `Utils.updateCheckSumEncryption()` is false, and
+  it never is: `yearOfSoftwareUpdate` returns 2022 for any character that is not `B`..`Z`, and the check is
+  `year >= 2022 && month >= 1`. Road-tested on a 2025 Raider named `TVS2020810` (issue #81). Music frames
   (`5B 62`, `5B 65`, `5B 60`) are always 0xED (`writeMusicData`); navigation `5A 4E` / `5B 4F` always plain
   (`BaseConnectHelperService.writeNavigationData`).
 - Status `5B 4A` (`sendMobileData`): `netBatt overspeed temp 02 hour12 min sec ampm(PM 1) missed netType d m yy

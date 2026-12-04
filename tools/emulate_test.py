@@ -67,11 +67,11 @@ for model, (tx, rx) in sorted(XOR_KEYS.items()):
     # Display -> phone: the display XORs with rx, the app decodes with the same key before parsing.
     check(xor(xor(TELEMETRY, rx), rx) == TELEMETRY, f"{model}: app reads display frames")
 
-# Raider (FrameCrypto.encode): navigation always plain, music always 0xED, data 0xED only on pre-2023 firmware.
+# Raider (FrameCrypto.encode): navigation and data plain, music always 0xED.
 SONG = H("5b62" + "536f6e67" + "00" * 12 + "00ff")
-check(tx_key("raider", NAV_PREMIUM) is None and tx_key("raider-legacy", NAV_PREMIUM) is None, "raider: navigation plain")
-check(tx_key("raider", SONG) == 0xED and tx_key("raider-legacy", SONG) == 0xED, "raider: music always 0xED")
-check(tx_key("raider", RIDER) is None and tx_key("raider-legacy", RIDER) == 0xED, "raider: data 0xED only on old firmware")
+check(tx_key("raider", NAV_PREMIUM) is None, "raider: navigation plain")
+check(tx_key("raider", SONG) == 0xED, "raider: music always 0xED")
+check(tx_key("raider", RIDER) is None, "raider: data plain")
 # Checksum helper matches ClusterProtocolTest.checksumMatchesStockAddChecksum (social counts vector).
 check(checksum_ok(H("5b9c2a3309" + "00" * 13 + "a2ff")), "checksum helper accepts the stock vector")
 check(not checksum_ok(H("5b9c2a3309" + "00" * 13 + "a3ff")), "checksum helper rejects a wrong byte")

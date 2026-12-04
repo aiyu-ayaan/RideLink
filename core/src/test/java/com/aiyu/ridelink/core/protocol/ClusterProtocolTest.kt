@@ -432,24 +432,17 @@ class ClusterProtocolTest {
         assertEquals("5b 5d 05 01 2c 4c 69 67 68 74 20 72 61 69 6e 20 20 20 20 ff", hex(f))
     }
 
-    @Test fun raiderFirmwareLetterPicksTheXor() {
-        assertEquals(false, FrameCrypto.raiderLegacyFirmware("TVSRDB1"))
-        assertEquals(false, FrameCrypto.raiderLegacyFirmware("TVSRDSL9"))
-        assertEquals(true, FrameCrypto.raiderLegacyFirmware("TVSRDA1"))
-        assertEquals(true, FrameCrypto.raiderLegacyFirmware("TVS"))
-        assertEquals(true, FrameCrypto.raiderLegacyFirmware(null))
-    }
-
     @Test fun raiderFramesXorByKind() {
         val st = ClusterProtocol.status(ClusterModel.RAIDER, status)
         val nav = ClusterProtocol.navigation(ClusterModel.RAIDER, ClusterProtocol.NavStep(300, 600, 70_000, Maneuver.RIGHT, ""))
         val song = ClusterProtocol.song("Song")
         val r = ClusterModel.RAIDER
         assertTrue(FrameCrypto.encode(r, st) === st)
-        assertEquals(hex(FrameCrypto.xor(st, 0xED)), hex(FrameCrypto.encode(r, st, legacyFirmware = true)))
-        nav.forEach { assertTrue(FrameCrypto.encode(r, it, legacyFirmware = true) === it) }
+        nav.forEach { assertTrue(FrameCrypto.encode(r, it) === it) }
         assertEquals(hex(FrameCrypto.xor(song, 0xED)), hex(FrameCrypto.encode(r, song)))
-        assertEquals(hex(st), hex(FrameCrypto.decode(r, FrameCrypto.encode(r, st, true), true)))
+        // A 2025 Raider (BLE name TVS2020810) sends plain frames (issue #81): 5A 10 speed 0, odometer 10191.0 km.
+        val rx = byteArrayOf(0x5A, 0x10, 0x00, 0x01, 0x8E.toByte(), 0x16, 0x14)
+        assertTrue(FrameCrypto.decode(r, rx) === rx)
     }
 
     @Test fun raiderPickIsNeverOverriddenByDetection() {
