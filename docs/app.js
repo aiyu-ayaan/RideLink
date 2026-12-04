@@ -18,19 +18,19 @@
   let currentThemeMode = "system";
 
   let releaseMeta = {
-    version: "1.2.1",
-    tag: "v1.2.1",
-    apkSizeMb: "5.6 MB",
-    releaseUrl: "https://github.com/aiyu-ayaan/RideLink/releases/tag/v1.2.1",
+    version: "1.2.2",
+    tag: "v1.2.2",
+    apkSizeMb: "5.9 MB",
+    releaseUrl: "https://github.com/aiyu-ayaan/RideLink/releases/tag/v1.2.2",
     downloadUrl: "https://github.com/aiyu-ayaan/RideLink/releases/latest/download/RideLink.apk"
   };
   let currentLang = "en";
 
   function formatWithRelease(str) {
     return str
-      .replaceAll("v1.2.1", releaseMeta.tag)
-      .replaceAll("1.2.1", releaseMeta.version)
-      .replaceAll("5.6 MB", releaseMeta.apkSizeMb);
+      .replaceAll("v1.2.2", releaseMeta.tag)
+      .replaceAll("1.2.2", releaseMeta.version)
+      .replaceAll("5.9 MB", releaseMeta.apkSizeMb);
   }
 
   function applyReleaseLinks() {
