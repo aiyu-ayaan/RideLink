@@ -50,7 +50,9 @@ class GarageStore @Inject constructor(@ApplicationContext context: Context, sett
         val values = ContentValues().apply {
             put("address", bike.address); put("name", bike.name); put("model", bike.model?.name)
         }
-        db.writableDatabase.insertWithOnConflict(T_BIKES, null, values, SQLiteDatabase.CONFLICT_REPLACE)
+        val w = db.writableDatabase
+        // Update in place: replacing the row would reset `added` (list order) and drop `display_code`.
+        if (w.update(T_BIKES, values, "address = ?", arrayOf(bike.address)) == 0) w.insert(T_BIKES, null, values)
         reload()
     }
 

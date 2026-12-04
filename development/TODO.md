@@ -89,6 +89,7 @@
 - [ ] Raider road test on v1.2.1: plain frames whatever the BLE name, Maps turns without a distance + Arrive ETA, Disconnect notification; verify on the bike (#81)
 - [ ] Rename a saved scooter (Settings -> Scooter); verify on a phone (#82)
 - [ ] Floating pill shrinks and hides its label on scroll; verify on a phone (#83)
+- [ ] App start no longer rebuilds the active scooter's saved row (order, display code); push to close (#84)
 - [ ] Research gaps that need a rider log: Raider trip A/B DID and call-status values (#45), Ronin RX check (dispatch read from U368DataParser; needs a Ronin log) (#54), iQube speed / odometer (#60)
 - [ ] Collect `5A 11` [9] model codes from rider logs (only 0xE3 = Raider LCD is known) (#38)
 - [ ] NTORQ 150: not in 8.13.2; needs a newer TVS Connect APK (#25)
