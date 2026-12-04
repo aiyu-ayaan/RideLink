@@ -1,22 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">RideLink</string>
-
-    <!-- Service notification -->
     <string name="channel_ride">রাইড সেশন</string>
     <string name="status_connecting">আপনার স্কুটারের সাথে সংযোগ করা হচ্ছে…</string>
     <string name="status_waiting">স্কুটারের জন্য অপেক্ষা করা হচ্ছে। ইগনিশন চালু করুন।</string>
     <string name="status_connected">%1$s-এর সাথে সংযুক্ত</string>
     <string name="status_idle">সংযুক্ত নয়</string>
     <string name="action_end_ride">সংযোগ বিচ্ছিন্ন করুন</string>
-
-    <!-- Navigation bar -->
     <string name="tab_ride">রাইড</string>
     <string name="tab_analytics">বিশ্লেষণ</string>
     <string name="tab_forwarding">সেটিংস</string>
     <string name="tab_console">কনসোল</string>
-
-    <!-- Ride screen -->
     <string name="hero_no_scooter">কোনো স্কুটার পেয়ার করা নেই</string>
     <string name="hero_ready">সংযুক্ত</string>
     <string name="hero_connecting">খোঁজা হচ্ছে</string>
@@ -27,6 +21,15 @@
     <string name="pair_scooter">স্কুটার পেয়ার করুন</string>
     <string name="pair_title">আপনার স্কুটার পেয়ার করুন</string>
     <string name="pair_hint">স্কুটারের ইগনিশন চালু করুন এবং ফোন কাছাকাছি রাখুন। স্কুটার ডিসপ্লে TVS দিয়ে শুরু হওয়া নামে দেখা যায়।</string>
+    <string name="stuck_title">স্কুটার অন আছে তবুও খুঁজছে?</string>
+    <string name="stuck_body">ইগনিশন অন থাকা সত্ত্বেও যদি কখনো সংযোগ না হয়, তাহলে ডিসপ্লে পেয়ারিং মোডে নাও থাকতে পারে। ব্লুটুথ আইকন ব্লিঙ্ক না করা পর্যন্ত MODE বোতাম চেপে ধরে রাখুন, তারপর আবার পেয়ার করুন।</string>
+    <string name="stuck_action">কীভাবে করতে হয় দেখান</string>
+    <string name="pair_guide_title">ডিসপ্লেটি পেয়ারিং মোডে রাখুন</string>
+    <string name="pair_guide_step1">ইগনিশন চাবি অন করুন। ইঞ্জিন স্টার্ট করার প্রয়োজন নেই।</string>
+    <string name="pair_guide_step2">হ্যান্ডেলবারের MODE বোতামটি কয়েক সেকেন্ড চেপে ধরে রাখুন, যতক্ষণ না ডিসপ্লেতে ব্লুটুথ আইকন ব্লিঙ্ক করে।</string>
+    <string name="pair_guide_step3">আপনার স্কুটারটি নিচে TVS দিয়ে শুরু হওয়া নামে দেখা যাবে। পেয়ার করতে ট্যাপ করুন। আগে পেয়ার করেছিলেন? প্রথমে সেটিংস → স্কুটার থেকে সরিয়ে দিন।</string>
+    <string name="pair_guide_mode">MODE</string>
+    <string name="pair_guide_animation">অ্যানিমেশন: একটি আঙুল MODE বোতাম চেপে ধরে রাখে, তারপর স্কুটারের ডিসপ্লেতে ব্লুটুথ আইকন ব্লিঙ্ক করে</string>
     <string name="pair_scanning">স্ক্যান করা হচ্ছে…</string>
     <string name="pair_none">এখনও কিছু পাওয়া যায়নি</string>
     <string name="pair_rescan">আবার স্ক্যান করুন</string>
@@ -112,8 +115,6 @@
     <string name="parked_open">Maps-এ খুলুন</string>
     <string name="perm_battery_title">RideLink চালু রাখুন</string>
     <string name="perm_battery_body">স্ক্রিন বন্ধ থাকা অবস্থায়ও ডিসপ্লে যেন সময়, সিগন্যাল, বাঁক এবং কল পেতে থাকে, তার জন্য RideLink-এর ব্যাটারি অপ্টিমাইজেশন বন্ধ করুন। OPPO, realme, OnePlus, vivo এবং Xiaomi ফোনে ফোনের নিজস্ব অ্যাপ সেটিংসেও RideLink-কে ব্যাকগ্রাউন্ডে চলার অনুমতি দিন।</string>
-
-    <!-- Settings screen -->
     <string name="settings_scooter">স্কুটার</string>
     <string name="settings_model">মডেল</string>
     <string name="settings_model_hint">নির্বাচিত স্কুটারের জন্য। বার্তার ফরম্যাট নির্বাচন করে। ডিসপ্লে ভুল তথ্য না দেখালে অটো-তে রাখুন।</string>
@@ -159,6 +160,9 @@
     <string name="settings_vehicle_hint">RPM, ব্যাটারি, ইঞ্জিনের তাপমাত্রা, সার্ভিস রিমাইন্ডার এবং ইঞ্জিন লাইট। কাঁচা মান।</string>
     <string name="model_reported">ডিসপ্লে মডেল কোড %1$d (0x%1$02X), সফটওয়্যার %2$d রিপোর্ট করছে</string>
     <string name="settings_add_scooter">স্কুটার যোগ করুন</string>
+    <string name="settings_fuel_gauge">জ্বালানি গজের বার</string>
+    <string name="settings_fuel_gauge_hint">আপনার ডিসপ্লের জ্বালানি গজে কয়টি বার আছে, যাতে অ্যাপটিও একই সংখ্যা দেখায়। অটো এই মডেলের TVS ম্যানুয়াল ব্যবহার করে।</string>
+    <string name="settings_fuel_gauge_auto">অটো (%1$d)</string>
     <string name="settings_bike_active">নির্বাচিত · %1$s</string>
     <string name="settings_remove_scooter">%1$s সরান</string>
     <string name="model_smartxonnect">Ntorq 125 SmartXonnect LCD (Race XP, Marvel)</string>
@@ -169,8 +173,6 @@
     <string name="model_n251">Ntorq 125 Standard, 2025+ (N251)</string>
     <string name="model_u458">Ntorq 125 Race, 2025+ (U458)</string>
     <string name="model_u377">Ntorq 125 Super Squad, 2025+ (U377)</string>
-
-    <!-- Console screen -->
     <string name="console_text_label">ডিসপ্লে লাইন 1-এর জন্য লেখা</string>
     <string name="console_send">পাঠান</string>
     <string name="console_test_turn">পরীক্ষামূলক বাঁক পাঠান</string>
@@ -187,8 +189,6 @@
     <string name="console_failed">পৌঁছায়নি</string>
     <string name="console_delivered">পৌঁছেছে</string>
     <string name="console_received">স্কুটার থেকে</string>
-
-    <!-- Analytics screen -->
     <string name="analytics_more">আরও বিকল্প</string>
     <string name="analytics_export">রাইড এক্সপোর্ট করুন (CSV)</string>
     <string name="analytics_add_samples">নমুনা রাইড দেখান</string>
@@ -196,6 +196,7 @@
     <string name="analytics_sample">নমুনা</string>
     <string name="analytics_recording">এই রাইডটি রেকর্ড হচ্ছে</string>
     <string name="analytics_empty_title">এখনও কোনো রাইড নেই</string>
+    <string name="analytics_empty_body">স্কুটার সংযুক্ত থাকা অবস্থায় রাইডগুলো নিজে থেকেই রেকর্ড হয়: প্রতি ৫ সেকেন্ডে ওডোমিটার থেকে দূরত্ব, গতি, মাইলেজ এবং জ্বালানি। আপনি ক্লাউড ব্যাকআপ চালু না করা পর্যন্ত এগুলো এই ফোনেই থাকে। এই স্ক্রিনটি দেখতে নমুনা রাইড লোড করুন; সেগুলোতে লেবেল থাকে এবং এক ট্যাপেই সরানো যায়।</string>
     <string name="period_today">আজ</string>
     <string name="period_week">সপ্তাহ</string>
     <string name="period_month">মাস</string>
@@ -261,11 +262,8 @@
     <string name="chart_ride_rpm">ইঞ্জিন RPM</string>
     <string name="chart_ride_range">বাকি রেঞ্জ</string>
     <string name="settings_record_rides">বিশ্লেষণের জন্য রাইড রেকর্ড করুন</string>
-
-    <!-- Navigation -->
+    <string name="settings_record_rides_hint">সংযুক্ত থাকা অবস্থায় প্রতি ৫ সেকেন্ডে দূরত্ব, গতি, মাইলেজ এবং জ্বালানি। এই ফোনে রাখা হয়, এবং চালু থাকলে আপনার ক্লাউড ব্যাকআপেও থাকে।</string>
     <string name="back">ফিরে যান</string>
-
-    <!-- Settings: about and developer options -->
     <string name="settings_about">সম্পর্কে</string>
     <string name="settings_updates_desc">নতুন RideLink সংস্করণ পরীক্ষা করুন</string>
     <string name="settings_about_desc">সংস্করণ, ডেভেলপার এবং ওপেন-সোর্স লাইসেন্স</string>
@@ -283,8 +281,6 @@
     <string name="settings_logs_exported">লগ এক্সপোর্ট হয়েছে</string>
     <string name="settings_clear_logs">সংরক্ষিত লগ মুছুন</string>
     <string name="settings_clear_logs_desc">এই ফোন থেকে লগ ফাইলগুলো সরিয়ে দেয়</string>
-
-    <!-- Updates -->
     <string name="update_title">আপডেট</string>
     <string name="update_subtitle">আপনি %1$s সংস্করণে আছেন</string>
     <string name="update_available">RideLink %1$s উপলব্ধ</string>
@@ -319,14 +315,13 @@
     <string name="update_err_start">ইনস্টলার শুরু করা যায়নি।</string>
     <string name="update_err_signature">এই APK-টি ইনস্টল করা অ্যাপের চেয়ে ভিন্ন কী দিয়ে স্বাক্ষরিত। প্রথমে RideLink আনইনস্টল করুন, তারপর GitHub থেকে ইনস্টল করুন।</string>
     <string name="update_err_install">ইনস্টল ব্যর্থ হয়েছে।</string>
-
-    <!-- About -->
     <string name="about_title">সম্পর্কে</string>
     <string name="about_tagline">আপনার স্কুটার ডিসপ্লে, অ্যাকাউন্ট ছাড়াই।</string>
     <string name="about_app">অ্যাপ</string>
     <string name="about_version">সংস্করণ %1$s (%2$d)</string>
     <string name="about_updates_desc">নতুন রিলিজ পরীক্ষা করুন</string>
     <string name="about_privacy">গোপনীয়তা</string>
+    <string name="about_privacy_desc">কোনো TVS অ্যাকাউন্ট বা সার্ভার নেই। ব্যক্তিগত ব্যাকআপের জন্য Google দিয়ে সাইন ইন না করা পর্যন্ত আপনার ডেটা এই ফোনেই থাকে। বেনামী ব্যবহারের পরিসংখ্যান (Firebase Analytics), কোনো রাইড ডেটা নয়।</string>
     <string name="about_disclaimer">অফিশিয়াল অ্যাপ নয়</string>
     <string name="about_disclaimer_desc">RideLink একটি ব্যক্তিগত প্রকল্প এবং TVS Motor Company-র সাথে যুক্ত বা অনুমোদিত নয়।</string>
     <string name="about_developer">ডেভেলপার</string>
@@ -342,7 +337,6 @@
     <string name="about_acknowledgements">কৃতজ্ঞতা স্বীকার</string>
     <string name="about_acknowledgements_desc">যে লাইব্রেরি ও ডেটার উপর RideLink নির্মিত</string>
     <string name="about_acknowledgements_subtitle">RideLink-এর পেছনের ওপেন-সোর্স লাইব্রেরি</string>
-    <!-- Settings home sections -->
     <string name="settings_group_ride">রাইড</string>
     <string name="settings_scooter_desc">সংরক্ষিত স্কুটার এবং ডিসপ্লে মডেল</string>
     <string name="settings_display_text_desc">ডিসপ্লেতে রাইডারের নাম এবং কাস্টম লাইন</string>
@@ -351,10 +345,18 @@
     <string name="settings_calls_section_desc">ডিসপ্লেতে কলার, স্কুটার বোতাম, স্বয়ংক্রিয় উত্তর, রাইড চেক-ইন</string>
     <string name="settings_in_app_desc">ভাষা, রাইডের তথ্য, যানবাহনের স্বাস্থ্য, রাইড রেকর্ডিং</string>
     <string name="settings_developer_desc">কনসোল, সংরক্ষিত লগ</string>
-    <!-- Caller shown on the display when the number is unknown -->
     <string name="call_unknown">আগত কল</string>
-    <!-- Ride detail page -->
     <string name="cancel">বাতিল</string>
+    <string name="panel_connection">স্কুটার সংযোগ</string>
+    <string name="panel_saved">সংরক্ষিত স্কুটার</string>
+    <string name="panel_no_scooter">আগে RideLink-এ স্কুটার পেয়ার করুন।</string>
+    <string name="panel_open">RideLink খুলুন</string>
+    <string name="panel_done">হয়ে গেছে</string>
+    <string name="panel_battery">ব্যাকগ্রাউন্ডে চলার অনুমতি দিন, যাতে স্কুটার নিজে থেকেই আবার সংযুক্ত হয়।</string>
+    <string name="panel_off">বন্ধ</string>
+    <string name="panel_waiting">অপেক্ষায়</string>
+    <string name="tile_add">কুইক সেটিংসে যোগ করুন</string>
+    <string name="tile_add_desc">নোটিফিকেশন প্যানেল থেকে সংযোগ বা সংযোগ বিচ্ছিন্ন করুন</string>
     <string name="unit_min">মি</string>
     <string name="detail_title">রাইড</string>
     <string name="detail_delete_title">এই রাইডটি মুছবেন?</string>
@@ -383,11 +385,23 @@
     <string name="chart_ride_economy">মাইলেজ</string>
     <string name="chart_ride_fuel">জ্বালানি গেজ</string>
     <string name="chart_ride_bands">প্রতিটি গতি ব্যান্ডে সময়</string>
+    <string name="chart_motion">চলমান ও থামা</string>
+    <string name="readout_motion_moving">চলমান %1$s থেকে %2$s · %3$s</string>
+    <string name="readout_motion_stopped">থামা %1$s থেকে %2$s · %3$s</string>
+    <string name="readout_motion_idle">সেই মুহূর্ত দেখতে স্ট্রিপ বা যেকোনো চার্ট স্পর্শ করুন</string>
+    <string name="chart_rpm_bands">প্রতিটি RPM ব্যান্ডে সময় (x1000)</string>
+    <string name="readout_rpm_band">%1$s হাজার RPM: %2$s</string>
+    <string name="chart_economy_speed">প্রতিটি গতিতে মাইলেজ</string>
+    <string name="readout_economy_speed">%1$s কিমি/ঘণ্টা: %2$s %3$s</string>
+    <string name="chart_each_ride">প্রতিটি রাইডের দূরত্ব</string>
+    <string name="chart_trend_mileage">রাইড প্রতি মাইলেজ</string>
+    <string name="chart_trend_speed">রাইড প্রতি গড় গতি</string>
+    <string name="chart_trend_desc">%1$s, সর্বোচ্চ %2$s %3$s।</string>
+    <string name="chart_open_ride">এই রাইড খুলুন</string>
+    <string name="chart_see_rides">এই রাইডগুলি দেখুন</string>
     <string name="readout_band">%1$s km/h: %2$s</string>
     <string name="readout_band_idle">প্রতিটি %1$s ব্যান্ডে কাটানো মিনিট। বারে ট্যাপ করুন।</string>
     <string name="ride_add_scooter">স্কুটার যোগ করুন</string>
-
-    <!-- Fuel and service -->
     <string name="care_title">জ্বালানি ও সার্ভিস</string>
     <string name="console_features">বৈশিষ্ট্য পরীক্ষা</string>
     <string name="console_test_refuel">জ্বালানি ভরা</string>
@@ -456,6 +470,9 @@
     <string name="care_reminders_hint">সংযুক্ত হলে, কী বাকি আছে তা ডিসপ্লেতে দেখায়; দিনে সর্বোচ্চ একবার নোটিফিকেশন।</string>
     <string name="channel_care">জ্বালানি ও সার্ভিস</string>
     <string name="channel_nearby">স্কুটার কাছাকাছি</string>
+    <string name="channel_backup">ক্লাউড ব্যাকআপ</string>
+    <string name="notify_backup_conflict_title">ব্যাকআপ বিরতিতে আছে</string>
+    <string name="notify_backup_conflict_body">আপনার ক্লাউড ব্যাকআপ অন্য ফোন বা ইনস্টলে পরিবর্তিত হয়েছে। আবার ব্যাকআপ শুরু করতে এগুলো কীভাবে একত্র করবেন তা বেছে নিন।</string>
     <string name="notify_nearby_title">স্কুটার কাছাকাছি</string>
     <string name="notify_nearby_body">সংযুক্ত করতে ট্যাপ করুন। নিজে থেকেই সংযুক্ত হতে RideLink-এর জন্য ব্যাটারি অপ্টিমাইজেশন বন্ধ করুন।</string>
     <string name="notify_refuel_title">জ্বালানি স্টপ যোগ করা হয়েছে</string>
@@ -466,12 +483,8 @@
     <string name="notify_low_fuel_action">পেট্রোল পাম্প খুঁজুন</string>
     <string name="notify_fuel_query">petrol pump</string>
     <string name="notify_due_title">স্কুটারের যত্ন বাকি</string>
-
-    <!-- Parked location -->
     <string name="parked_when_precise">%1$s</string>
     <string name="parked_precise">সঠিক অবস্থান ব্যবহার করুন</string>
-
-    <!-- Messages while riding -->
     <string name="settings_messages">বার্তা</string>
     <string name="settings_chat_reply">WhatsApp-এ স্বয়ংক্রিয় উত্তর</string>
     <string name="settings_chat_reply_hint">রাইড করার সময়, আপনার রাইডিং বার্তা দিয়ে এক-থেকে-এক চ্যাটের উত্তর দেয়, প্রতি রাইডে প্রতি চ্যাটে একবার। গ্রুপ বাদ দেওয়া হয়। উত্তর দিলে চ্যাট পঠিত হিসেবে চিহ্নিত হয়।</string>
@@ -482,7 +495,6 @@
     <string name="settings_check_in_perm">SMS এবং সঠিক অবস্থান অনুমতি প্রয়োজন। আবার জিজ্ঞাসা করতে সুইচ বন্ধ করে চালু করুন।</string>
     <string name="settings_riding_message">রাইডিং বার্তা</string>
     <string name="settings_riding_message_hint">SMS দিয়ে প্রত্যাখ্যান, মিসড-কল উত্তর এবং WhatsApp উত্তরের জন্য ব্যবহৃত হয়</string>
-    <!-- Ride history -->
     <string name="history_title">রাইড ইতিহাস</string>
     <string name="recent_rides">সাম্প্রতিক রাইড</string>
     <string name="see_all_rides">সব রাইড দেখুন</string>
@@ -515,38 +527,129 @@
     <string name="filter_apply">রাইড দেখান</string>
     <string name="history_empty">এই ফিল্টারগুলোর সাথে কোনো রাইড মেলে না।</string>
     <string name="history_clear_filters">ফিল্টার মুছুন</string>
-
-    <!-- Language & duration units -->
     <string name="settings_language">ভাষা</string>
     <string name="settings_language_system">সিস্টেম ডিফল্ট</string>
     <string name="settings_language_dialog_title">ভাষা নির্বাচন করুন</string>
     <string name="duration_hours_minutes">%1$d ঘ %2$d মি</string>
     <string name="duration_minutes">%1$d মি</string>
     <string name="duration_seconds">%1$d সে</string>
-    <string name="panel_connection">স্কুটার সংযোগ</string>
-    <string name="panel_saved">সংরক্ষিত স্কুটার</string>
-    <string name="panel_no_scooter">আগে RideLink-এ স্কুটার পেয়ার করুন।</string>
-    <string name="panel_open">RideLink খুলুন</string>
-    <string name="panel_done">হয়ে গেছে</string>
-    <string name="panel_battery">ব্যাকগ্রাউন্ডে চলার অনুমতি দিন, যাতে স্কুটার নিজে থেকেই আবার সংযুক্ত হয়।</string>
-    <string name="panel_off">বন্ধ</string>
-    <string name="panel_waiting">অপেক্ষায়</string>
-    <string name="tile_add">কুইক সেটিংসে যোগ করুন</string>
-    <string name="tile_add_desc">নোটিফিকেশন প্যানেল থেকে সংযোগ বা সংযোগ বিচ্ছিন্ন করুন</string>
-    <string name="chart_motion">চলমান ও থামা</string>
-    <string name="readout_motion_moving">চলমান %1$s থেকে %2$s · %3$s</string>
-    <string name="readout_motion_stopped">থামা %1$s থেকে %2$s · %3$s</string>
-    <string name="readout_motion_idle">সেই মুহূর্ত দেখতে স্ট্রিপ বা যেকোনো চার্ট স্পর্শ করুন</string>
-    <string name="chart_rpm_bands">প্রতিটি RPM ব্যান্ডে সময় (x1000)</string>
-    <string name="readout_rpm_band">%1$s হাজার RPM: %2$s</string>
-    <string name="chart_economy_speed">প্রতিটি গতিতে মাইলেজ</string>
-    <string name="readout_economy_speed">%1$s কিমি/ঘণ্টা: %2$s %3$s</string>
-    <string name="chart_each_ride">প্রতিটি রাইডের দূরত্ব</string>
-    <string name="chart_trend_mileage">রাইড প্রতি মাইলেজ</string>
-    <string name="chart_trend_speed">রাইড প্রতি গড় গতি</string>
-    <string name="chart_trend_desc">%1$s, সর্বোচ্চ %2$s %3$s।</string>
-    <string name="chart_open_ride">এই রাইড খুলুন</string>
-    <string name="chart_see_rides">এই রাইডগুলি দেখুন</string>
+    <string name="welcome_title">আপনার রাইডগুলো সুরক্ষিত রাখুন</string>
+    <string name="welcome_body">আপনার রাইড, জ্বালানি লগ এবং সার্ভিস ইতিহাস ব্যাকআপ করতে এবং নতুন ফোনে নিয়ে যেতে Google দিয়ে সাইন ইন করুন।</string>
+    <string name="welcome_point_backup">রাইড এবং যত্নের লগ ব্যাকআপ করুন</string>
+    <string name="welcome_point_restore">নতুন ফোনে সবকিছু পুনরুদ্ধার করুন</string>
+    <string name="welcome_point_private">আপনার Google অ্যাকাউন্টে ব্যক্তিগতভাবে সংরক্ষিত</string>
+    <string name="welcome_skip">আপাতত এড়িয়ে যান</string>
+    <string name="welcome_later">আপনি যেকোনো সময় সেটিংস থেকে সাইন ইন করতে পারেন।</string>
+    <string name="welcome_hi">হাই, %1$s</string>
+    <string name="welcome_hi_plain">আপনি সাইন ইন করেছেন</string>
+    <string name="welcome_signed_in_as">%1$s হিসেবে সাইন ইন করা হয়েছে</string>
+    <string name="welcome_start">রাইডিং শুরু করুন</string>
+    <string name="account_continue_google">Google দিয়ে চালিয়ে যান</string>
+    <string name="account_switch">অন্য অ্যাকাউন্ট ব্যবহার করুন</string>
+    <string name="account_err_no_account">এই ফোনে কোনো Google অ্যাকাউন্ট নেই। Android সেটিংসে একটি যোগ করুন, তারপর আবার চেষ্টা করুন।</string>
+    <string name="account_err_failed">সাইন ইন করা যায়নি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
+    <string name="account_photo_desc">%1$s-এর প্রোফাইল ছবি</string>
+    <string name="account_sign_out">সাইন আউট করুন</string>
+    <string name="account_sign_out_desc">আপনার রাইড এবং সেটিংস এই ফোনেই থাকবে</string>
+    <string name="settings_account">Google অ্যাকাউন্ট</string>
+    <string name="settings_account_desc">ঐচ্ছিক। শুধুমাত্র আপনার ডেটা ব্যাকআপ করতে ব্যবহৃত হয়</string>
+    <string name="settings_account_signed_out">আপনার ডেটা ব্যাকআপ করতে সাইন ইন করুন</string>
+    <string name="backup_title">ব্যাকআপ</string>
+    <string name="backup_row_desc">রাইড, জ্বালানি লগ, যত্ন, স্কুটার এবং সেটিংস</string>
+    <string name="backup_row_last">সর্বশেষ ব্যাকআপ %1$s</string>
+    <string name="backup_row_never">এখনো ব্যাকআপ করা হয়নি</string>
+    <string name="backup_row_action">কী রাখবেন তা বেছে নিন</string>
+    <string name="backup_signed_out_title">ব্যাকআপ করতে সাইন ইন করুন</string>
+    <string name="backup_signed_out_body">আপনার রাইড, জ্বালানি লগ, যত্নের রেকর্ড, স্কুটার এবং সেটিংস আপনার Google অ্যাকাউন্টে কপি করা হয়, যাতে নতুন ফোনে সেগুলো ফিরে পাওয়া যায়।</string>
+    <string name="backup_unavailable">এই বিল্ডে ক্লাউড ব্যাকআপ সেট আপ করা নেই।</string>
+    <string name="backup_state_done">ব্যাকআপ করা হয়েছে</string>
+    <string name="backup_state_never">এখনো ব্যাকআপ করা হয়নি</string>
+    <string name="backup_state_waiting">নেটওয়ার্কের জন্য অপেক্ষা করা হচ্ছে</string>
+    <string name="backup_state_conflict">কী রাখবেন তা বেছে নিন</string>
+    <string name="backup_state_failed">সর্বশেষ ব্যাকআপ সম্পূর্ণ হয়নি</string>
+    <string name="backup_last">সর্বশেষ ব্যাকআপ: %1$s</string>
+    <string name="backup_size">আকার: %1$s</string>
+    <string name="backup_account">অ্যাকাউন্ট: %1$s</string>
+    <string name="backup_progress_count">%2$d এর মধ্যে %1$d</string>
+    <string name="backup_now">এখনই ব্যাকআপ করুন</string>
+    <string name="backup_phase_checking">ক্লাউড ব্যাকআপ পরীক্ষা করা হচ্ছে</string>
+    <string name="backup_phase_reading">এই ফোনের ডেটা পড়া হচ্ছে</string>
+    <string name="backup_phase_downloading">ক্লাউড ব্যাকআপ ডাউনলোড করা হচ্ছে</string>
+    <string name="backup_phase_restoring">এই ফোনে পুনরুদ্ধার করা হচ্ছে</string>
+    <string name="backup_phase_uploading">আপলোড করা হচ্ছে</string>
+    <string name="backup_phase_deleting">ক্লাউড ব্যাকআপ মুছে ফেলা হচ্ছে</string>
+    <string name="backup_phase_finishing">সম্পন্ন করা হচ্ছে</string>
+    <string name="backup_err_offline">কোনো সংযোগ নেই। আপনি অনলাইন হলে ব্যাকআপ আবার চেষ্টা করবে।</string>
+    <string name="backup_err_quota">বিনামূল্যে দৈনিক ব্যাকআপের সীমা শেষ হয়ে গেছে। আগামীকাল আবার চেষ্টা করুন।</string>
+    <string name="backup_err_denied">ক্লাউড ব্যাকআপ প্রত্যাখ্যান করেছে। সাইন ইন করা ব্যবহারকারীদের জন্য Firestore নিয়ম RideLink/{uid} অনুমতি দেয় কিনা পরীক্ষা করুন।</string>
+    <string name="backup_err_signed_out">ব্যাকআপ করতে Google দিয়ে সাইন ইন করুন।</string>
+    <string name="backup_err_changed">একই সময়ে অন্য একটি ফোন ব্যাকআপ করেছে। কী রাখবেন তা বেছে নিতে আবার ব্যাকআপ করুন।</string>
+    <string name="backup_err_no_backup">এই অ্যাকাউন্টের জন্য এখনো কোনো ক্লাউড ব্যাকআপ নেই।</string>
+    <string name="backup_err_needs_update">এই ব্যাকআপটি RideLink-এর নতুন সংস্করণ দিয়ে তৈরি। অ্যাপটি আপডেট করুন, তারপর আবার চেষ্টা করুন।</string>
+    <string name="backup_err_unknown">ব্যাকআপ থেমে গেছে। আবার চেষ্টা করুন।</string>
+    <string name="backup_conflict_restore_title">আপনার ব্যাকআপ পুনরুদ্ধার করবেন?</string>
+    <string name="backup_conflict_restore_body">%1$s, %2$s থেকে একটি ব্যাকআপ আপনার Google অ্যাকাউন্টে রয়েছে।</string>
+    <string name="backup_conflict_first_title">এই অ্যাকাউন্টে ইতিমধ্যেই একটি ব্যাকআপ আছে</string>
+    <string name="backup_conflict_other_title">এর মধ্যে অন্য একটি ফোন ব্যাকআপ করেছে</string>
+    <string name="backup_conflict_body">ক্লাউড কপিটি %1$s, %2$s-এর। আপনি বেছে না নেওয়া পর্যন্ত কোনো কিছু প্রতিস্থাপিত হবে না।</string>
+    <string name="backup_conflict_device_unknown">অন্য একটি ফোন</string>
+    <string name="backup_col_phone">এই ফোন</string>
+    <string name="backup_col_cloud">ক্লাউড</string>
+    <string name="backup_col_last">সর্বশেষ ব্যাকআপ</string>
+    <string name="backup_never">কখনোই না</string>
+    <string name="backup_restore">পুনরুদ্ধার করুন</string>
+    <string name="backup_start_fresh">নতুন করে শুরু করুন</string>
+    <string name="backup_merge">উভয়ই একত্রিত করুন</string>
+    <string name="backup_merge_desc">উভয়ের প্রতিটি রাইড এবং রেকর্ড রাখে। যেখানে উভয়েই একইটি রয়েছে, সেখানে এই ফোনের কপিটি রাখা হয়।</string>
+    <string name="backup_use_cloud">ক্লাউড ব্যাকআপ ব্যবহার করুন</string>
+    <string name="backup_use_phone">এই ফোনের ডেটা রাখুন</string>
+    <string name="backup_confirm_cloud_title">এই ফোনের ডেটা প্রতিস্থাপন করবেন?</string>
+    <string name="backup_confirm_cloud_body">এই ফোনের %1$dটি রাইড, %2$dটি জ্বালানি স্টপ এবং এর সেটিংস ক্লাউড ব্যাকআপ (%3$dটি রাইড, %4$dটি জ্বালানি স্টপ) দ্বারা প্রতিস্থাপিত হবে। ডেমো রাইডগুলো থাকবে।</string>
+    <string name="backup_confirm_phone_title">ক্লাউড ব্যাকআপ প্রতিস্থাপন করবেন?</string>
+    <string name="backup_confirm_phone_body">ক্লাউড ব্যাকআপ (%1$dটি রাইড, %2$dটি জ্বালানি স্টপ) এই ফোনের %3$dটি রাইড এবং %4$dটি জ্বালানি স্টপ দ্বারা প্রতিস্থাপিত হবে। শুধুমাত্র ক্লাউডে থাকা রাইডগুলো মুছে যাবে।</string>
+    <string name="backup_confirm_delete_title">ক্লাউড ব্যাকআপ মুছে ফেলবেন?</string>
+    <string name="backup_confirm_delete_body">আপনার Google অ্যাকাউন্টে থাকা ব্যাকআপটি মুছে ফেলা হবে। এই ফোনের সবকিছু থাকবে। কেউ \"এখনই ব্যাকআপ করুন\" ট্যাপ না করা পর্যন্ত এই অ্যাকাউন্টে সাইন ইন করা প্রতিটি ফোনে স্বয়ংক্রিয় ব্যাকআপ বিরতিতে থাকবে।</string>
+    <string name="backup_replace">প্রতিস্থাপন করুন</string>
+    <string name="backup_delete">মুছে ফেলুন</string>
+    <string name="backup_auto">স্বয়ংক্রিয় ব্যাকআপ</string>
+    <string name="backup_frequency">ব্যাকআপ করুন</string>
+    <string name="backup_freq_manual">শুধুমাত্র যখন আমি \"এখনই ব্যাকআপ করুন\" ট্যাপ করি</string>
+    <string name="backup_freq_daily">দৈনিক</string>
+    <string name="backup_freq_weekly">সাপ্তাহিক</string>
+    <string name="backup_freq_monthly">মাসিক</string>
+    <string name="backup_wifi_only">শুধুমাত্র Wi-Fi</string>
+    <string name="backup_wifi_only_desc">স্বয়ংক্রিয় ব্যাকআপ Wi-Fi-এর জন্য অপেক্ষা করে। \"এখনই ব্যাকআপ করুন\" যেকোনো নেটওয়ার্ক ব্যবহার করে।</string>
+    <string name="backup_contents">ব্যাকআপে রয়েছে</string>
+    <string name="backup_kind_rides">রাইড</string>
+    <string name="backup_kind_fills">জ্বালানি লগ</string>
+    <string name="backup_kind_care">সার্ভিস ও কাগজপত্র</string>
+    <string name="backup_kind_bikes">স্কুটার</string>
+    <string name="backup_kind_settings">সেটিংস</string>
+    <string name="backup_kind_settings_desc">ডিসপ্লে টেক্সট, সতর্কতা, চেক-ইন পরিচিতি, পার্ক করা স্থান</string>
+    <string name="backup_manage">পরিচালনা করুন</string>
+    <string name="backup_restore_now">ক্লাউড থেকে পুনরুদ্ধার করুন</string>
+    <string name="backup_restore_now_desc">এই ফোনের ডেটা ক্লাউড ব্যাকআপ দিয়ে প্রতিস্থাপন করুন</string>
+    <string name="backup_delete_cloud">ক্লাউড ব্যাকআপ মুছুন</string>
+    <string name="backup_delete_cloud_desc">এই ফোনে সবকিছু থাকবে</string>
+    <string name="backup_state_deleted">ক্লাউড ব্যাকআপ মুছে ফেলা হয়েছে</string>
+    <string name="backup_deleted_body">%1$s, %2$s থেকে মুছে ফেলা হয়েছে। আপনি \"এখনই ব্যাকআপ করুন\" ট্যাপ না করা পর্যন্ত প্রতিটি ফোনে স্বয়ংক্রিয় ব্যাকআপ বিরতিতে আছে।</string>
+    <string name="backup_row_deleted">ক্লাউড ব্যাকআপ মুছে ফেলা হয়েছে</string>
+    <string name="backup_sign_out">সাইন আউট করুন</string>
+    <string name="backup_sign_out_desc">ব্যাকআপ বন্ধ হবে। এই ফোনে এবং ক্লাউডে থাকা ডেটা থাকবে</string>
+    <string name="settings_rename_scooter">%1$s-এর নাম পরিবর্তন করুন</string>
+    <string name="scooter_rename">স্কুটারের নাম পরিবর্তন করুন</string>
+    <string name="scooter_name">স্কুটারের নাম</string>
+    <string name="scooter_name_hint">শুধুমাত্র এই অ্যাপে দেখানো হয়।</string>
+    <string name="settings_repair_scooter">%1$s পুনরায় পেয়ার করুন</string>
+    <string name="repair_title">%1$s পুনরায় পেয়ার করুন</string>
+    <string name="repair_hint">স্কুটারটি অন করুন এবং নিচে থেকে বেছে নিন। এর রাইড, জ্বালানি লগ এবং সার্ভিস রেকর্ড এতে স্থানান্তরিত হবে, এমনকি এর ব্লুটুথ ঠিকানা পরিবর্তন হলেও।</string>
+    <string name="settings_usage_stats">ব্যবহারের পরিসংখ্যান</string>
+    <string name="settings_usage_stats_hint">বেনামী অ্যাপ ব্যবহার (Firebase Analytics) পাঠান। কোনো রাইড ডেটা, নাম বা নম্বর নয়।</string>
+    <string name="account_close">বন্ধ করুন</string>
+    <string name="account_manage_backup">ব্যাকআপ পরিচালনা করুন</string>
+    <string name="account_delete_cloud">ক্লাউড ডেটা মুছুন</string>
+    <string name="account_delete_cloud_desc">সার্ভার থেকে আপনার RideLink ব্যাকআপ সরিয়ে দেয়। এই ফোন এবং আপনার Google অ্যাকাউন্ট স্পর্শ করা হয় না।</string>
+    <string name="backup_privacy">শুধুমাত্র আপনিই আপনার ব্যাকআপ পড়তে পারবেন: এটি RideLink-এর Firebase প্রোজেক্টে আপনার Google অ্যাকাউন্টের অধীনে থাকে। ডেমো রাইড এবং এই ফোনের আপডেট ও লগ সেটিংস ব্যাকআপ করা হয় না।</string>
     <string name="series_ntorq">Ntorq</string>
     <string name="series_raider">Raider</string>
     <string name="series_ronin">Ronin</string>
@@ -583,7 +686,4 @@
     <string name="ride_trip_b">ট্রিপ B</string>
     <string name="model_auto_xor_hint">Ntorq 125 (U716) নাকি Ntorq XT TFT (U577 premium)? নিচে বেছে নিন: অটো এগুলোর পার্থক্য করতে পারে না, এবং এই ডিসপ্লেগুলোর নিজস্ব ফ্রেম ফরম্যাট প্রয়োজন। অন্যান্য স্কুটারও (Raider, Apache, Ronin, Jupiter, iQube) বেছে নিতে হবে।</string>
     <string name="model_ntorq_spp">Ntorq 125, প্রথম প্রজন্ম (ক্লাসিক ব্লুটুথ)</string>
-    <string name="channel_backup">ক্লাউড ব্যাকআপ</string>
-    <string name="notify_backup_conflict_title">ব্যাকআপ বিরতিতে আছে</string>
-    <string name="notify_backup_conflict_body">আপনার ক্লাউড ব্যাকআপ অন্য ফোন বা ইনস্টলে পরিবর্তিত হয়েছে। আবার ব্যাকআপ শুরু করতে এগুলো কীভাবে একত্র করবেন তা বেছে নিন।</string>
 </resources>

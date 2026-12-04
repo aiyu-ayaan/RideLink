@@ -1,22 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">RideLink</string>
-
-    <!-- Service notification -->
     <string name="channel_ride">राइड सत्र</string>
     <string name="status_connecting">अहाँक स्कूटर सँ जुड़ि रहल अछि…</string>
     <string name="status_waiting">स्कूटरक प्रतीक्षा कए रहल अछि। इग्निशन चालू करू।</string>
     <string name="status_connected">%1$s सँ जुड़ल अछि</string>
     <string name="status_idle">जुड़ल नहि अछि</string>
     <string name="action_end_ride">डिस्कनेक्ट करू</string>
-
-    <!-- Navigation bar -->
     <string name="tab_ride">राइड</string>
     <string name="tab_analytics">विश्लेषण</string>
     <string name="tab_forwarding">सेटिंग्स</string>
     <string name="tab_console">कंसोल</string>
-
-    <!-- Ride screen -->
     <string name="hero_no_scooter">कोनो स्कूटर पेयर नहि अछि</string>
     <string name="hero_ready">जुड़ल अछि</string>
     <string name="hero_connecting">खोजि रहल अछि</string>
@@ -27,6 +21,15 @@
     <string name="pair_scooter">स्कूटर पेयर करू</string>
     <string name="pair_title">अपन स्कूटर पेयर करू</string>
     <string name="pair_hint">स्कूटरक इग्निशन चालू करू आ फोन लग मे राखू। स्कूटर डिस्प्ले TVS सँ शुरू होमए बला नाम सँ देखाइत अछि।</string>
+    <string name="stuck_title">स्कूटर ऑन अछि आ तइयो खोजि रहल अछि?</string>
+    <string name="stuck_body">यदि इग्निशन ऑन अछि आ कहियो कनेक्ट नहि भेल, तँ डिस्प्ले पेयरिंग मोड मे नहि भऽ सकैत अछि। ब्लूटूथ आइकन ब्लिंक करबा धरि MODE बटन दबा कऽ राखू, फेर सँ पेयर करू।</string>
+    <string name="stuck_action">केना करब देखाउ</string>
+    <string name="pair_guide_title">डिस्प्ले केँ पेयरिंग मोड मे राखू</string>
+    <string name="pair_guide_step1">इग्निशन चाबी ऑन करू। इंजन स्टार्ट करबाक आवश्यकता नहि अछि।</string>
+    <string name="pair_guide_step2">हैंडलबार पर MODE बटन केँ किछु सेकंड दबा कऽ राखू, जखन धरि डिस्प्ले पर ब्लूटूथ आइकन ब्लिंक नहि करए।</string>
+    <string name="pair_guide_step3">अहाँक स्कूटर नीचाँ TVS सँ शुरू होएबला नाम सँ देखाएत। पेयर करबाक लेल ओहि पर टैप करू। पहिने पेयर कएने छी? पहिने सेटिंग्स → स्कूटर सँ हटाउ।</string>
+    <string name="pair_guide_mode">MODE</string>
+    <string name="pair_guide_animation">एनिमेशन: एकटा आँगुर MODE बटन दबा कऽ रखैत अछि, फेर स्कूटरक डिस्प्ले पर ब्लूटूथ आइकन ब्लिंक करैत अछि</string>
     <string name="pair_scanning">स्कैन कए रहल अछि…</string>
     <string name="pair_none">एखन धरि किछु नहि भेटल</string>
     <string name="pair_rescan">फेर सँ स्कैन करू</string>
@@ -112,8 +115,6 @@
     <string name="parked_open">Maps मे खोलू</string>
     <string name="perm_battery_title">RideLink केँ चलैत राखू</string>
     <string name="perm_battery_body">RideLink लेल बैटरी ऑप्टिमाइजेशन बंद करू ताकि स्क्रीन बंद रहला पर सेहो डिस्प्ले केँ समय, सिग्नल, टर्न आ कॉल भेटैत रहए। OPPO, realme, OnePlus, vivo आ Xiaomi फोन मे फोनक अपन ऐप सेटिंग्स मे सेहो RideLink केँ बैकग्राउंड मे चलबाक अनुमति दिअ।</string>
-
-    <!-- Settings screen -->
     <string name="settings_scooter">स्कूटर</string>
     <string name="settings_model">मॉडल</string>
     <string name="settings_model_hint">चुनल स्कूटर लेल। संदेश प्रारूप चुनैत अछि। जाबत डिस्प्ले गलत डेटा नहि देखाबए ताबत ऑटो (Auto) पर राखू।</string>
@@ -159,6 +160,9 @@
     <string name="settings_vehicle_hint">RPM, बैटरी, इंजन तापमान, सर्विस रिमाइंडर आ इंजन लाइट। कच्चा मान।</string>
     <string name="model_reported">डिस्प्ले मॉडल कोड %1$d (0x%1$02X), सॉफ्टवेयर %2$d बताबैत अछि</string>
     <string name="settings_add_scooter">स्कूटर जोड़ू</string>
+    <string name="settings_fuel_gauge">ईंधन गेज बार</string>
+    <string name="settings_fuel_gauge_hint">अहाँक डिस्प्लेक ईंधन गेज मे कतेक बार अछि, जाहि सँ ऐप सेहो ओतबे संख्या देखाए। ऑटो एहि मॉडल लेल TVS मैनुअलक उपयोग करैत अछि।</string>
+    <string name="settings_fuel_gauge_auto">ऑटो (%1$d)</string>
     <string name="settings_bike_active">चुनल · %1$s</string>
     <string name="settings_remove_scooter">%1$s हटाउ</string>
     <string name="model_smartxonnect">Ntorq 125 SmartXonnect LCD (Race XP, Marvel)</string>
@@ -169,8 +173,6 @@
     <string name="model_n251">Ntorq 125 Standard, 2025+ (N251)</string>
     <string name="model_u458">Ntorq 125 Race, 2025+ (U458)</string>
     <string name="model_u377">Ntorq 125 Super Squad, 2025+ (U377)</string>
-
-    <!-- Console screen -->
     <string name="console_text_label">डिस्प्ले लाइन १ लेल पाठ</string>
     <string name="console_send">पठाउ</string>
     <string name="console_test_turn">टेस्ट टर्न पठाउ</string>
@@ -187,8 +189,6 @@
     <string name="console_failed">नहि पहुँचल</string>
     <string name="console_delivered">पहुँचल</string>
     <string name="console_received">स्कूटर सँ</string>
-
-    <!-- Analytics screen -->
     <string name="analytics_more">आन विकल्प</string>
     <string name="analytics_export">राइड निर्यात करू (CSV)</string>
     <string name="analytics_add_samples">नमूना राइड देखाउ</string>
@@ -196,6 +196,7 @@
     <string name="analytics_sample">नमूना</string>
     <string name="analytics_recording">ई राइड रिकॉर्ड भऽ रहल अछि</string>
     <string name="analytics_empty_title">एखन धरि कोनो राइड नहि</string>
+    <string name="analytics_empty_body">स्कूटर कनेक्ट रहला पर राइड अपने-आप रिकॉर्ड होइत अछि: हरेक ५ सेकंड मे ओडोमीटर सँ दूरी, गति, माइलेज आ ईंधन। जखन धरि अहाँ क्लाउड बैकअप ऑन नहि करैत छी, ई एहि फोन पर रहैत अछि। एहि स्क्रीन केँ देखबाक लेल नमूना राइड लोड करू; ओहि पर लेबल लागल रहैत अछि आ एक टैप मे हटाएल जा सकैत अछि।</string>
     <string name="period_today">आइ</string>
     <string name="period_week">सप्ताह</string>
     <string name="period_month">महीना</string>
@@ -261,11 +262,8 @@
     <string name="chart_ride_rpm">इंजन RPM</string>
     <string name="chart_ride_range">बाँकी रेंज</string>
     <string name="settings_record_rides">विश्लेषण लेल राइड रिकॉर्ड करू</string>
-
-    <!-- Navigation -->
+    <string name="settings_record_rides_hint">कनेक्ट रहला पर हरेक ५ सेकंड मे दूरी, गति, माइलेज आ ईंधन। एहि फोन पर राखल जाइत अछि, आ ऑन रहला पर अहाँक क्लाउड बैकअप मे सेहो।</string>
     <string name="back">पाछाँ</string>
-
-    <!-- Settings: about and developer options -->
     <string name="settings_about">विषय मे</string>
     <string name="settings_updates_desc">नव RideLink रिलीज़ जाँचू</string>
     <string name="settings_about_desc">संस्करण, विकासकर्ता आ ओपन-सोर्स लाइसेंस</string>
@@ -283,8 +281,6 @@
     <string name="settings_logs_exported">लॉग निर्यात कएल गेल</string>
     <string name="settings_clear_logs">सहेजल लॉग मेटाउ</string>
     <string name="settings_clear_logs_desc">एहि फोन सँ लॉग फाइल हटाबैत अछि</string>
-
-    <!-- Updates -->
     <string name="update_title">अपडेट</string>
     <string name="update_subtitle">अहाँ %1$s पर छी</string>
     <string name="update_available">RideLink %1$s उपलब्ध अछि</string>
@@ -319,14 +315,13 @@
     <string name="update_err_start">इंस्टॉलर शुरू नहि भऽ सकल।</string>
     <string name="update_err_signature">ई APK इंस्टॉल कएल ऐप सँ दोसर कुंजी सँ साइन कएल अछि। पहिने RideLink अनइंस्टॉल करू, फेर GitHub सँ इंस्टॉल करू।</string>
     <string name="update_err_install">इंस्टॉल विफल भेल।</string>
-
-    <!-- About -->
     <string name="about_title">विषय मे</string>
     <string name="about_tagline">अहाँक स्कूटर डिस्प्ले, बिना खाता केर।</string>
     <string name="about_app">ऐप</string>
     <string name="about_version">संस्करण %1$s (%2$d)</string>
     <string name="about_updates_desc">नव रिलीज़ जाँचू</string>
     <string name="about_privacy">गोपनीयता</string>
+    <string name="about_privacy_desc">कोनो TVS खाता वा सर्वर नहि। निजी बैकअप लेल Google सँ साइन इन करबा धरि अहाँक डेटा एहि फोन पर रहैत अछि। गुमनाम उपयोग आँकड़ा (Firebase Analytics), कोनो राइड डेटा नहि।</string>
     <string name="about_disclaimer">आधिकारिक ऐप नहि अछि</string>
     <string name="about_disclaimer_desc">RideLink एकटा व्यक्तिगत परियोजना अछि आ TVS Motor Company सँ संबद्ध वा अनुमोदित नहि अछि।</string>
     <string name="about_developer">विकासकर्ता</string>
@@ -342,7 +337,6 @@
     <string name="about_acknowledgements">आभार</string>
     <string name="about_acknowledgements_desc">RideLink निर्माण मे प्रयुक्त लाइब्रेरी आ डेटा</string>
     <string name="about_acknowledgements_subtitle">RideLink केर पाछाँ ओपन-सोर्स लाइब्रेरी</string>
-    <!-- Settings home sections -->
     <string name="settings_group_ride">राइड</string>
     <string name="settings_scooter_desc">सहेजल स्कूटर आ डिस्प्ले मॉडल</string>
     <string name="settings_display_text_desc">डिस्प्ले पर राइडरक नाम आ कस्टम लाइन</string>
@@ -351,10 +345,18 @@
     <string name="settings_calls_section_desc">डिस्प्ले पर कॉलर, स्कूटर बटन, ऑटो-रिप्लाई, राइड चेक-इन</string>
     <string name="settings_in_app_desc">भाषा, राइड डेटा, गाड़ीक स्वास्थ्य, राइड रिकॉर्डिंग</string>
     <string name="settings_developer_desc">कंसोल, सहेजल लॉग</string>
-    <!-- Caller shown on the display when the number is unknown -->
     <string name="call_unknown">आबै बला कॉल</string>
-    <!-- Ride detail page -->
     <string name="cancel">रद्द करू</string>
+    <string name="panel_connection">स्कूटर कनेक्शन</string>
+    <string name="panel_saved">सहेजल स्कूटर</string>
+    <string name="panel_no_scooter">पहिने RideLink मे स्कूटर पेयर करू।</string>
+    <string name="panel_open">RideLink खोलू</string>
+    <string name="panel_done">भ\' गेल</string>
+    <string name="panel_battery">पृष्ठभूमि मे चलबाक अनुमति दिअ जाहिसँ स्कूटर अपने आप फेर जुड़ि जाए।</string>
+    <string name="panel_off">बन्न</string>
+    <string name="panel_waiting">प्रतीक्षा मे</string>
+    <string name="tile_add">क्विक सेटिंग्स मे जोड़ू</string>
+    <string name="tile_add_desc">सूचना पैनल सँ कनेक्ट वा डिस्कनेक्ट करू</string>
     <string name="unit_min">मिनट</string>
     <string name="detail_title">राइड</string>
     <string name="detail_delete_title">ई राइड मेटाउ?</string>
@@ -383,11 +385,23 @@
     <string name="chart_ride_economy">माइलेज</string>
     <string name="chart_ride_fuel">ईंधन गेज</string>
     <string name="chart_ride_bands">प्रत्येक रफ्तार बैंड मे समय</string>
+    <string name="chart_motion">चलैत आ रुकल</string>
+    <string name="readout_motion_moving">चलैत %1$s सँ %2$s · %3$s</string>
+    <string name="readout_motion_stopped">रुकल %1$s सँ %2$s · %3$s</string>
+    <string name="readout_motion_idle">ओहि क्षण केँ देखबाक लेल पट्टी वा कोनो चार्ट छुबू</string>
+    <string name="chart_rpm_bands">प्रत्येक RPM बैंड मे समय (x1000)</string>
+    <string name="readout_rpm_band">%1$s हजार RPM: %2$s</string>
+    <string name="chart_economy_speed">प्रत्येक गति पर माइलेज</string>
+    <string name="readout_economy_speed">%1$s किमी/घं: %2$s %3$s</string>
+    <string name="chart_each_ride">प्रत्येक राइडक दूरी</string>
+    <string name="chart_trend_mileage">प्रति राइड माइलेज</string>
+    <string name="chart_trend_speed">प्रति राइड औसत गति</string>
+    <string name="chart_trend_desc">%1$s, अधिकतम %2$s %3$s।</string>
+    <string name="chart_open_ride">ई राइड खोलू</string>
+    <string name="chart_see_rides">ई राइड सभ देखू</string>
     <string name="readout_band">%1$s किमी/घंटा: %2$s</string>
     <string name="readout_band_idle">प्रत्येक %1$s बैंड मे बिताएल मिनट। बार पर टैप करू।</string>
     <string name="ride_add_scooter">स्कूटर जोड़ू</string>
-
-    <!-- Fuel and service -->
     <string name="care_title">ईंधन आ सर्विस</string>
     <string name="console_features">फीचर परीक्षण</string>
     <string name="console_test_refuel">ईंधन भरनाइ</string>
@@ -456,6 +470,9 @@
     <string name="care_reminders_hint">जुड़ला पर डिस्प्ले पर की बाँकी अछि देखबैत अछि; दिन मे बेसी सँ बेसी एक बेर सूचना।</string>
     <string name="channel_care">ईंधन आ सर्विस</string>
     <string name="channel_nearby">स्कूटर लग मे</string>
+    <string name="channel_backup">क्लाउड बैकअप</string>
+    <string name="notify_backup_conflict_title">बैकअप रोकल गेल अछि</string>
+    <string name="notify_backup_conflict_body">अहाँक क्लाउड बैकअप दोसर फोन वा इंस्टॉल पर बदलल गेल छल। फेर सँ बैकअप शुरू करबाक लेल एकरा कोना मिलाएल जाए, ई चुनू।</string>
     <string name="notify_nearby_title">स्कूटर लग मे अछि</string>
     <string name="notify_nearby_body">जुड़बाक लेल टैप करू। RideLink अपने आप जुड़बाक लेल बैटरी ऑप्टिमाइजेशन बंद करू।</string>
     <string name="notify_refuel_title">ईंधन स्टॉप जोड़ल गेल</string>
@@ -466,12 +483,8 @@
     <string name="notify_low_fuel_action">पेट्रोल पंप खोजू</string>
     <string name="notify_fuel_query">petrol pump</string>
     <string name="notify_due_title">स्कूटर देखभाल बाँकी अछि</string>
-
-    <!-- Parked location -->
     <string name="parked_when_precise">%1$s</string>
     <string name="parked_precise">सटीक स्थान उपयोग करू</string>
-
-    <!-- Messages while riding -->
     <string name="settings_messages">संदेश</string>
     <string name="settings_chat_reply">WhatsApp पर अपने आप उत्तर</string>
     <string name="settings_chat_reply_hint">चलबैत समय, एक-सँ-एक चैट मे अहाँक राइडिंग संदेश सँ उत्तर दैत अछि, प्रति राइड प्रति चैट एक बेर। समूह छोड़ल जाइत अछि। उत्तर देला पर चैट पढ़ल चिन्हित होइत अछि।</string>
@@ -482,7 +495,6 @@
     <string name="settings_check_in_perm">SMS आ सटीक स्थान अनुमति चाही। फेर सँ पुछबाक लेल स्विच बंद कए चालू करू।</string>
     <string name="settings_riding_message">राइडिंग संदेश</string>
     <string name="settings_riding_message_hint">SMS सँ अस्वीकार, छूटल कॉल उत्तर आ WhatsApp उत्तर लेल उपयोग होइत अछि</string>
-    <!-- Ride history -->
     <string name="history_title">राइड इतिहास</string>
     <string name="recent_rides">हालक राइड</string>
     <string name="see_all_rides">सब राइड देखू</string>
@@ -515,38 +527,129 @@
     <string name="filter_apply">राइड देखाउ</string>
     <string name="history_empty">एहि फिल्टर सँ कोनो राइड मेल नहि खाइत अछि।</string>
     <string name="history_clear_filters">फिल्टर हटाउ</string>
-
-    <!-- Language & duration units -->
     <string name="settings_language">भाषा</string>
     <string name="settings_language_system">सिस्टम डिफ़ॉल्ट</string>
     <string name="settings_language_dialog_title">भाषा चुनू</string>
     <string name="duration_hours_minutes">%1$d घं %2$d मि</string>
     <string name="duration_minutes">%1$d मि</string>
     <string name="duration_seconds">%1$d से</string>
-    <string name="panel_connection">स्कूटर कनेक्शन</string>
-    <string name="panel_saved">सहेजल स्कूटर</string>
-    <string name="panel_no_scooter">पहिने RideLink मे स्कूटर पेयर करू।</string>
-    <string name="panel_open">RideLink खोलू</string>
-    <string name="panel_done">भ\' गेल</string>
-    <string name="panel_battery">पृष्ठभूमि मे चलबाक अनुमति दिअ जाहिसँ स्कूटर अपने आप फेर जुड़ि जाए।</string>
-    <string name="panel_off">बन्न</string>
-    <string name="panel_waiting">प्रतीक्षा मे</string>
-    <string name="tile_add">क्विक सेटिंग्स मे जोड़ू</string>
-    <string name="tile_add_desc">सूचना पैनल सँ कनेक्ट वा डिस्कनेक्ट करू</string>
-    <string name="chart_motion">चलैत आ रुकल</string>
-    <string name="readout_motion_moving">चलैत %1$s सँ %2$s · %3$s</string>
-    <string name="readout_motion_stopped">रुकल %1$s सँ %2$s · %3$s</string>
-    <string name="readout_motion_idle">ओहि क्षण केँ देखबाक लेल पट्टी वा कोनो चार्ट छुबू</string>
-    <string name="chart_rpm_bands">प्रत्येक RPM बैंड मे समय (x1000)</string>
-    <string name="readout_rpm_band">%1$s हजार RPM: %2$s</string>
-    <string name="chart_economy_speed">प्रत्येक गति पर माइलेज</string>
-    <string name="readout_economy_speed">%1$s किमी/घं: %2$s %3$s</string>
-    <string name="chart_each_ride">प्रत्येक राइडक दूरी</string>
-    <string name="chart_trend_mileage">प्रति राइड माइलेज</string>
-    <string name="chart_trend_speed">प्रति राइड औसत गति</string>
-    <string name="chart_trend_desc">%1$s, अधिकतम %2$s %3$s।</string>
-    <string name="chart_open_ride">ई राइड खोलू</string>
-    <string name="chart_see_rides">ई राइड सभ देखू</string>
+    <string name="welcome_title">अपन राइड सुरक्षित राखू</string>
+    <string name="welcome_body">अपन राइड, ईंधन लॉग आ सर्विस इतिहास केँ बैकअप करबाक लेल, आ नबका फोन पर अनबाक लेल Google सँ साइन इन करू।</string>
+    <string name="welcome_point_backup">राइड आ देखभाल लॉग बैकअप करू</string>
+    <string name="welcome_point_restore">नबका फोन पर सब किछु पुनर्स्थापित करू</string>
+    <string name="welcome_point_private">अहाँक Google खाता मे निजी</string>
+    <string name="welcome_skip">अखन लेल छोड़ू</string>
+    <string name="welcome_later">अहाँ कोनो भी समय सेटिंग्स सँ साइन इन कए सकैत छी।</string>
+    <string name="welcome_hi">नमस्कार, %1$s</string>
+    <string name="welcome_hi_plain">अहाँ साइन इन छी</string>
+    <string name="welcome_signed_in_as">%1$s केर रूप मे साइन इन</string>
+    <string name="welcome_start">राइडिंग शुरू करू</string>
+    <string name="account_continue_google">Google सँ आगू बढ़ू</string>
+    <string name="account_switch">दोसर खाता उपयोग करू</string>
+    <string name="account_err_no_account">एहि फोन पर कोनो Google खाता नहि अछि। Android सेटिंग्स मे एकटा जोड़ू, फेर सँ प्रयास करू।</string>
+    <string name="account_err_failed">साइन इन नहि भऽ सकल। अपन कनेक्शन जाँचू आ फेर सँ प्रयास करू।</string>
+    <string name="account_photo_desc">%1$s केर प्रोफाइल फोटो</string>
+    <string name="account_sign_out">साइन आउट करू</string>
+    <string name="account_sign_out_desc">अहाँक राइड आ सेटिंग्स एहि फोन पर रहत</string>
+    <string name="settings_account">Google खाता</string>
+    <string name="settings_account_desc">वैकल्पिक। केवल अहाँक डेटा बैकअप करबाक लेल उपयोग होइत अछि</string>
+    <string name="settings_account_signed_out">अपन डेटा बैकअप करबाक लेल साइन इन करू</string>
+    <string name="backup_title">बैकअप</string>
+    <string name="backup_row_desc">राइड, ईंधन लॉग, देखभाल, स्कूटर आ सेटिंग्स</string>
+    <string name="backup_row_last">अंतिम बैकअप %1$s</string>
+    <string name="backup_row_never">अखन धरि बैकअप नहि भेल</string>
+    <string name="backup_row_action">की राखब से चुनू</string>
+    <string name="backup_signed_out_title">बैकअप करबाक लेल साइन इन करू</string>
+    <string name="backup_signed_out_body">अहाँक राइड, ईंधन लॉग, देखभाल रिकॉर्ड, स्कूटर आ सेटिंग्स अहाँक Google खाता मे कॉपी कएल जाइत अछि, जाहि सँ नबका फोन ओकरा वापस पाबि सकए।</string>
+    <string name="backup_unavailable">एहि बिल्ड मे क्लाउड बैकअप सेट अप नहि अछि।</string>
+    <string name="backup_state_done">बैकअप कएल गेल</string>
+    <string name="backup_state_never">अखन धरि बैकअप नहि भेल</string>
+    <string name="backup_state_waiting">नेटवर्कक प्रतीक्षा कए रहल अछि</string>
+    <string name="backup_state_conflict">की राखब से चुनू</string>
+    <string name="backup_state_failed">अंतिम बैकअप पूरा नहि भेल</string>
+    <string name="backup_last">अंतिम बैकअप: %1$s</string>
+    <string name="backup_size">आकार: %1$s</string>
+    <string name="backup_account">खाता: %1$s</string>
+    <string name="backup_progress_count">%2$d मे सँ %1$d</string>
+    <string name="backup_now">एखन बैकअप करू</string>
+    <string name="backup_phase_checking">क्लाउड बैकअप जाँचि रहल अछि</string>
+    <string name="backup_phase_reading">एहि फोनक डेटा पढ़ि रहल अछि</string>
+    <string name="backup_phase_downloading">क्लाउड बैकअप डाउनलोड कए रहल अछि</string>
+    <string name="backup_phase_restoring">एहि फोन पर पुनर्स्थापित कए रहल अछि</string>
+    <string name="backup_phase_uploading">अपलोड कए रहल अछि</string>
+    <string name="backup_phase_deleting">क्लाउड बैकअप मेटा रहल अछि</string>
+    <string name="backup_phase_finishing">पूरा कए रहल अछि</string>
+    <string name="backup_err_offline">कोनो कनेक्शन नहि। अहाँ ऑनलाइन भेला पर बैकअप फेर सँ प्रयास करत।</string>
+    <string name="backup_err_quota">मुफ्त दैनिक बैकअप सीमा समाप्त भऽ गेल। काल्हि फेर सँ प्रयास करू।</string>
+    <string name="backup_err_denied">क्लाउड बैकअप अस्वीकार कएलक। जाँचू जे Firestore नियम साइन-इन उपयोगकर्ता लेल RideLink/{uid} केँ अनुमति दैत अछि वा नहि।</string>
+    <string name="backup_err_signed_out">बैकअप करबाक लेल Google सँ साइन इन करू।</string>
+    <string name="backup_err_changed">ओही समय दोसर फोन बैकअप कएलक। की राखब से चुनबाक लेल फेर सँ बैकअप करू।</string>
+    <string name="backup_err_no_backup">एहि खाता लेल अखन धरि कोनो क्लाउड बैकअप नहि अछि।</string>
+    <string name="backup_err_needs_update">ई बैकअप नबका RideLink सँ बनाएल गेल छल। ऐप अपडेट करू, फेर सँ प्रयास करू।</string>
+    <string name="backup_err_unknown">बैकअप रुकल। फेर सँ प्रयास करू।</string>
+    <string name="backup_conflict_restore_title">अपन बैकअप पुनर्स्थापित करब?</string>
+    <string name="backup_conflict_restore_body">%1$s, %2$s सँ एकटा बैकअप अहाँक Google खाता मे अछि।</string>
+    <string name="backup_conflict_first_title">एहि खाता मे पहिने सँ एकटा बैकअप अछि</string>
+    <string name="backup_conflict_other_title">ताहि बीच दोसर फोन बैकअप कएलक</string>
+    <string name="backup_conflict_body">क्लाउड कॉपी %1$s, %2$s सँ अछि। जखन धरि अहाँ नहि चुनैत छी, किछुओ ओवरराइट नहि होइत अछि।</string>
+    <string name="backup_conflict_device_unknown">दोसर फोन</string>
+    <string name="backup_col_phone">ई फोन</string>
+    <string name="backup_col_cloud">क्लाउड</string>
+    <string name="backup_col_last">अंतिम बैकअप</string>
+    <string name="backup_never">कहियो नहि</string>
+    <string name="backup_restore">पुनर्स्थापित करू</string>
+    <string name="backup_start_fresh">नबका सँ शुरू करू</string>
+    <string name="backup_merge">दुनू केँ मिलाउ</string>
+    <string name="backup_merge_desc">दुनू सँ हरेक राइड आ रिकॉर्ड रखैत अछि। जतए दुनू मे एकही अछि, एहि फोनक कॉपी जीतैत अछि।</string>
+    <string name="backup_use_cloud">क्लाउड बैकअप उपयोग करू</string>
+    <string name="backup_use_phone">एहि फोनक डेटा राखू</string>
+    <string name="backup_confirm_cloud_title">एहि फोनक डेटा बदलू?</string>
+    <string name="backup_confirm_cloud_body">एहि फोनक %1$d राइड, %2$d ईंधन स्टॉप आ एकर सेटिंग्स क्लाउड बैकअप (%3$d राइड, %4$d ईंधन स्टॉप) सँ बदलि जाएत। डेमो राइड रहत।</string>
+    <string name="backup_confirm_phone_title">क्लाउड बैकअप बदलू?</string>
+    <string name="backup_confirm_phone_body">क्लाउड बैकअप (%1$d राइड, %2$d ईंधन स्टॉप) एहि फोनक %3$d राइड आ %4$d ईंधन स्टॉप सँ बदलि जाएत। केवल क्लाउड मे रहल राइड मेटाएल जाएत।</string>
+    <string name="backup_confirm_delete_title">क्लाउड बैकअप मेटाउ?</string>
+    <string name="backup_confirm_delete_body">अहाँक Google खाता मे रहल बैकअप मेटाएल जाएत। एहि फोन पर सब किछु रहत। एहि खाता मे साइन इन हरेक फोन पर स्वचालित बैकअप ताबत धरि रुकल रहत जाबत धरि केओ \"एखन बैकअप करू\" पर टैप नहि करैत अछि।</string>
+    <string name="backup_replace">बदलू</string>
+    <string name="backup_delete">मेटाउ</string>
+    <string name="backup_auto">स्वचालित बैकअप</string>
+    <string name="backup_frequency">बैकअप करू</string>
+    <string name="backup_freq_manual">केवल जखन हम \"एखन बैकअप करू\" पर टैप करब</string>
+    <string name="backup_freq_daily">दैनिक</string>
+    <string name="backup_freq_weekly">साप्ताहिक</string>
+    <string name="backup_freq_monthly">मासिक</string>
+    <string name="backup_wifi_only">केवल Wi-Fi</string>
+    <string name="backup_wifi_only_desc">स्वचालित बैकअप Wi-Fi केर प्रतीक्षा करैत अछि। \"एखन बैकअप करू\" कोनो भी नेटवर्क उपयोग करैत अछि।</string>
+    <string name="backup_contents">बैकअप मे</string>
+    <string name="backup_kind_rides">राइड</string>
+    <string name="backup_kind_fills">ईंधन लॉग</string>
+    <string name="backup_kind_care">सर्विस आ कागजात</string>
+    <string name="backup_kind_bikes">स्कूटर</string>
+    <string name="backup_kind_settings">सेटिंग्स</string>
+    <string name="backup_kind_settings_desc">डिस्प्ले पाठ, अलर्ट, चेक-इन संपर्क, पार्क कएल स्थान</string>
+    <string name="backup_manage">प्रबंधन करू</string>
+    <string name="backup_restore_now">क्लाउड सँ पुनर्स्थापित करू</string>
+    <string name="backup_restore_now_desc">एहि फोनक डेटा केँ क्लाउड बैकअप सँ बदलू</string>
+    <string name="backup_delete_cloud">क्लाउड बैकअप मेटाउ</string>
+    <string name="backup_delete_cloud_desc">ई फोन सब किछु रखैत अछि</string>
+    <string name="backup_state_deleted">क्लाउड बैकअप मेटाएल गेल</string>
+    <string name="backup_deleted_body">%1$s, %2$s सँ मेटाएल गेल। जखन धरि अहाँ \"एखन बैकअप करू\" पर टैप नहि करैत छी, हरेक फोन पर स्वचालित बैकअप रुकल अछि।</string>
+    <string name="backup_row_deleted">क्लाउड बैकअप मेटाएल गेल</string>
+    <string name="backup_sign_out">साइन आउट करू</string>
+    <string name="backup_sign_out_desc">बैकअप बंद भऽ जाएत। एहि फोन आ क्लाउड मे रहल डेटा रहत</string>
+    <string name="settings_rename_scooter">%1$s केर नाम बदलू</string>
+    <string name="scooter_rename">स्कूटरक नाम बदलू</string>
+    <string name="scooter_name">स्कूटरक नाम</string>
+    <string name="scooter_name_hint">केवल एहि ऐप मे देखाएल जाइत अछि।</string>
+    <string name="settings_repair_scooter">%1$s फेर सँ पेयर करू</string>
+    <string name="repair_title">%1$s फेर सँ पेयर करू</string>
+    <string name="repair_hint">स्कूटर ऑन करू आ नीचाँ चुनू। एकर राइड, ईंधन लॉग आ सर्विस रिकॉर्ड ओहि पर जाएत, जँ एकर ब्लूटूथ पता बदलि गेल होए तइयो।</string>
+    <string name="settings_usage_stats">उपयोग आँकड़ा</string>
+    <string name="settings_usage_stats_hint">गुमनाम ऐप उपयोग (Firebase Analytics) पठाउ। कोनो राइड डेटा, नाम वा नंबर नहि।</string>
+    <string name="account_close">बंद करू</string>
+    <string name="account_manage_backup">बैकअप प्रबंधन करू</string>
+    <string name="account_delete_cloud">क्लाउड डेटा मेटाउ</string>
+    <string name="account_delete_cloud_desc">सर्वर सँ अहाँक RideLink बैकअप हटाबैत अछि। एहि फोन आ अहाँक Google खाता केँ नहि छूअल जाइत अछि।</string>
+    <string name="backup_privacy">केवल अहीँ अपन बैकअप पढ़ि सकैत छी: ई RideLink केर Firebase प्रोजेक्ट मे अहाँक Google खाताक अधीन रहैत अछि। डेमो राइड आ एहि फोनक अपडेट तथा लॉग सेटिंग्स बैकअप नहि कएल जाइत अछि।</string>
     <string name="series_ntorq">Ntorq</string>
     <string name="series_raider">Raider</string>
     <string name="series_ronin">Ronin</string>
@@ -583,7 +686,4 @@
     <string name="ride_trip_b">ट्रिप B</string>
     <string name="model_auto_xor_hint">Ntorq 125 (U716) वा Ntorq XT TFT (U577 premium)? नीचाँ चुनू: ऑटो हुनका अलग नहि कए सकैत अछि, आ ई डिस्प्ले केँ अपन फ्रेम प्रारूप चाही। आन स्कूटर (Raider, Apache, Ronin, Jupiter, iQube) सेहो चुनए पड़त।</string>
     <string name="model_ntorq_spp">Ntorq 125, पहिल पीढ़ी (क्लासिक ब्लूटूथ)</string>
-    <string name="channel_backup">क्लाउड बैकअप</string>
-    <string name="notify_backup_conflict_title">बैकअप रोकल गेल अछि</string>
-    <string name="notify_backup_conflict_body">अहाँक क्लाउड बैकअप दोसर फोन वा इंस्टॉल पर बदलल गेल छल। फेर सँ बैकअप शुरू करबाक लेल एकरा कोना मिलाएल जाए, ई चुनू।</string>
 </resources>
