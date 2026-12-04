@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.2.2](https://github.com/aiyu-ayaan/RideLink/compare/v1.2.1...v1.2.2) (2026-12-04)
+
+### 🛠️ Raider fixes and scooter renaming
+
+RideLink read some newer Raider 125 scooters as old firmware and scrambled every frame, so speed, odometer, fuel and the dash clock were wrong.
+
+**The Raider fixes have not been confirmed on a real Raider yet.** Please [report how it behaves](https://github.com/aiyu-ayaan/RideLink/issues/19).
+
+### Bug fixes
+
+* **Raider 125:** frames are now sent and read plain, which fixes speed 237, the huge odometer, fuel 5/5, the false engine light, the "oil overdue" alert and the wrong dash clock, phone battery and signal (#81)
+* **Google Maps:** turns posted without a distance are now shown, and the ETA is read from the arrival time (#81)
+* **Disconnect:** the ride notification is now removed (#81)
+* **Saved scooters:** the active scooter keeps its place in the list and its display code after an app restart (#84)
+
+### Features
+
+* **Settings → Scooter:** rename a saved scooter (#82)
+* The bottom bar now shrinks and hides its label while you scroll, instead of sliding away (#83)
+* More translated text across all 22 Indian languages
+
 ## [1.2.1](https://github.com/aiyu-ayaan/RideLink/compare/v1.2.0...v1.2.1) (2026-11-29)
 
 ### ⛽ Fuel gauge fix
