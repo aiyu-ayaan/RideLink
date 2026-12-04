@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.2.2](https://github.com/aiyu-ayaan/RideLink/compare/v1.2.1...v1.2.2) (2026-12-04)
+
+### Other changes
+
+* I18n: translate 132 missing strings across all 22 Indian locale files
+* Core(Garage) : Keep list order and display code when saving a known scooter (#84)
+* Ui(Navigation) : Compact the pill and hide its label on scroll (#83)
+* Ui(Scooter) : Rename saved scooters (#82)
+* Docs(TODO) : Track the Raider v1.2.1 road-test fixes (#81)
+* Fix(Service) : Remove the ride notification when the rider disconnects
+* Fix(Nav) : Read Maps turns without a distance and the Arrive time as ETA
+* Fix(Raider) : Send and read plain frames whatever the BLE name
+* Docs(Website) : Point the site at v1.2.1
+
 ## [1.2.1](https://github.com/aiyu-ayaan/RideLink/compare/v1.2.0...v1.2.1) (2026-11-29)
 
 ### ⛽ Fuel gauge fix
