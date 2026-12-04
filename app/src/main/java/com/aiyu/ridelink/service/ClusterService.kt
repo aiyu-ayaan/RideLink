@@ -128,10 +128,15 @@ class ClusterService : LifecycleService() {
         getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
 
     private fun shutDown() {
+        // Stop the status updates first: the link going idle would post the notification again, Disconnect and all,
+        // after the service has stopped (issue #81).
+        statusJob?.cancel()
+        statusJob = null
         calls?.stop()
         calls = null
         controller.stop()
         releaseWakeLock()
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
