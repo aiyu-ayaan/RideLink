@@ -1,5 +1,10 @@
 package com.aiyu.ridelink.ui
 
+import com.aiyu.ridelink.ui.theme.Dimens
+import com.aiyu.ridelink.ui.nav.FloatingNavBarSpec
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.SeekableTransitionState
@@ -11,14 +16,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,7 +52,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -240,24 +241,42 @@ private fun RideLinkApp(onConnect: () -> Unit, onDisconnect: () -> Unit, openPag
 }
 
 /**
- * The three tabs under a floating pill (Rewire / Domus design). The pill floats over content; scrolling down tucks
- * it away, scrolling up brings it back. Tab screens end with BottomBarSpacer so their last item clears it.
+ * The three tabs under a floating pill (Rewire / Domus design). The pill floats over content; scrolling down compacts
+ * it to an icon-only bar closer to the bottom edge, scrolling up expands it again. Tab screens end with
+ * BottomBarSpacer so their last item clears the expanded pill.
  */
 @Composable
 private fun Tabs(tab: Int, onSelect: (Int) -> Unit, content: @Composable (Int) -> Unit) {
     val motion = MaterialTheme.motionScheme
     var scrolledAway by remember { mutableStateOf(false) }
+    val density = LocalDensity.current
     LaunchedEffect(tab) { scrolledAway = false }
-    val hideOnScroll = remember {
+    val scrollThresholdPx = with(density) { Dimens.sm.toPx() }
+    val hideOnScroll = remember(scrollThresholdPx) {
         object : NestedScrollConnection {
+            var accum = 0f
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (consumed.y < -1f) scrolledAway = true else if (consumed.y > 1f) scrolledAway = false
+                val dy = consumed.y
+                if (dy == 0f) return Offset.Zero
+                if (dy < 0f) {
+                    if (scrolledAway) { accum = 0f; return Offset.Zero }
+                    if (accum > 0f) accum = 0f
+                    accum += dy
+                    if (accum < -scrollThresholdPx) { scrolledAway = true; accum = 0f }
+                } else {
+                    if (!scrolledAway) { accum = 0f; return Offset.Zero }
+                    if (accum < 0f) accum = 0f
+                    accum += dy
+                    if (accum > scrollThresholdPx) { scrolledAway = false; accum = 0f }
+                }
                 return Offset.Zero
             }
         }
     }
-    val density = LocalDensity.current
-    var pill by remember { mutableStateOf(0.dp) }
+    // Seeded with the pill's real expanded height (nav-bar inset + bottom margin + container padding + row) so list
+    // padding is right on the first frame; onSizeChanged refines it for huge fonts.
+    val navBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    var expandedPill by remember(navBar, density.fontScale) { mutableStateOf(navBar + FloatingNavBarSpec.ExpandedTotalHeight) }
     val screens = @Composable {
         AnimatedContent(
             targetState = tab,
@@ -277,15 +296,23 @@ private fun Tabs(tab: Int, onSelect: (Int) -> Unit, content: @Composable (Int) -
         return
     }
     Box(Modifier.fillMaxSize().nestedScroll(hideOnScroll)) {
-        CompositionLocalProvider(LocalBottomBarInset provides pill) { screens() }
-        AnimatedVisibility(
-            !scrolledAway,
-            modifier = Modifier.align(Alignment.BottomCenter),
-            enter = slideInVertically(motion.defaultSpatialSpec()) { it } + fadeIn(motion.defaultEffectsSpec()),
-            exit = slideOutVertically(motion.defaultSpatialSpec()) { it } + fadeOut(motion.fastEffectsSpec()),
-        ) {
-            FloatingNavBar(tabs, tab, onSelect, Modifier.onSizeChanged { pill = with(density) { it.height.toDp() } })
-        }
+        CompositionLocalProvider(LocalBottomBarInset provides expandedPill) { screens() }
+        FloatingNavBar(
+            tabs = tabs,
+            selected = tab,
+            collapsed = scrolledAway,
+            // Tapping any tab restores the full pill.
+            onSelect = {
+                scrolledAway = false
+                onSelect(it)
+            },
+            modifier = Modifier.align(Alignment.BottomCenter).onSizeChanged {
+                if (!scrolledAway) {
+                    val measured = with(density) { it.height.toDp() }
+                    if (measured > expandedPill) expandedPill = measured
+                }
+            },
+        )
     }
 }
 

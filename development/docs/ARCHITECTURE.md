@@ -110,7 +110,7 @@ Console -> Feature tests runs each of these paths without a scooter (Pretend rid
 
 ```mermaid
 graph TD
-    Root[RideLinkRoot] --> Tabs[Ride / Analytics / Settings<br/>floating pill, hides on scroll]
+    Root[RideLinkRoot] --> Tabs[Ride / Analytics / Settings<br/>floating pill, compacts on scroll]
     Root --> Stack[page stack: settings:SECTION, ride:ID, Console, Updates, About, Acknowledgements, Care, History, Backup<br/>SeekableTransitionState + PredictiveBackHandler]
     Root --> Host[UpdateHost sheet]
     Host --> U[AppUpdater: GitHub releases API -> RideLink-version.apk -> PackageInstaller session]

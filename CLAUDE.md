@@ -99,7 +99,7 @@ Error `[28444] Developer console is not set up correctly` = the package + SHA-1 
   `development/brand/logo_geometry.py` (edit the script, then re-run it). Splash: AndroidX SplashScreen,
   `Theme.RideLink.Starting`, animated icon + exit in `MainActivity.playSplashExit`.
 - Floating pill bar (Rewire/Domus design, `ui/nav/FloatingNavBar.kt`) with three tabs: Ride, Analytics, Settings.
-  It hides on scroll; tab screens end with `BottomBarSpacer()`. No drawer. Pages (Settings sections, ride detail,
+  Scrolling down compacts it and hides the label (Worth's logic); tab screens end with `BottomBarSpacer()`. No drawer. Pages (Settings sections, ride detail,
   Console, Updates, About) open on the stack in `RideLinkRoot` with predictive back.
 - Landscape (`ui/nav/AdaptivePane.kt`, `isTwoPane()`: landscape window at least 600dp wide): every screen shows two panes,
   the compact app bar (`AdaptiveTopAppBar`, `adaptiveScrollBehavior`) and an upright pill at the start edge (`FloatingNavRail`).

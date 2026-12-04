@@ -25,6 +25,7 @@ import androidx.compose.runtime.DisposableEffect
 
 /** 8dp spacing grid with a 4dp half step. */
 object Dimens {
+    val xxs = 2.dp
     val xs = 4.dp
     val sm = 8.dp
     val md = 12.dp
