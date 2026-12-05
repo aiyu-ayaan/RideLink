@@ -57,6 +57,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -352,6 +355,7 @@ fun SettingsScreen(
                     FilledTonalButton(onClick = vm::findMe, enabled = linkReady) { Text(stringResource(R.string.settings_find_me)) }
                 }
             }
+            if (caps.headlampTimer) item { HeadlampTimerRow(linkReady, vm::setHeadlampTimer) }
             if (caps.smsSender) item { SwitchRow(R.string.settings_sms_alerts, R.string.settings_sms_alerts_hint, s.smsAlerts, vm::setSmsAlerts) }
             // Only the SmartXonnect LCD (Race XP) has these.
             if ((s.model ?: detected)?.family == ClusterFamily.SMARTXONNECT) {
@@ -814,6 +818,27 @@ private fun BrightnessSlider(saved: Int, onSave: (Int) -> Unit) {
             valueRange = range.first.toFloat()..range.last.toFloat(),
             steps = range.last - range.first - 1,
         )
+    }
+}
+
+/** Follow-me headlamp: sent on tap only, since the display never reports its current value. */
+@Composable
+private fun HeadlampTimerRow(linkReady: Boolean, onPick: (Int) -> Unit) {
+    var picked by rememberSaveable { mutableStateOf<Int?>(null) }
+    val options = com.aiyu.ridelink.core.protocol.ClusterProtocol.HEADLAMP_TIMER_SECONDS
+    Column(Modifier.padding(horizontal = Dimens.gutter)) {
+        Text(stringResource(R.string.settings_headlamp), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.settings_headlamp_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = Dimens.sm)) {
+            options.forEachIndexed { i, sec ->
+                SegmentedButton(
+                    selected = picked == sec,
+                    onClick = { picked = sec; onPick(sec) },
+                    enabled = linkReady,
+                    shape = SegmentedButtonDefaults.itemShape(i, options.size),
+                ) { Text(stringResource(R.string.settings_headlamp_seconds, sec)) }
+            }
+        }
     }
 }
 

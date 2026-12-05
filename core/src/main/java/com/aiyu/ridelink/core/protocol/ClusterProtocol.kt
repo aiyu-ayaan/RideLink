@@ -317,6 +317,26 @@ object ClusterProtocol {
         return head + ByteArray(FRAME_SIZE - 1 - head.size) + END
     }
 
+    /**
+     * Follow-me headlamp seconds the 2025+ family takes: stock's checksum in updateFollowMeHeadlampTimer is a table for
+     * the low byte of 10000, 20000 and 30000 ms (0x10 -> AB, 0x20 -> 74, else 3D), so no other value is ever sent.
+     */
+    val HEADLAMP_TIMER_SECONDS = listOf(10, 20, 30)
+
+    /**
+     * BlePacketsProvider.updateFollowMeHeadlampTimer (JupiterMobileToCluster.sendFollowMeHeadLampTimer for U812, N251 /
+     * U458 / U377 new, U566, U745, U714): `5B 73 0A 12 02 00 00 <ms hi> <ms lo> <checksum> 00… FF`, write command 10,
+     * id 18, data big-endian. Checksum = -(0x0A + 0x12 + 2 + hi + lo) mod 256, which reproduces stock's table.
+     */
+    fun followMeHeadlamp(seconds: Int): ByteArray {
+        require(seconds in HEADLAMP_TIMER_SECONDS) { "headlamp timer must be one of $HEADLAMP_TIMER_SECONDS s" }
+        val ms = seconds * 1000
+        val hi = ms shr 8 and 0xFF
+        val lo = ms and 0xFF
+        val head = byteArrayOf(0x5B, 0x73, 0x0A, 0x12, 0x02, 0, 0, hi.toByte(), lo.toByte(), (-(0x0A + 0x12 + 2 + hi + lo) and 0xFF).toByte())
+        return head + ByteArray(FRAME_SIZE - 1 - head.size) + END
+    }
+
     /** Rounded like stock: 5 m steps under 25 m, else 50 m (TVSMMapActivity.N251N109U347sendNavigationData). */
     fun smartXonnectDistance(m: Int): Int = if (m < 25) Math.round(m / 5.0).toInt() * 5 else Math.round(m / 50.0).toInt() * 50
 

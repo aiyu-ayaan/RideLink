@@ -20,3 +20,4 @@ every other language until a translation lands. Each key below still needs all 2
 ## Keys
 
 - `perm_oem_title`, `perm_oem_body` (OEM app-killer card, #94)
+- `settings_headlamp`, `settings_headlamp_hint`, `settings_headlamp_seconds` (follow-me headlamp, #58)

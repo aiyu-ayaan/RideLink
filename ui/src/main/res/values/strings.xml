@@ -722,6 +722,9 @@
     <string name="model_jupiter_u408">Jupiter 125 SmartXonnect (U408)</string>
     <string name="model_jupiter_u532">Jupiter SmartXonnect (U532)</string>
     <string name="settings_find_me">Find my scooter</string>
+    <string name="settings_headlamp">Follow-me headlamp</string>
+    <string name="settings_headlamp_hint">How long the headlamp stays on after the engine is switched off. Sent to the display when you pick one.</string>
+    <string name="settings_headlamp_seconds">%1$d s</string>
     <string name="model_iqube_u347">iQube, 2020 to 2023 (U347)</string>
     <string name="model_iqube_u829">iQube / Orbiter (U829, U759)</string>
     <string name="model_iqube_u546">iQube (U546)</string>

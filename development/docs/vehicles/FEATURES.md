@@ -80,7 +80,7 @@ overridable per model):
 | `hasLapTimer` | race stats card |
 | `hasLeanAngle` | lean angle in ride detail |
 | `hasFindMe` | find-my-vehicle (U279) |
-| `hasHeadlampTimers` | follow-me headlamp / idle start-stop settings |
+| `headlampTimer` | follow-me headlamp 10 / 20 / 30 s (2025+ family); idle start-stop still open (#58) |
 | `hasBirthday` | greeting settings |
 
 Every new Settings toggle and Ride card checks its flag, so a rider never sees a feature their display cannot show

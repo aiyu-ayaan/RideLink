@@ -1104,6 +1104,12 @@ class ClusterController @Inject constructor(
         findMeFrames = FIND_ME_FRAMES
     }
 
+    /** Sets how long the headlamp stays on after the engine stops; written only when the rider picks a value. */
+    fun setHeadlampTimer(seconds: Int) = scope.launch {
+        if (link.state.value !is LinkState.Ready || !model(settings.current()).capabilities.headlampTimer) return@launch
+        send(ClusterProtocol.followMeHeadlamp(seconds))
+    }
+
     /** TelephonyManager for the SIM that carries mobile data; on dual-SIM phones the default one may report nothing. */
     private fun dataTelephony(): TelephonyManager? {
         val base = context.getSystemService(TelephonyManager::class.java) ?: return null

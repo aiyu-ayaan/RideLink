@@ -144,6 +144,7 @@ class MainViewModel @Inject constructor(
     fun setDisplayLines(line1: String, line2: String) = viewModelScope.launch { repo.setDisplayLines(line1, line2) }
     fun sendDisplayText() = controller.sendDisplayTextNow()
     fun findMe() = controller.findMe()
+    fun setHeadlampTimer(seconds: Int) = controller.setHeadlampTimer(seconds)
 
     /** Rendered custom line for the Settings preview. [tick] only forces a recompute as live values change. */
     @Suppress("UNUSED_PARAMETER")

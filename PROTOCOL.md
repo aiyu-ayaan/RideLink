@@ -373,9 +373,14 @@ bytes) mod 256`, signed bytes as Java sums them (same result mod 256). `calibrat
 17 zero bytes with no `FF`. The U577 variants use `5A F2 <a> <b> 00… FF` instead (`sendVehicleTimerControl`: headlamp
 `<value> <other>`, idle stop `<other> <value>`). The display answers `5A 37` (`JupiterCalibrationResponse` /
 `NtorqCalibrationResponse`): command [2], id [3], length [4], data [5..8], checksum [9].
-Open: stock calls the value `timeInMilliSec`, but the screen that chooses it is not in the decompile, so units and
-allowed ranges are unconfirmed. RideLink has the encoder (`ClusterProtocol.calibration`) and logs `5A 37` replies;
-it writes no timer until a rider log shows the display's values (#58).
+2025+ family (U812, N251 / U458 / U377 new, U566, U745, Zest U714; `JupiterMobileToCluster.sendFollowMeHeadLampTimer` ->
+`BlePacketsProvider.updateFollowMeHeadlampTimer`): follow-me headlamp is `5B 73 0A 12 02 00 00 <ms hi> <ms lo> <checksum> 00… FF`,
+write command 10, id 18, data big-endian. Stock's checksum is a table on the low byte (`10` -> `AB`, `20` -> `74`, else
+`3D`), which is `-(0A + 12 + 02 + hi + lo) mod 256` for exactly 10000, 20000 and 30000 ms: the only values the display
+takes. Stock strings: "the duration for which the headlamp remains on after the engine is turned off". RideLink sends it
+from Settings -> Display (`ClusterProtocol.followMeHeadlamp`, capability `headlampTimer`) only when the rider picks 10, 20
+or 30 s. Open: the screen that picks the other timers is not in the decompile, so the idle start-stop and older
+calibration values (units, ranges) stay unconfirmed and RideLink writes neither until a rider log shows them (#58).
 
 ## SmartXonnect LCD (vehicle code 9, legacy app: `TVSMMapActivity`, `N109U347N251DataSenderToCluster`, `N251ClusterDataReceiver`)
 Account code "9" (`nTorq251`) covers the legacy Ntorq trims; the theme id comes from the account

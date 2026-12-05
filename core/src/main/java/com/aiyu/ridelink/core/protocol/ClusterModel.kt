@@ -38,6 +38,8 @@ data class Capabilities(
     val birthday: Boolean = false,
     /** Find-my-vehicle flag in the status frame (Jupiter U279 only). */
     val findMe: Boolean = false,
+    /** Follow-me headlamp timer `5B 73 0A 12` (ClusterProtocol.followMeHeadlamp). */
+    val headlampTimer: Boolean = false,
 )
 
 /**
@@ -207,7 +209,8 @@ enum class ClusterModel(
     val capabilities: Capabilities get() = when (family) {
         // TFT 2025+ family: weather, place, music, chat counts. No SMS sender in the unified sender.
         ClusterFamily.JUPITER ->
-            Capabilities(music = true, weather = true, location = true, socialCounts = true, smsSender = false, findMe = this == JUPITER_U279)
+            Capabilities(music = true, weather = true, location = true, socialCounts = true, smsSender = false, findMe = this == JUPITER_U279,
+                headlampTimer = this != JUPITER_U279)
         // Only the U577 premium TFT has the weather and place screens.
         ClusterFamily.NTORQ -> (this == NTORQ_U577_PREMIUM).let {
             Capabilities(music = true, weather = it, location = it, socialCounts = true, smsSender = false)

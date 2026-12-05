@@ -616,4 +616,15 @@ class ClusterProtocolTest {
         )
         assertEquals("5b 73 08 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00", hex(ClusterProtocol.calibrationWriteRequest()))
     }
+
+    @Test fun followMeHeadlampFrames() {
+        // Stock's checksum table: low byte 0x10 -> ab, 0x20 -> 74, anything else -> 3d.
+        assertEquals("5b 73 0a 12 02 00 00 27 10 ab 00 00 00 00 00 00 00 00 00 ff", hex(ClusterProtocol.followMeHeadlamp(10)))
+        assertEquals("5b 73 0a 12 02 00 00 4e 20 74 00 00 00 00 00 00 00 00 00 ff", hex(ClusterProtocol.followMeHeadlamp(20)))
+        assertEquals("5b 73 0a 12 02 00 00 75 30 3d 00 00 00 00 00 00 00 00 00 ff", hex(ClusterProtocol.followMeHeadlamp(30)))
+        assertTrue(runCatching { ClusterProtocol.followMeHeadlamp(15) }.isFailure)
+        val timed = ClusterModel.entries.filter { it.capabilities.headlampTimer }.toSet()
+        assertEquals(setOf(ClusterModel.NTORQ_U812, ClusterModel.NTORQ_N251, ClusterModel.NTORQ_U458, ClusterModel.NTORQ_U377,
+            ClusterModel.JUPITER_U566, ClusterModel.JUPITER_U745, ClusterModel.ZEST_U714), timed)
+    }
 }
