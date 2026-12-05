@@ -1,0 +1,58 @@
+# Deploys the docs site (GitHub Pages) by hand, for a site change that should
+# go live before the next release:
+#
+#   gh workflow run pages-deploy.yml
+#
+# Same steps as the `site` job in release.yml, which deploys after every stable
+# release. The site always names the latest stable release.
+
+name: Deploy docs site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One Pages deployment at a time; a newer run replaces a queued one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  site:
+    name: Docs site
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Point the site at the latest stable release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/site-version.mjs --check
+          tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)"
+          echo "latest stable: ${tag}"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" -p RideLink.apk -D "$RUNNER_TEMP"
+          node scripts/site-version.mjs \
+            --version "${tag#v}" \
+            --apk "$RUNNER_TEMP/RideLink.apk" \
+            --repository "$GITHUB_REPOSITORY"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
