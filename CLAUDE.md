@@ -160,9 +160,14 @@ Error `[28444] Developer console is not set up correctly` = the package + SHA-1 
   `chore(release): vX` commit on master) builds the signed `RideLink-<version>.apk` (plus a `RideLink.apk` copy for the README download button) and publishes the Release.
   The PR step needs "Allow GitHub Actions to create pull requests" in the repo settings; without it, bump
   `VERSION` + `CHANGELOG.md` with `scripts/release-version.mjs` / `release-notes.mjs` and push `chore(release): vX`.
-- A stable release rewrites the version in `docs/` (`scripts/site-version.mjs`). The push needs a `RELEASE_TOKEN`
-  secret that may bypass the master ruleset; without it the step only warns (`docs/app.js` still shows the latest
-  release from the GitHub API): run the script and push by hand.
+- The docs site (GitHub Pages, source "GitHub Actions") is deployed by the `site` job in `release.yml` on every push to
+  master and after every release. It writes the latest stable release's version and APK size into the runner's copy
+  of `docs/` (`scripts/site-version.mjs`) and deploys it, so nothing is pushed to master and the site never lags.
+  `docs/version.json` in the repo may name an older release; that is expected.
+- Every release gets a post in GitHub Discussions (category Announcements, `gh api graphql` `createDiscussion`), written
+  like Telegram's update posts: a short headline, one emoji-led section per feature in plain words, screenshots or GIFs
+  from the emulator (`ffmpeg` from `adb screenrecord`; never the rider's own phone), then fixes, then a download link to
+  the Release. Images are committed under `development/release-media/v<version>/` and linked by raw URL.
 - The app updates itself from those releases (`core/update/AppUpdater`). Debug builds (`.debug`, "RideLink Dev",
   DEV icon tag) never self-update.
 

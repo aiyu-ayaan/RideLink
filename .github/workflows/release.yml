@@ -412,7 +412,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      pages: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -459,41 +458,60 @@ jobs:
             RideLink updates itself: **Settings → About → Updates**.
           files: artifacts/android/*
 
-      # The GitHub Pages site. Stable releases only: its download button is
-      # releases/latest, which never points at a pre-release. The release already
-      # exists here, so a failure only warns instead of rolling it back.
-      - name: Update the docs site
-        id: site
-        if: needs.merged.outputs.prerelease != 'true'
-        continue-on-error: true
+  # --- The docs site (GitHub Pages) -----------------------------------------
+  #
+  # Deployed by this workflow on every push to master and after every release,
+  # so it always names the newest stable release. The version is written into
+  # the runner's copy of docs/ and deployed as a Pages artifact: nothing is
+  # pushed to master, so the master ruleset cannot block it. Pages source must
+  # be "GitHub Actions" (Settings -> Pages).
+
+  site:
+    name: Docs site
+    needs: [merged, publish]
+    if: >-
+      always() && !cancelled()
+      && needs.publish.result != 'failure' && needs.merged.result != 'failure'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # `gh release view` with no tag is the latest stable release, never a
+      # pre-release, which is what the site's download button points at.
+      - name: Point the site at the latest stable release
         env:
-          VERSION: ${{ needs.merged.outputs.version }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           node scripts/site-version.mjs --check
+          tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)"
+          echo "latest stable: ${tag}"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" -p RideLink.apk -D "$RUNNER_TEMP"
           node scripts/site-version.mjs \
-            --version "$VERSION" \
-            --apk artifacts/android/RideLink.apk \
+            --version "${tag#v}" \
+            --apk "$RUNNER_TEMP/RideLink.apk" \
             --repository "$GITHUB_REPOSITORY"
-          git config user.name 'github-actions[bot]'
-          git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add docs/index.html docs/app.js docs/i18n.js docs/sitemap.xml docs/version.json
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(docs): point the site at v${VERSION} [skip ci]"
-            git pull --rebase origin master
-            git push origin HEAD:master
-          fi
-          # A push made with GITHUB_TOKEN does not rebuild Pages by itself.
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
 
-      # GITHUB_TOKEN cannot push past the master ruleset, so say so out loud. The
-      # page still shows the new version: docs/app.js asks GitHub for it.
-      - name: The docs site was not committed
-        if: steps.site.outcome == 'failure'
-        env:
-          VERSION: ${{ needs.merged.outputs.version }}
-        run: |
-          echo "::warning::docs/ was not updated for v${VERSION}. Add a RELEASE_TOKEN secret that may push to master, or run scripts/site-version.mjs and push by hand."
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
 
   # --- If any of that failed, leave nothing half-published -------------------
 
