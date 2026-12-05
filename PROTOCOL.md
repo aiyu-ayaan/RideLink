@@ -492,11 +492,12 @@ Full research: development/docs/vehicles/RAIDER.md. Picked by hand (Settings -> 
 - From the display: `5A 10` speed [2], odometer [3..5], fuel [6], average [7], top [9], switch [11] (bit 7 is a
   flag, the low bits are the call buttons), average mileage [13], trip [14..15], RPM [16..17]; `5A 11` gear [5].
 
-## Apache (vehicles 23, 31, 32, 33, 35, 36, 42) and Ronin (25)
+## Apache (vehicles 23, 27, 31, 32, 33, 35, 36, 42) and Ronin (25)
 Full research: development/docs/vehicles/APACHE.md, RONIN.md. Picked by hand.
 
 - Frame XOR (`FrameCrypto.encode`, INVENTORY.md section 5): RR310 / RTR 310 / U796 / U797 0xEA both ways, N597 0xEA
-  to the display and plain back, U449 / U469 / Ronin 0xEB both ways. Navigation frames (`5A 4E`, `5B 4F`) get the
+  to the display and plain back, U449 / U469 / U507 / Ronin 0xEB both ways (U507: `U507SendDataToCluster.writeData`
+  -> `U368EncryptDecryptDataUtils`, key -21; issue #79 showed a U507 on a 0xEA entry reading every text XOR 0x01). Navigation frames (`5A 4E`, `5B 4F`) get the
   checksum in byte 18 first (`TVSMMapActivity.writeDataForU368` / `U399` / `U400` / `U449`,
   `ApacheMobileToCluster.addChecksumWriteEncryptedData`), so the nav text holds 16 characters.
 - Apache status: RR310 (`U399DataSenderToCluster.sendMobileData`) `netBatt overspeed 00 02 hour min sec ampm(PM 1)
@@ -504,6 +505,9 @@ Full research: development/docs/vehicles/APACHE.md, RONIN.md. Picked by hand.
   head with `callStatus voiceAssist 00 00`; unified (`BlePacketsProvider.sendApacheMobileData`) `netBatt overspeed
   00 00 hour min sec ampm(AM 1) missed netType d m yy` + N597 `call va 00 00`, U449 / U469 `00 va 00 00`, U796 /
   U797 `00 va 00 call`. Battery 0..5 (`getIceBatteryLevel`). RideLink sends missed SMS, voice assist and crash 0.
+- Apache RTR 160 4V TFT U507 status (`U507SendDataToCluster.sendMobileData`, 12 h branch): the Ronin layout below
+  with U449 battery levels (`getU449BatteryLevel`: ≤20 % 1, ≤40 2, ≤60 3, ≤80 4, else 5). No MTU request
+  (`U324HelperService`). Navigation (`U507New_sendNavigationData`) is sent with the Apache frames; shortcut until a log.
 - Ronin status (`U368SendDataToCluster.sendMobileData`, 12 h branch): `netBatt overspeed 00 smsSent hour min sec
   ampm(PM 1) missed 00 d m yy missedSms voiceAssist crash 00 FF`, battery 0..4 (`getU368BatteryLevel`: ≤20 % 0,
   ≤40 1, ≤60 2, ≤80 3, else 4).

@@ -604,6 +604,13 @@ object ClusterProtocol {
      * U449 / U469 `00 va 00 00`, U796 / U797 `00 va 00 call`. RideLink sends voice assist, missed SMS and crash 0.
      */
     private fun apacheStatus(model: ClusterModel, s: PhoneStatus, netBatt: Int): ByteArray {
+        // U507SendDataToCluster.sendMobileData (12 h branch): U449 battery levels, SMS sent [5], PM 1, network type 0,
+        // missed SMS [15], voice assist [16], crash [17], all 0 from RideLink.
+        if (model == ClusterModel.APACHE_U507) return byteArrayOf(
+            ((s.signalLevel.coerceIn(0, 9) shl 4) or u449Battery(s.batteryPercent)).toByte(), (s.overSpeedKmh ?: 120).toByte(), 0, 0,
+            s.hour12.toByte(), s.minute.toByte(), s.second.toByte(), (if (s.isPm) 1 else 0).toByte(),
+            s.missedCalls.coerceIn(0, 255).toByte(), 0, s.day.toByte(), s.month.toByte(), (s.year % 100).toByte(), 0, 0, 0, 0,
+        )
         val legacy = model == ClusterModel.APACHE_RR310 || model == ClusterModel.APACHE_RTR310
         val head = byteArrayOf(
             netBatt.toByte(), (s.overSpeedKmh ?: 120).toByte(), 0, (if (legacy) 2 else 0).toByte(),
@@ -644,6 +651,15 @@ object ClusterProtocol {
     }
 
     /** BluetoothUtil.getU368BatteryLevel: 0..4 bars. */
+    /** BluetoothUtil.getU449BatteryLevel: 0..20 -> 1, 21..40 -> 2, 41..60 -> 3, 61..80 -> 4, 81..100 -> 5. */
+    fun u449Battery(percent: Int) = when {
+        percent <= 20 -> 1
+        percent <= 40 -> 2
+        percent <= 60 -> 3
+        percent <= 80 -> 4
+        else -> 5
+    }
+
     fun roninBattery(percent: Int) = when {
         percent <= 20 -> 0
         percent <= 40 -> 1

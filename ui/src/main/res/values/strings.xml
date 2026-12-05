@@ -700,6 +700,7 @@
     <string name="model_apache_u796">Apache, basic (U796)</string>
     <string name="model_apache_u797">Apache, basic (U797)</string>
     <string name="model_apache_n597">Apache (N597)</string>
+    <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
     <string name="model_ronin">Ronin</string>
     <string name="ride_mode">Ride mode</string>
     <string name="ride_lean">Lean angle</string>

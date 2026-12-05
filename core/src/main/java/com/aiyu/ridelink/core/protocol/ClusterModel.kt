@@ -119,6 +119,14 @@ enum class ClusterModel(
     APACHE_U797(36, ClusterFamily.APACHE, txXor = 0xEA, rxXor = 0xEA),
     APACHE_N597(42, ClusterFamily.APACHE, txXor = 0xEA),
 
+    /**
+     * Apache RTR 160 4V TFT (vehicle 27, `APACHE160`): legacy U324HelperService -> U507SendDataToCluster on the new
+     * service UUID, every frame XOR 0xEB (U368EncryptDecryptDataUtils), no MTU request. Issue #79: a rider on a 0xEA
+     * entry saw every text XOR 0x01. shortcut: the old-UUID U507 (N112 classes, plain frames) is not covered; add a
+     * plain entry if a rider log shows one.
+     */
+    APACHE_U507(27, ClusterFamily.APACHE, txXor = 0xEB, rxXor = 0xEB, mtu = null),
+
     /** Ronin (RONIN.md): legacy U368 stack only, every frame XOR 0xEB, no MTU request. */
     RONIN(25, ClusterFamily.RONIN, txXor = 0xEB, rxXor = 0xEB, mtu = null),
 

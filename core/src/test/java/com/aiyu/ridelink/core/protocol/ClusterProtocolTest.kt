@@ -461,6 +461,20 @@ class ClusterProtocolTest {
         assertEquals(1, ClusterProtocol.status(ClusterModel.APACHE_N597, onCall)[15].toInt())
     }
 
+    /** U507SendDataToCluster.sendMobileData: U449 battery levels 1..5, PM 1, then missed SMS, voice assist, crash, 00. */
+    @Test fun apacheU507StatusFrame() {
+        assertEquals("5b 4a 35 78 00 00 09 05 07 01 00 00 04 0b 1a 00 00 00 00 ff", hex(ClusterProtocol.status(ClusterModel.APACHE_U507, status)))
+        assertEquals(listOf(1, 1, 2, 3, 4, 5, 5), listOf(0, 20, 21, 60, 80, 81, 100).map(ClusterProtocol::u449Battery))
+    }
+
+    /** Issue #79: the RTR 160 4V display decodes with 0xEB (U368EncryptDecryptDataUtils); 0xEA text arrives XOR 0x01. */
+    @Test fun apacheU507UsesKeyEb() {
+        val name = ClusterProtocol.riderName("Abhijeet")
+        val sent = FrameCrypto.encode(ClusterModel.APACHE_U507, name)
+        assertEquals("Abhijeet", String(FrameCrypto.xor(sent, 0xEB), 2, 8))
+        assertEquals(0xEB, ClusterModel.APACHE_U507.rxXor)
+    }
+
     @Test fun roninStatusFrame() {
         assertEquals("5b 4a 34 78 00 00 09 05 07 01 00 00 04 0b 1a 00 00 00 00 ff", hex(ClusterProtocol.status(ClusterModel.RONIN, status)))
         assertEquals(listOf(0, 1, 2, 3, 4), listOf(20, 40, 60, 80, 81).map(ClusterProtocol::roninBattery))
