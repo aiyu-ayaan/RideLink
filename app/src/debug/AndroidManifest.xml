@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug only: replay a route as mock GPS to record Google Maps navigation notifications (tools/nav_replay). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.ACCESS_MOCK_LOCATION" tools:ignore="MockLocation,ProtectedPermissions" />
+    <application>
+        <receiver android:name=".service.MockRouteReceiver" android:exported="true" />
+    </application>
+</manifest>
