@@ -25,6 +25,7 @@ import javax.inject.Singleton
 class CareNotifier @Inject constructor(
     @ApplicationContext private val context: Context,
     private val monitor: CareMonitor,
+    private val controller: com.aiyu.ridelink.core.ClusterController,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var started = false
@@ -46,6 +47,7 @@ class CareNotifier @Inject constructor(
                 openApp,
             )
             is CareMonitor.Event.LowFuel -> {
+                controller.showLowFuelAlert()
                 // "geo:0,0?q=" searches around the phone's position in Maps (or any maps app).
                 val search = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(context.getString(R.string.notify_fuel_query))))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
