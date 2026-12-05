@@ -193,7 +193,7 @@ RideLink requests only the permissions needed to replicate dashboard functionali
 | **Notification access** | Read Google Maps navigation steps and incoming caller details. |
 | **Phone state & call log** *(Optional)* | Display caller names and signal bar status on the speedometer. |
 | **Answer phone calls** *(Optional)* | Accept incoming calls using the scooter's handlebar switch. |
-| **Location (Coarse)** *(Optional)* | Fetch local weather and air quality via Open-Meteo for TFT clusters. |
+| **Location (Coarse)** *(Optional)* | Fetch local weather and air quality via Open-Meteo for TFT clusters, and the nearest fuel pump via OpenStreetMap (Overpass) when fuel runs low on a Ronin or Apache 4V. |
 
 ## Development & build
 

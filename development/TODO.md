@@ -48,7 +48,7 @@
 - [x] Charts: press and drag to read, shared crosshair on ride detail, tap through to rides, six new graphs
 - [x] Console -> Virtual scooter: in-app display per model for emulator sessions, reproduces wrong-key garbling (#87)
 - [ ] Estimated range (fuel left x tank x fuel-log mileage) on the Ride card, `{range}` token and low-fuel text; compare with a real ride (#86)
-- [ ] Low-fuel pop-up on the display (Ronin, Apache U449 / U469, Raider); confirm on a bike (#88)
+- [ ] Low-fuel pop-up on the display (Ronin, Apache U449 / U469, Raider) and nearest-pump distance (Ronin, U449 / U469, OpenStreetMap); confirm on a bike (#88)
 - [ ] Maps Live Update (26.49): route left from progress, anchored turn distance, Rerouting; ride a real route to confirm (#93)
 - [ ] Session comes back after OxygenOS kills the app (listener rebind -> `ClusterService.resume`); confirm on a ride; companion device still open (#94)
 

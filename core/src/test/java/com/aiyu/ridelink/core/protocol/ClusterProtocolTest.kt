@@ -617,6 +617,14 @@ class ClusterProtocolTest {
         assertEquals("5b 73 08 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00", hex(ClusterProtocol.calibrationWriteRequest()))
     }
 
+    @Test fun nearestPumpFrame() {
+        // U368SendDataToCluster.sendLowFuelAlert: under 1000 m metres x 10, else metres / 100.
+        assertEquals("5a 4e 13 88 00 00 00 00 00 51 01 00 00 00 00 00 00 00 00 ff", hex(ClusterProtocol.nearestPump(500)))
+        assertEquals("5a 4e 00 0f 00 00 00 00 00 51 01 00 00 00 00 00 00 00 00 ff", hex(ClusterProtocol.nearestPump(1500)))
+        assertEquals(true, ClusterProtocol.hasPumpFrame(ClusterModel.RONIN))
+        assertEquals(false, ClusterProtocol.hasPumpFrame(ClusterModel.RAIDER))
+    }
+
     @Test fun followMeHeadlampFrames() {
         // Stock's checksum table: low byte 0x10 -> ab, 0x20 -> 74, anything else -> 3d.
         assertEquals("5b 73 0a 12 02 00 00 27 10 ab 00 00 00 00 00 00 00 00 00 ff", hex(ClusterProtocol.followMeHeadlamp(10)))

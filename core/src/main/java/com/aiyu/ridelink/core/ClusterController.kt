@@ -1094,7 +1094,14 @@ class ClusterController @Inject constructor(
         note("Low fuel: display alert for ${m.name}")
         if (m.family == ClusterFamily.N360) repeat(10) { frames.forEach { send(it) }; delay(1_000) }
         else {
-            repeat(3) { frames.forEach { send(it) }; delay(400) }
+            // Stock pairs the pop-up with the nearest pump (U368ClusterDataManager.startTimerForSendFuelAlert).
+            val pump = if (ClusterProtocol.hasPumpFrame(m)) weatherRepo.location()?.let { weatherRepo.nearestFuelMetres(it) } else null
+            pump?.let { note("Low fuel: nearest pump $it m") }
+            repeat(3) {
+                frames.forEach { send(it) }
+                if (pump != null) { delay(200); send(ClusterProtocol.nearestPump(pump)) }
+                delay(400)
+            }
             delay(LOW_FUEL_SHOW_MS)
             ClusterProtocol.lowFuelAlert(m, show = false)?.forEach { send(it) }
         }

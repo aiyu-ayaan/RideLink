@@ -109,8 +109,20 @@ class WeatherRepository @Inject constructor(@ApplicationContext private val cont
         }.getOrNull()
     }
 
+    /**
+     * Metres to the nearest fuel station within 5 km, from OpenStreetMap (Overpass, no key), else null. Stock asks
+     * Mappls nearby for "petrol pump" with the same fix.
+     */
+    suspend fun nearestFuelMetres(at: Location): Int? = withContext(Dispatchers.IO) {
+        runCatching {
+            val q = "[out:json][timeout:10];nwr(around:$PUMP_RADIUS_M,${"%.5f".format(Locale.US, at.latitude)},${"%.5f".format(Locale.US, at.longitude)})[amenity=fuel];out center 30;"
+            nearestFuel(get("https://overpass-api.de/api/interpreter?data=" + java.net.URLEncoder.encode(q, "UTF-8")), at.latitude, at.longitude)
+        }.getOrNull()
+    }
+
     private fun get(url: String): String {
         val c = URL(url).openConnection() as HttpURLConnection
+        c.setRequestProperty("User-Agent", "RideLink")
         c.connectTimeout = 10_000
         c.readTimeout = 10_000
         return try {
@@ -130,5 +142,27 @@ class WeatherRepository @Inject constructor(@ApplicationContext private val cont
         WeatherKind.SNOW -> "Snow"
         WeatherKind.THUNDERSTORM -> "Thunderstorm"
         WeatherKind.HAIL -> "Hailstorm"
+    }
+
+    companion object {
+        const val PUMP_RADIUS_M = 5_000
+
+        /** Overpass JSON: nodes carry lat / lon, ways and relations a `center`. Great-circle metres to the closest. */
+        fun nearestFuel(json: String, lat: Double, lng: Double): Int? {
+            val elements = JSONObject(json).optJSONArray("elements") ?: return null
+            return (0 until elements.length()).mapNotNull { i ->
+                val e = elements.getJSONObject(i)
+                val p = e.optJSONObject("center") ?: e
+                if (!p.has("lat") || !p.has("lon")) null else metres(lat, lng, p.getDouble("lat"), p.getDouble("lon"))
+            }.minOrNull()
+        }
+
+        private fun metres(lat1: Double, lng1: Double, lat2: Double, lng2: Double): Int {
+            val dLat = Math.toRadians(lat2 - lat1)
+            val dLng = Math.toRadians(lng2 - lng1)
+            val a = Math.sin(dLat / 2).let { it * it } +
+                Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) * Math.sin(dLng / 2).let { it * it }
+            return Math.round(2 * 6_371_000 * Math.asin(Math.sqrt(a))).toInt()
+        }
     }
 }

@@ -90,14 +90,26 @@ object ClusterProtocol {
      * (U368SendDataToCluster / U449SendDataToCluster.sendLowFuelAlertMessage): `5B 4C 20 <15 shows, 00 clears>
      * "Low Fuel Alert"`. Raider (N360DataSenderToCluster.sendAutoNavigationCommand -> sendCustomData("", "", 0, 67)):
      * line 1 with feedback 0 and state 67, then an empty line 2; stock repeats it every second up to 10 times and has
-     * no clear frame. shortcut: stock also sends the nearest pump's distance in a `5A 4E … 51 01` frame (Mappls search);
-     * RideLink sends the pop-up only.
+     * no clear frame. The Ronin / U449 / U469 also get the nearest pump's distance ([nearestPump]).
      */
     fun lowFuelAlert(model: ClusterModel, show: Boolean): List<ByteArray>? = when {
         model == ClusterModel.RONIN || model == ClusterModel.APACHE_U449 || model == ClusterModel.APACHE_U469 ->
             listOf(frame(START, DID_TEXT_LINE_1, byteArrayOf(0x20, if (show) 0x15 else 0) + "Low Fuel Alert".toByteArray(Charsets.US_ASCII)))
         model.family == ClusterFamily.N360 && show -> listOf(frame(START, DID_TEXT_LINE_1, byteArrayOf(0, 67)), text(DID_TEXT_LINE_2, ""))
         else -> null
+    }
+
+    /** Displays that take the nearest-pump frame next to the low-fuel pop-up (U368 / U449 ClusterDataManager). */
+    fun hasPumpFrame(model: ClusterModel) = model == ClusterModel.RONIN || model == ClusterModel.APACHE_U449 || model == ClusterModel.APACHE_U469
+
+    /**
+     * Nearest fuel pump, U368SendDataToCluster / U449SendDataToCluster.sendLowFuelAlert:
+     * `5A 4E <dist 2> 00 00 00 00 00 51 01 00… FF`. Stock scales the distance in metres by its own rule: under 1000 m
+     * it sends metres × 10, from 1000 m metres / 100, big-endian.
+     */
+    fun nearestPump(metres: Int): ByteArray {
+        val v = (if (metres < 1000) metres.coerceAtLeast(0) * 10 else metres / 100).coerceAtMost(0x7FFF)
+        return frame(START_NAV, DID_NAV_CONTROL, byteArrayOf((v shr 8).toByte(), v.toByte(), 0, 0, 0, 0, 0, 0x51, 0x01))
     }
 
     /** Custom text line 2 (DID 0x63). The same DID carries the music artist, so a playing song replaces it. */

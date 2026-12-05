@@ -523,7 +523,11 @@ Full research: development/docs/vehicles/APACHE.md, RONIN.md. Picked by hand.
   `5B 4C 20 15 "Low Fuel Alert" 00 FF`, cleared with `20 00` (`U368SendDataToCluster` / `U449SendDataToCluster
   .sendLowFuelAlertMessage`, called from `U368ClusterDataManager` / `U449ClusterDataManager` every 400 ms); Raider
   `5B 4C 00 43` + empty `5B 63`, every second up to 10 times (`N360DataSenderToCluster.sendAutoNavigationCommand` ->
-  `sendCustomData("", "", 0, 67)`). Stock's `5A 4E <pump distance> … 51 01` nearest-pump frame is not sent.
+  `sendCustomData("", "", 0, 67)`).
+- Nearest pump (`ClusterProtocol.nearestPump`; `U368SendDataToCluster` / `U449SendDataToCluster.sendLowFuelAlert`), Ronin and
+  U449 / U469: `5A 4E <dist 2, BE> 00 00 00 00 00 51 01 00… FF`, dist = metres × 10 under 1000 m, else metres / 100.
+  Stock finds the pump with Mappls nearby "petrol pump" and repeats text + pump every 400 ms; RideLink asks
+  OpenStreetMap (Overpass, `amenity=fuel` within 5 km, coarse fix) and sends the pump frame 200 ms after each pop-up.
 - Apache RTR 160 4V TFT U507 status (`U507SendDataToCluster.sendMobileData`, 12 h branch): the Ronin layout below
   with U449 battery levels (`getU449BatteryLevel`: ≤20 % 1, ≤40 2, ≤60 3, ≤80 4, else 5). No MTU request
   (`U324HelperService`). Navigation (`U507New_sendNavigationData`) is sent with the Apache frames; shortcut until a log.
