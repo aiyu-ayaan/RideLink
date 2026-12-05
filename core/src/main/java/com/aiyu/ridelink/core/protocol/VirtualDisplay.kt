@@ -7,8 +7,8 @@ import kotlin.math.sin
  * A scooter display in software, for the emulator (no Bluetooth passthrough) and for checking a model's frames
  * without the bike. It reads frames the way the real [model] does (its own XOR key, whatever model the app picked,
  * so a wrong pick garbles text exactly as on the road, issue #79) and notifies the `5A 10` / `5A 19` / `5A 13`
- * frames its stock parser expects (JupiterClusterDataReceiver, N360 / U368 / U449 / U507 DataParser), XORed with the
- * display's key. Distance to empty stays 0, as on the displays that do not compute it, so the app's estimate shows.
+ * frames in the layouts DisplayTelemetry reads (checked against U507DataParser: speed [2], odometer [3..5], fuel [6] & 15,
+ * trip [14..15]; the other families follow the receivers named in PROTOCOL.md), XORed with the display's key. Distance to empty stays 0, as on the displays that do not compute it, so the app's estimate shows.
  *
  * shortcut: SPP displays (ASCII lines) are not emulated; call buttons, ignition flags and 5A 11 / 18 are not sent.
  */
@@ -86,7 +86,10 @@ class VirtualDisplay(val model: ClusterModel) {
     }
 
     companion object {
-        /** Locally administered prefix no real display uses; the last byte is the model's ordinal. */
+        /**
+         * Locally administered prefix no real display uses; the last byte is the model's ordinal.
+         * shortcut: a model inserted mid-enum remaps saved virtual scooters; remove and re-add them after such a change.
+         */
         private const val PREFIX = "02:52:4C:56:44:"
 
         fun address(model: ClusterModel) = PREFIX + "%02X".format(model.ordinal)
