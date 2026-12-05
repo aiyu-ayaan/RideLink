@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.2.3](https://github.com/aiyu-ayaan/RideLink/compare/v1.2.2...v1.2.3) (2026-12-05)
+
+### Other changes
+
+* Test(Virtual) : Every model's display reads its own text
+* Ui(History) : Filter rides by yesterday, a day or a date range
+* Core(Link) : Drop the virtual display on every connect
+* Core(Fuel) : Word the low-fuel alert with the estimated range
+* Core(Fuel) : Show the stock low-fuel pop-up on the display
+* Core(Range) : Estimate range and add a virtual scooter display
+* Core(Apache) : Add the RTR 160 4V TFT (U507) with XOR 0xEB
+* Docs(TODO) : Mark the v1.2.2 release items
+* Docs(Website) : Point the site at v1.2.2
+
 ## [1.2.2](https://github.com/aiyu-ayaan/RideLink/compare/v1.2.1...v1.2.2) (2026-12-04)
 
 ### 🛠️ Raider fixes and scooter renaming
