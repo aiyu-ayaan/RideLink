@@ -9,7 +9,7 @@ Byte indexes 0-based. Labels: Observed / Inferred / Unknown.
 | Id / theme | Code | Product | Live stack | Encryption (TX / RX) |
 |---|---|---|---|---|
 | 3 | N112 | older Apache SmartXonnect (Inferred) | Legacy `U324HelperService` → `N112SendDataToCluster` | plain / plain, write type 1 |
-| 27 | U507 | Apache RTR 160 4V (`APACHE160`) | Legacy `U324HelperService` → `U507SendDataToCluster` (new UUID) or N112 classes (old UUID) | new UUID: 0xEB / 0xEB; old: plain |
+| 27 | U507 | Apache RTR 160 4V (`APACHE160`), `ClusterModel.APACHE_U507` (issue #79) | Legacy `U324HelperService` → `U507SendDataToCluster` (new UUID) or N112 classes (old UUID) | new UUID: 0xEB / 0xEB; old: plain |
 | 23 / 0 | U399 (U399C) | Apache RR310 | Legacy `U399HelperService` | 0xEA / 0xEA |
 | 23 / 1, 2 | U490, U713 | RR310 variants (Inferred) | Legacy `U399HelperService`; unified `ApacheBleService` lists them | 0xEA / 0xEA |
 | 31, 32 | U449, U469 | Apache (Inferred: newer RTR 160 / 200 4V) | Legacy `U449HelperService`; unified `ApacheBleService` | 0xEB / 0xEB |

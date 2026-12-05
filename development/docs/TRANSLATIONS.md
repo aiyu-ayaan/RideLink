@@ -19,6 +19,7 @@ every other language until a translation lands. Each key below still needs all 2
 
 ## Keys
 
+- `model_apache_u507`
 - `settings_fuel_gauge`
 - `settings_fuel_gauge_hint`
 - `settings_fuel_gauge_auto`

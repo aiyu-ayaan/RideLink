@@ -161,6 +161,7 @@ private val ClusterModel.label
         ClusterModel.APACHE_U796 -> R.string.model_apache_u796
         ClusterModel.APACHE_U797 -> R.string.model_apache_u797
         ClusterModel.APACHE_N597 -> R.string.model_apache_n597
+        ClusterModel.APACHE_U507 -> R.string.model_apache_u507
         ClusterModel.RONIN -> R.string.model_ronin
         ClusterModel.JUPITER_U279 -> R.string.model_jupiter_u279
         ClusterModel.JUPITER_U566 -> R.string.model_jupiter_u566
