@@ -96,6 +96,7 @@
         <li><a href="#screenshots" data-i18n="nav.screenshots">Screenshots</a></li>
         <li><a href="#scooters" data-i18n="nav.scooters">Scooters</a></li>
         <li><a href="#languages" data-i18n="nav.languages">Languages</a></li>
+        <li><a href="#roadmap">Roadmap</a></li>
       </ul>
 
       <div class="nav-actions">
@@ -178,27 +179,6 @@
               <img id="hero-preview-img" src="screenshots/ride-light.png" data-light-src="screenshots/ride-light.png" data-dark-src="screenshots/ride-dark.png" alt="RideLink Ride screen showing live telemetry, turn-by-turn navigation, and SmartXonnect controls" width="1080" height="2400">
             </div>
           </div>
-          <!-- What the scooter's display shows while the phone navigates; ride.js plays a short loop. -->
-          <figure class="cluster" aria-label="The scooter display showing the next turn from Google Maps">
-            <div class="cluster-screen" aria-hidden="true">
-              <div class="cluster-top">
-                <span class="cluster-clock" data-cluster="clock">18:42</span>
-                <span class="cluster-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>87%</span>
-              </div>
-              <div class="cluster-turn">
-                <svg class="cluster-arrow" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path data-cluster="arrow" d="M16 42V22a6 6 0 0 1 6-6h14M30 9l7 7-7 7"/></svg>
-                <div>
-                  <p class="cluster-distance"><span data-cluster="distance">400</span><small>m</small></p>
-                  <p class="cluster-street" data-cluster="street">MG Road</p>
-                </div>
-              </div>
-              <div class="cluster-bottom">
-                <span><b data-cluster="speed">42</b> km/h</span>
-                <span><b data-cluster="left">3.2</b> km left</span>
-              </div>
-            </div>
-            <figcaption>On your scooter</figcaption>
-          </figure>
         </div>
       </div>
     </section>
@@ -221,9 +201,40 @@
       </div>
     </section>
 
+    <!-- The scooter's display; ride.js plays a short route on it. -->
+    <section class="section display-band" aria-labelledby="display-title">
+      <div class="container display-grid">
+        <div class="display-copy">
+          <h2 id="display-title" class="section-title">Directions on the display, not in your pocket</h2>
+          <p class="section-subtitle">RideLink reads Google Maps and sends every turn to your scooter: the arrow, the distance counting down and the street. Calls, music and the time go there too, and your phone stays in your pocket.</p>
+        </div>
+        <div class="tft" role="img" aria-label="A scooter display showing the next turn, the distance to it, the speed and the time">
+          <div class="tft-screen" aria-hidden="true">
+            <div class="tft-turn">
+              <svg class="tft-arrow" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path data-cluster="arrow" d="M16 42V22a6 6 0 0 1 6-6h14M30 9l7 7-7 7"/></svg>
+              <div>
+                <p class="tft-distance"><span data-cluster="distance">400</span><small>m</small></p>
+                <p class="tft-street" data-cluster="street">MG Road</p>
+              </div>
+            </div>
+            <div class="tft-speed">
+              <span data-cluster="speed">42</span>
+              <small>km/h</small>
+            </div>
+            <div class="tft-info">
+              <span class="tft-clock" data-cluster="clock">18:42</span>
+              <span><b data-cluster="left">3.2</b> km left</span>
+              <span class="tft-phone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>87%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- What's new: filled from the latest GitHub release by ride.js; stays hidden if GitHub can't be reached. -->
     <section id="whats-new" class="section news" hidden>
-      <div class="container news-grid">
+      <div class="container">
+      <div class="news-grid">
         <div class="news-head">
           <h2 class="news-version" data-news="version"></h2>
           <p class="news-date" data-news="date"></p>
@@ -233,6 +244,7 @@
           </div>
         </div>
         <div class="news-body" data-news="body"></div>
+      </div>
       </div>
     </section>
 
@@ -507,6 +519,62 @@
         </div>
 
         <div id="languages-grid" class="languages-grid" role="group" aria-label="Supported languages"></div>
+      </div>
+    </section>
+
+    <!-- Roadmap and help wanted: ride.js lists the open GitHub issues; the links below work without it. -->
+    <section id="roadmap" class="section" aria-labelledby="roadmap-title">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="roadmap-title" class="section-title">Roadmap and help wanted</h2>
+          <p class="section-subtitle">What is being built next, straight from GitHub. Much of it is written from each display's protocol and only needs someone with the vehicle to try it.</p>
+        </div>
+        <div class="road-grid">
+          <div>
+            <h3 class="road-heading">In progress</h3>
+            <ul class="road-list" data-road="tracking"></ul>
+            <a class="btn btn-text btn-sm" href="https://github.com/aiyu-ayaan/RideLink/blob/master/docs/VEHICLE_SUPPORT.md" target="_blank" rel="noopener noreferrer">Vehicle support plan</a>
+          </div>
+          <div class="help-card">
+            <h3 class="road-heading">Needs a real vehicle</h3>
+            <p class="help-intro">Own one of these? Install RideLink, try the feature on a ride and comment on the issue with what you saw. A log from Settings, Developer options, Console helps a lot.</p>
+            <ul class="help-list" data-road="hardware"></ul>
+            <div class="news-actions">
+              <a class="btn btn-primary btn-sm" href="https://github.com/aiyu-ayaan/RideLink/issues?q=is%3Aissue+is%3Aopen+label%3Aneeds-hardware" target="_blank" rel="noopener noreferrer">Help test on your bike</a>
+              <a class="btn btn-text btn-sm" href="https://github.com/aiyu-ayaan/RideLink/issues/new" target="_blank" rel="noopener noreferrer">Report a problem</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Developer: same card as the app's About screen; ride.js fills it from GitHub. -->
+    <section id="developer" class="section" aria-labelledby="dev-heading">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="dev-heading" class="section-title">Developer</h2>
+          <p class="section-subtitle">RideLink is a personal project, built and kept up by one rider.</p>
+        </div>
+        <div class="dev-card">
+          <div class="dev-profile">
+            <div class="dev-avatar">
+              <img data-dev="avatar" src="https://github.com/aiyu-ayaan.png?size=240" alt="" width="120" height="120" loading="lazy">
+            </div>
+            <div>
+              <p class="dev-name" data-dev="name">aiyu-ayaan</p>
+              <p class="dev-handle">@aiyu-ayaan</p>
+              <p class="dev-bio" data-dev="bio">Built RideLink.</p>
+              <p class="dev-meta" data-dev="meta" hidden></p>
+            </div>
+          </div>
+          <ul class="dev-links">
+            <li><a href="https://github.com/aiyu-ayaan" target="_blank" rel="noopener noreferrer"><b>GitHub</b><span>github.com/aiyu-ayaan</span></a></li>
+            <li><a href="https://aiyu.co.in" target="_blank" rel="noopener noreferrer"><b>Portfolio</b><span>aiyu.co.in</span></a></li>
+            <li><a href="https://github.com/aiyu-ayaan/RideLink" target="_blank" rel="noopener noreferrer"><b>Source code</b><span>github.com/aiyu-ayaan/RideLink</span></a></li>
+            <li><a href="https://github.com/aiyu-ayaan/RideLink/blob/master/LICENSE" target="_blank" rel="noopener noreferrer"><b>License</b><span>View-only: read the code, no copying or redistribution</span></a></li>
+            <li><a href="https://github.com/aiyu-ayaan/RideLink/issues" target="_blank" rel="noopener noreferrer"><b>Report a problem</b><span>Open an issue on GitHub</span></a></li>
+          </ul>
+        </div>
       </div>
     </section>
 

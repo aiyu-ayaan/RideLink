@@ -19,7 +19,7 @@
   const TICK_MS = 600;
   const FAST_FORWARD = 1.6; // a turn every 15-30 s instead of every minute
 
-  const cluster = document.querySelector(".cluster");
+  const cluster = document.querySelector(".tft");
   const field = (name) => cluster && cluster.querySelector(`[data-cluster="${name}"]`);
   const el = {
     clock: field("clock"),
@@ -96,6 +96,79 @@
       sync();
     }
   }
+
+  // ---- Developer: live GitHub profile, like the app's About screen ----
+  fetch("https://api.github.com/users/aiyu-ayaan")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((user) => {
+      if (!user) return;
+      const pick = (name) => document.querySelector(`[data-dev="${name}"]`);
+      if (user.name) pick("name").textContent = user.name;
+      if (user.bio) pick("bio").textContent = user.bio;
+      const meta = [user.location, `${user.followers} followers`, `${user.public_repos} repos`].filter(Boolean);
+      pick("meta").textContent = meta.join(", ");
+      pick("meta").hidden = false;
+    })
+    .catch(() => {});
+
+  // ---- Roadmap and help wanted: open issues, live from GitHub ----
+  const tidy = (title) => title.replace(/^\[(tracking|feat)\]\s*/i, "");
+  fetch("https://api.github.com/repos/aiyu-ayaan/RideLink/issues?state=open&per_page=100")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((issues) => {
+      if (!Array.isArray(issues)) return;
+      const has = (issue, label) => issue.labels.some((l) => l.name === label);
+      const real = issues.filter((i) => !i.pull_request);
+
+      const road = document.querySelector('[data-road="tracking"]');
+      for (const issue of real.filter((i) => has(i, "tracking"))) {
+        const sub = issue.sub_issues_summary || { total: 0, completed: 0 };
+        const a = document.createElement("a");
+        a.href = issue.html_url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        const title = document.createElement("span");
+        title.className = "road-title";
+        title.textContent = tidy(issue.title);
+        if (sub.total) {
+          const count = document.createElement("small");
+          count.textContent = `${sub.completed} of ${sub.total} done`;
+          title.appendChild(count);
+        }
+        a.appendChild(title);
+        if (sub.total) {
+          const bar = document.createElement("span");
+          bar.className = "road-bar";
+          bar.setAttribute("role", "progressbar");
+          bar.setAttribute("aria-valuenow", String(Math.round((sub.completed / sub.total) * 100)));
+          bar.setAttribute("aria-label", tidy(issue.title));
+          const fill = document.createElement("span");
+          fill.style.width = `${(sub.completed / sub.total) * 100}%`;
+          bar.appendChild(fill);
+          a.appendChild(bar);
+        }
+        const li = document.createElement("li");
+        li.appendChild(a);
+        road.appendChild(li);
+      }
+
+      const help = document.querySelector('[data-road="hardware"]');
+      for (const issue of real.filter((i) => has(i, "needs-hardware") && !has(i, "tracking"))) {
+        const a = document.createElement("a");
+        a.href = issue.html_url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        const num = document.createElement("b");
+        num.textContent = `#${issue.number}`;
+        const text = document.createElement("span");
+        text.textContent = tidy(issue.title);
+        a.append(num, text);
+        const li = document.createElement("li");
+        li.appendChild(a);
+        help.appendChild(li);
+      }
+    })
+    .catch(() => {});
 
   // ---- What's new: the latest release's notes, read from GitHub by app.js ----
   const news = document.getElementById("whats-new");
