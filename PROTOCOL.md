@@ -505,6 +505,11 @@ Full research: development/docs/vehicles/APACHE.md, RONIN.md. Picked by hand.
   head with `callStatus voiceAssist 00 00`; unified (`BlePacketsProvider.sendApacheMobileData`) `netBatt overspeed
   00 00 hour min sec ampm(AM 1) missed netType d m yy` + N597 `call va 00 00`, U449 / U469 `00 va 00 00`, U796 /
   U797 `00 va 00 call`. Battery 0..5 (`getIceBatteryLevel`). RideLink sends missed SMS, voice assist and crash 0.
+- Low-fuel pop-up (`ClusterProtocol.lowFuelAlert`), sent when the low-fuel prompt fires: Ronin and U449 / U469
+  `5B 4C 20 15 "Low Fuel Alert" 00 FF`, cleared with `20 00` (`U368SendDataToCluster` / `U449SendDataToCluster
+  .sendLowFuelAlertMessage`, called from `U368ClusterDataManager` / `U449ClusterDataManager` every 400 ms); Raider
+  `5B 4C 00 43` + empty `5B 63`, every second up to 10 times (`N360DataSenderToCluster.sendAutoNavigationCommand` ->
+  `sendCustomData("", "", 0, 67)`). Stock's `5A 4E <pump distance> … 51 01` nearest-pump frame is not sent.
 - Apache RTR 160 4V TFT U507 status (`U507SendDataToCluster.sendMobileData`, 12 h branch): the Ronin layout below
   with U449 battery levels (`getU449BatteryLevel`: ≤20 % 1, ≤40 2, ≤60 3, ≤80 4, else 5). No MTU request
   (`U324HelperService`). Navigation (`U507New_sendNavigationData`) is sent with the Apache frames; shortcut until a log.

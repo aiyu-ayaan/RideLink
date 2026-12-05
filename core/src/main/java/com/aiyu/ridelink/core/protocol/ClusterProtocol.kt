@@ -85,6 +85,21 @@ object ClusterProtocol {
             frame(START, DID_TEXT_LINE_1, byteArrayOf(0, 0) + displayText(value).toByteArray(Charsets.US_ASCII))
         else text(DID_TEXT_LINE_1, value)
 
+    /**
+     * The display's own low-fuel pop-up, or null where stock has none. Ronin and U449 / U469
+     * (U368SendDataToCluster / U449SendDataToCluster.sendLowFuelAlertMessage): `5B 4C 20 <15 shows, 00 clears>
+     * "Low Fuel Alert"`. Raider (N360DataSenderToCluster.sendAutoNavigationCommand -> sendCustomData("", "", 0, 67)):
+     * line 1 with feedback 0 and state 67, then an empty line 2; stock repeats it every second up to 10 times and has
+     * no clear frame. shortcut: stock also sends the nearest pump's distance in a `5A 4E … 51 01` frame (Mappls search);
+     * RideLink sends the pop-up only.
+     */
+    fun lowFuelAlert(model: ClusterModel, show: Boolean): List<ByteArray>? = when {
+        model == ClusterModel.RONIN || model == ClusterModel.APACHE_U449 || model == ClusterModel.APACHE_U469 ->
+            listOf(frame(START, DID_TEXT_LINE_1, byteArrayOf(0x20, if (show) 0x15 else 0) + "Low Fuel Alert".toByteArray(Charsets.US_ASCII)))
+        model.family == ClusterFamily.N360 && show -> listOf(frame(START, DID_TEXT_LINE_1, byteArrayOf(0, 67)), text(DID_TEXT_LINE_2, ""))
+        else -> null
+    }
+
     /** Custom text line 2 (DID 0x63). The same DID carries the music artist, so a playing song replaces it. */
     fun customLine2(value: String) = text(DID_TEXT_LINE_2, value)
 

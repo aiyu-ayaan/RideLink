@@ -1083,6 +1083,22 @@ class ClusterController @Inject constructor(
     /** Status frames left with the find-my-vehicle flag set; stock sets it for the first 10 after the rider asks. */
     @Volatile private var findMeFrames = 0
 
+    /**
+     * The display's own low-fuel pop-up (ClusterProtocol.lowFuelAlert) where stock has one: the Raider's every second
+     * for 10 s, the Ronin / U449 message three times 400 ms apart (stock's timer step), cleared after [LOW_FUEL_SHOW_MS].
+     */
+    fun showLowFuelAlert() = scope.launch {
+        val m = currentModel()
+        val frames = ClusterProtocol.lowFuelAlert(m, show = true) ?: return@launch
+        note("Low fuel: display alert for ${m.name}")
+        if (m.family == ClusterFamily.N360) repeat(10) { frames.forEach { send(it) }; delay(1_000) }
+        else {
+            repeat(3) { frames.forEach { send(it) }; delay(400) }
+            delay(LOW_FUEL_SHOW_MS)
+            ClusterProtocol.lowFuelAlert(m, show = false)?.forEach { send(it) }
+        }
+    }
+
     /** Jupiter U279: the display shows find-my-vehicle for the next 10 status frames (about 20 s). */
     fun findMe() {
         findMeFrames = FIND_ME_FRAMES
@@ -1199,6 +1215,7 @@ class ClusterController @Inject constructor(
     }
 
     private companion object {
+        const val LOW_FUEL_SHOW_MS = 15_000L
         const val LOG_SIZE = 300
         const val RAIDER_LCD_CODE = 0xE3
         const val FIND_ME_FRAMES = 10

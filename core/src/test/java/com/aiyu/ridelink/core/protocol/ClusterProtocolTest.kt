@@ -475,6 +475,20 @@ class ClusterProtocolTest {
         assertEquals(0xEB, ClusterModel.APACHE_U507.rxXor)
     }
 
+    /** Stock low-fuel pop-up: U368 / U449 sendLowFuelAlertMessage, N360 sendAutoNavigationCommand. */
+    @Test fun lowFuelAlertFrames() {
+        val ronin = ClusterProtocol.lowFuelAlert(ClusterModel.RONIN, show = true)!!
+        assertEquals("5b 4c 20 15 4c 6f 77 20 46 75 65 6c 20 41 6c 65 72 74 00 ff", hex(ronin.single()))
+        assertEquals("5b 4c 20 00 4c 6f 77 20 46 75 65 6c 20 41 6c 65 72 74 00 ff", hex(ClusterProtocol.lowFuelAlert(ClusterModel.APACHE_U449, show = false)!!.single()))
+        val raider = ClusterProtocol.lowFuelAlert(ClusterModel.RAIDER, show = true)!!
+        assertEquals("5b 4c 00 43 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ff", hex(raider[0]))
+        assertEquals("5b 63 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ff", hex(raider[1]))
+        // The Raider pop-up goes away on its own; models without a stock pop-up get nothing.
+        assertEquals(null, ClusterProtocol.lowFuelAlert(ClusterModel.RAIDER, show = false))
+        assertEquals(null, ClusterProtocol.lowFuelAlert(ClusterModel.NTORQ_U458, show = true))
+        assertEquals(null, ClusterProtocol.lowFuelAlert(ClusterModel.APACHE_U507, show = true))
+    }
+
     @Test fun roninStatusFrame() {
         assertEquals("5b 4a 34 78 00 00 09 05 07 01 00 00 04 0b 1a 00 00 00 00 ff", hex(ClusterProtocol.status(ClusterModel.RONIN, status)))
         assertEquals(listOf(0, 1, 2, 3, 4), listOf(20, 40, 60, 80, 81).map(ClusterProtocol::roninBattery))
