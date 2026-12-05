@@ -40,11 +40,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'pr = open the release PR; release = build and publish the version master already carries; patch = rebuild the artifacts of that version in place'
+        description: 'pr = open the release PR; release = build and publish the version master already carries; patch = rebuild the artifacts of that version in place; site = deploy the docs site for the latest stable release'
         required: true
         default: pr
         type: choice
-        options: [pr, release, patch]
+        options: [pr, release, patch, site]
       marker:
         description: 'Release type (pr mode only)'
         required: false
@@ -204,7 +204,7 @@ jobs:
 
   merged:
     name: Detect a merged release PR
-    if: github.event_name == 'push' || inputs.mode != 'pr'
+    if: github.event_name == 'push' || (inputs.mode != 'pr' && inputs.mode != 'site')
     runs-on: ubuntu-latest
     outputs:
       release: ${{ steps.detect.outputs.release }}
@@ -471,7 +471,10 @@ jobs:
     needs: [merged, publish]
     # Only after a stable release is published: the download button is
     # releases/latest, which never points at a pre-release.
-    if: needs.publish.result == 'success' && needs.merged.outputs.prerelease != 'true'
+    # Or run by hand (mode: site) to publish a site change before the next release.
+    if: >-
+      always() && !cancelled() && (inputs.mode == 'site'
+      || (needs.publish.result == 'success' && needs.merged.outputs.prerelease != 'true'))
     runs-on: ubuntu-latest
     permissions:
       contents: read
