@@ -168,7 +168,9 @@ Notes:
   `BluetoothDeviceListActivity` `n_360_bike_type`), so `N360ClusterDataReceiver` parses the Raider, not the unified
   `RaiderClusterDataReceiver`. Its dispatch sends frame id 25 (`5A 19`) to `readFrame19`: ISS duration [2..4] (lap time
   format), trip A distance [5..6], trip A mileage [7], trip B distance [8..9], trip B mileage [10], distance to empty
-  [11..12], trip A average speed [13], trip B average speed [14], ISS count [15]. Observed. Distances are signed
+  [11..12], trip A average speed [13], trip B average speed [14], ISS count [15]. Byte positions Observed; that the
+  Raider uses this layout is Inferred from the `N360HelperService` routing (the unified receiver is also wired), until a
+  rider log shows trip A at [5..6] tracking the `5A 10` trip meter. Distances are signed
   2-byte values stock keeps raw (`BigInteger.doubleValue`); the unit (km or 0.1 km) is Unknown until a rider log.
   RideLink parses trip A / B and range from it (`DisplayTelemetry`, family N360).
 - Fuel bars ≤ 1 broadcasts the low-fuel alert (existing `PROTOCOL.md`). Observed.

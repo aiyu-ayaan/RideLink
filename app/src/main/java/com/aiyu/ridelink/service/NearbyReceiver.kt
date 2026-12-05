@@ -71,6 +71,23 @@ class NearbyReceiver : BroadcastReceiver() {
             runCatching { nm.notify(NOTIFICATION_ID, n) }
         }
 
+        /**
+         * Companion presence (ScooterCompanionService) follows the same arm / disarm as the scan: only [address],
+         * and nothing after Disconnect, so a linked scooter cannot restart a session the rider ended.
+         * shortcut: removing a scooter keeps its association (unobserved); disassociate if the list in Android bothers riders.
+         */
+        @Suppress("DEPRECATION") // String forms: the request / AssociationInfo forms need API 33-36.
+        private fun observeCompanion(context: Context, address: String?) {
+            if (Build.VERSION.SDK_INT < 31) return
+            val cdm = context.getSystemService(android.companion.CompanionDeviceManager::class.java) ?: return
+            runCatching {
+                cdm.associations.forEach { linked ->
+                    if (address != null && linked.equals(address, ignoreCase = true)) cdm.startObservingDevicePresence(linked)
+                    else cdm.stopObservingDevicePresence(linked)
+                }
+            }.onFailure { Log.w(TAG, "companion observe failed", it) }
+        }
+
         fun clearPrompt(context: Context) {
             context.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
         }
@@ -87,6 +104,7 @@ class NearbyReceiver : BroadcastReceiver() {
          * shortcut: Bluetooth off/on drops the scan until the ride service starts again; add a BT state hook if that bites.
          */
         fun watch(context: Context, address: String?) {
+            observeCompanion(context, address)
             // BLUETOOTH_SCAN only exists on Android 12+; older versions always report it as denied.
             if (Build.VERSION.SDK_INT >= 31 &&
                 ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED

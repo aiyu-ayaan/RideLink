@@ -19,7 +19,8 @@ class ScooterCompanionService : CompanionDeviceService() {
 
     @Deprecated("Kept for Android 12; newer versions forward to it")
     override fun onDeviceAppeared(address: String) {
-        if (ClusterService.running) return
+        // Presence is only observed while a session is wanted (NearbyReceiver.watch); this guards a late callback.
+        if (ClusterService.running || controller.userStopped.value) return
         Log.i(TAG, "companion scooter appeared, starting ride session")
         controller.note("Scooter nearby (companion link), starting the ride session")
         runCatching { ClusterService.start(this) }.onFailure {

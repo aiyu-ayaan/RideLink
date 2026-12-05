@@ -32,7 +32,8 @@ internal fun Context.companionLinked(address: String) =
 
 /**
  * Returns a function that asks Android to associate an address; the system sheet finds the scooter while it
- * advertises (ignition on, not connected). [onResult] gets true once presence observing is on.
+ * advertises (ignition on, not connected). [onResult] gets true once associated; the ride service arms presence
+ * observing when its session runs (NearbyReceiver.watch), so linking never starts a session by itself.
  */
 @Composable
 internal fun rememberCompanionLinker(onResult: (Boolean) -> Unit): (String) -> Unit {
@@ -40,13 +41,7 @@ internal fun rememberCompanionLinker(onResult: (Boolean) -> Unit): (String) -> U
     val done = rememberUpdatedState(onResult)
     val pending = remember { arrayOfNulls<String>(1) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
-        val address = pending[0]
-        val ok = r.resultCode == android.app.Activity.RESULT_OK && address != null && Build.VERSION.SDK_INT >= 31 &&
-            runCatching {
-                @Suppress("DEPRECATION") // The ObservingDevicePresenceRequest form needs API 36.
-                context.getSystemService(CompanionDeviceManager::class.java)!!.startObservingDevicePresence(address)
-            }.isSuccess
-        done.value(ok)
+        done.value(r.resultCode == android.app.Activity.RESULT_OK && pending[0] != null)
     }
     return remember(launcher) {
         { address ->

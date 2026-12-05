@@ -494,7 +494,8 @@ Full research: development/docs/vehicles/RAIDER.md. Picked by hand (Settings -> 
   RideLink sends unread 0 and voice assist 0.
 - From the display, `5A 19` (`N360ClusterDataReceiver.readFrame19`; stock runs vehicle 29 on `N360HelperService`, not the
   unified `RaiderSpeedOMeter3`): ISS duration [2..4], trip A [5..6], trip A mileage [7], trip B [8..9], trip B mileage
-  [10], distance to empty [11..12], trip A / B average speed [13] / [14], ISS count [15]. Trip unit unconfirmed (raw).
+  [10], distance to empty [11..12], trip A / B average speed [13] / [14], ISS count [15]. Inferred from the
+  `N360HelperService` routing until a rider log confirms it; trip unit unconfirmed (raw).
 - Navigation: the SmartXonnect pair (`TVSMMapActivity.N251N109U347sendNavigationData`, `isN360Theme`), with the
   arrows from `getClusterPictogramMappingForRaider` (`0>0 1>1 2>2 3>10 4>11 5>12 6>9 7>57 8>22 15>2 16>12
   65>27 66>28 67>29 68>48 69>31 70>32`, 71 sent as 33 instead of stock 0), resent every 2.2 s like the LCD.
@@ -527,7 +528,8 @@ Full research: development/docs/vehicles/APACHE.md, RONIN.md. Picked by hand.
 - Nearest pump (`ClusterProtocol.nearestPump`; `U368SendDataToCluster` / `U449SendDataToCluster.sendLowFuelAlert`), Ronin and
   U449 / U469: `5A 4E <dist 2, BE> 00 00 00 00 00 51 01 00… FF`, dist = metres × 10 under 1000 m, else metres / 100.
   Stock finds the pump with Mappls nearby "petrol pump" and repeats text + pump every 400 ms; RideLink asks
-  OpenStreetMap (Overpass, `amenity=fuel` within 5 km, coarse fix) and sends the pump frame 200 ms after each pop-up.
+  OpenStreetMap (Overpass, `amenity=fuel` within 5 km, precise fix when granted) beside the pop-up, at most 12 s,
+  then sends the pump frame three times 400 ms apart under the nav lock.
 - Apache RTR 160 4V TFT U507 status (`U507SendDataToCluster.sendMobileData`, 12 h branch): the Ronin layout below
   with U449 battery levels (`getU449BatteryLevel`: ≤20 % 1, ≤40 2, ≤60 3, ≤80 4, else 5). No MTU request
   (`U324HelperService`). Navigation (`U507New_sendNavigationData`) is sent with the Apache frames; shortcut until a log.

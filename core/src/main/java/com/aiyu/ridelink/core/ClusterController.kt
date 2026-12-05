@@ -45,6 +45,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -1094,15 +1095,19 @@ class ClusterController @Inject constructor(
         note("Low fuel: display alert for ${m.name}")
         if (m.family == ClusterFamily.N360) repeat(10) { frames.forEach { send(it) }; delay(1_000) }
         else {
-            // Stock pairs the pop-up with the nearest pump (U368ClusterDataManager.startTimerForSendFuelAlert).
-            val pump = if (ClusterProtocol.hasPumpFrame(m)) weatherRepo.location()?.let { weatherRepo.nearestFuelMetres(it) } else null
-            pump?.let { note("Low fuel: nearest pump $it m") }
-            repeat(3) {
-                frames.forEach { send(it) }
-                if (pump != null) { delay(200); send(ClusterProtocol.nearestPump(pump)) }
-                delay(400)
+            // Stock pairs the pop-up with the nearest pump (U368ClusterDataManager.startTimerForSendFuelAlert). The lookup
+            // (precise fix + Overpass) runs beside the pop-up so a slow network never delays it.
+            val pump = if (ClusterProtocol.hasPumpFrame(m)) async {
+                withTimeoutOrNull(PUMP_LOOKUP_MS) { weatherRepo.location(precise = true)?.let { weatherRepo.nearestFuelMetres(it) } }
+            } else null
+            val shown = System.currentTimeMillis()
+            repeat(3) { frames.forEach { send(it) }; delay(400) }
+            pump?.await()?.let { metres ->
+                note("Low fuel: nearest pump $metres m")
+                // 5A 4E is the nav control DID: keep it out of the middle of a turn's two frames (issue #12).
+                repeat(3) { navLock.withLock { send(ClusterProtocol.nearestPump(metres)) }; delay(400) }
             }
-            delay(LOW_FUEL_SHOW_MS)
+            delay((LOW_FUEL_SHOW_MS - (System.currentTimeMillis() - shown)).coerceAtLeast(0))
             ClusterProtocol.lowFuelAlert(m, show = false)?.forEach { send(it) }
         }
     }
@@ -1230,6 +1235,8 @@ class ClusterController @Inject constructor(
 
     private companion object {
         const val LOW_FUEL_SHOW_MS = 15_000L
+        /** Nearest-pump lookup budget, inside the pop-up's [LOW_FUEL_SHOW_MS]. */
+        const val PUMP_LOOKUP_MS = 12_000L
         const val LOG_SIZE = 300
         const val RAIDER_LCD_CODE = 0xE3
         const val FIND_ME_FRAMES = 10
