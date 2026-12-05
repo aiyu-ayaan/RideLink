@@ -547,6 +547,9 @@
     <string name="filter_more">Filters</string>
     <string name="filter_starred">Starred</string>
     <string name="filter_route">With route</string>
+    <string name="filter_yesterday">Yesterday</string>
+    <string name="filter_dates">Dates</string>
+    <string name="filter_dates_title">Rides between</string>
     <string name="filter_distance">Distance</string>
     <string name="filter_distance_value">%1$s to %2$s km</string>
     <string name="filter_top_speed">Top speed at least</string>

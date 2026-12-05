@@ -19,6 +19,9 @@ every other language until a translation lands. Each key below still needs all 2
 
 ## Keys
 
+- `filter_yesterday`
+- `filter_dates`
+- `filter_dates_title`
 - `console_virtual_display`
 - `ride_range_estimated`
 - `settings_tank`
