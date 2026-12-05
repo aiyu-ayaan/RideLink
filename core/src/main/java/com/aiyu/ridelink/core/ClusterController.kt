@@ -797,7 +797,8 @@ class ClusterController @Inject constructor(
             calls.missedCallerSince(rang - 5_000)?.let { onMessage(MessageAlert(MessageAlert.Source.CALL, "Missed call", it, "")) }
         }
         _caller.value = null
-        callState = CallState.ENDED
+        // Raider (N360HelperService.onCallDisconnected): 2 = a ringing call ended unanswered, 5 = an answered call ended.
+        callState = if (callState != CallState.ACCEPTED && picked?.family == ClusterFamily.N360) CallState.DISCONNECTED else CallState.ENDED
         scope.launch {
             if (link.state.value is LinkState.Ready) {
                 val s = settings.current()

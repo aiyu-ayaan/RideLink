@@ -488,7 +488,13 @@ Full research: development/docs/vehicles/RAIDER.md. Picked by hand (Settings -> 
   (`BaseConnectHelperService.writeNavigationData`).
 - Status `5B 4A` (`sendMobileData`): `netBatt overspeed temp 02 hour12 min sec ampm(PM 1) missed netType d m yy
   unread voiceAssist 00 callStatus FF`; battery 0..4 (`getN360BatteryLevel`: ≤10 % 0, ≤24 1, ≤49 2, ≤74 3, else 4);
-  call status 1 / 2 / 5 else 0. RideLink sends unread 0 and voice assist 0.
+  call status (`N360DataSenderToCluster.onCallsStatus`, set in `N360HelperService`): 1 answered call in progress,
+  2 a ringing call ended unanswered (rejected or missed), 5 an answered call ended, else 0 (ringing is internal 6,
+  sent as 0). Stock holds 2 and 5 for 3 s (`changeCallStatusTimer`); RideLink holds them two status periods (4 s).
+  RideLink sends unread 0 and voice assist 0.
+- From the display, `5A 19` (`N360ClusterDataReceiver.readFrame19`; stock runs vehicle 29 on `N360HelperService`, not the
+  unified `RaiderSpeedOMeter3`): ISS duration [2..4], trip A [5..6], trip A mileage [7], trip B [8..9], trip B mileage
+  [10], distance to empty [11..12], trip A / B average speed [13] / [14], ISS count [15]. Trip unit unconfirmed (raw).
 - Navigation: the SmartXonnect pair (`TVSMMapActivity.N251N109U347sendNavigationData`, `isN360Theme`), with the
   arrows from `getClusterPictogramMappingForRaider` (`0>0 1>1 2>2 3>10 4>11 5>12 6>9 7>57 8>22 15>2 16>12
   65>27 66>28 67>29 68>48 69>31 70>32`, 71 sent as 33 instead of stock 0), resent every 2.2 s like the LCD.

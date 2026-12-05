@@ -169,6 +169,15 @@ class DisplayTelemetryTest {
         assertEquals(5, t.gear)
     }
 
+    /** N360ClusterDataReceiver.readFrame19 (stock's Raider path): trip A [5..6], trip B [8..9], range [11..12]. */
+    @Test fun raiderTripsAndRange() {
+        val t = DisplayTelemetry().merge(frame("5a 19 00 00 00 04 d2 0c 00 7b 0d 00 c8 1e 1f 00 00 00 00 ff"), ClusterFamily.N360)
+        assertEquals(1234, t.tripA)
+        assertEquals(123, t.tripB)
+        assertEquals(200, t.rangeKm)
+        assertEquals(null, t.averageEconomy)
+    }
+
     /** U368DataParser: gear low nibble, mode [17] & 0x0F, 5A 19 trips in 0.1 km and range, fuel is a percentage. */
     @Test fun roninGearModeTripsAndRange() {
         val t = DisplayTelemetry()

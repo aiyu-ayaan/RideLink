@@ -60,7 +60,7 @@ data class DisplayTelemetry(
     val lapNumber: Int? = null,
     /** EV battery percent, 5A 13 / 5A 23 [2] (U467BatteryPercentage). */
     val evBatteryPercent: Int? = null,
-    /** EV trip A / B distance, 5A 19 [3..4] / [8..9] (U546TripData), raw. */
+    /** Trip A / B distance from 5A 19: EV [3..4] / [8..9] (U546TripData) and Raider [5..6] / [8..9] raw, Ronin in km. */
     val tripA: Int? = null,
     val tripB: Int? = null,
 ) {
@@ -141,6 +141,9 @@ data class DisplayTelemetry(
                 rpm = be(16, 2) ?: rpm,
             )
             0x11 -> return merge(frame).copy(gear = u8(5) ?: gear)
+            // Stock runs vehicle 29 on N360HelperService, so N360ClusterDataReceiver.readFrame19 applies, not the unified
+            // RaiderSpeedOMeter3: trip A [5..6], trip B [8..9] (raw, as stock keeps them), distance to empty [11..12].
+            0x19 -> return copy(tripA = be(5, 2) ?: tripA, tripB = be(8, 2) ?: tripB, rangeKm = be(11, 2) ?: rangeKm)
         }
         return when (did) {
             // Speedometer 1.

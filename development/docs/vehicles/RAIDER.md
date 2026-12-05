@@ -2,8 +2,8 @@
 
 **Status (2026-11-29): implemented** as `ClusterModel.RAIDER` (phase 2): status frame, SmartXonnect navigation with
 the Raider arrows, firmware-date XOR, custom line with parameter bytes, artist `5B 65`, weather, telemetry (gear,
-switch at [11]) and the LCD rules. Byte layouts in `PROTOCOL.md` ("Raider 125"). Still open: trip A / B frame id and
-call-status meanings (issue #45), owner check (issue #46).
+switch at [11]) and the LCD rules. Byte layouts in `PROTOCOL.md` ("Raider 125"). Trip A / B frame id and
+call-status values settled from the decompile (issue #45); trip distance unit still needs a rider log. Owner check: issue #46.
 
 Requested in issue #19. Byte indexes 0-based. Labels: Observed / Inferred / Unknown.
 
@@ -85,7 +85,7 @@ Incoming frames carry the checksum in byte 18 (`U399ChecksumUtils.isValidChecksu
 | 15 | unread message count (`BluetoothUtil.getUnreadMsgCount`) |
 | 16 | voice-assist state (`pref_voice_assists_state`) |
 | 17 | `00` |
-| 18 | call status: 1, 2 or 5 (`onCallsStatus`; 2 and 5 also start `changeCallStatusTimer`), else 0. Meaning of each value Unknown; read `N360DataSenderToCluster.changeCallStatusTimer` and where `onCallsStatus` is set |
+| 18 | call status (`onCallsStatus`, set in `N360HelperService`): 1 answered call in progress (`onCallReceived`: 6 -> 1), 2 a ringing call ended unanswered (`onCallDisconnected`: 6 -> 2), 5 an answered call ended (1 -> 5), else 0; ringing is internal 6, sent as 0. 2 and 5 drop to 0 after 3 s (`changeCallStatusTimer`). Observed |
 | 19 | `FF` |
 
 Battery level (`BluetoothUtil.getN360BatteryLevel`): 0–10 % → 0, 11–24 → 1, 25–49 → 2, 50–74 → 3, 75–100 → 4.
@@ -152,7 +152,7 @@ Song `5B 62`, artist **`5B 65`** (not `63`), play state `5B 60`, volume frame fr
 |---|---|
 | `5A 10` | speed [2], odometer [3..5], fuel [6], average speed [7], trip status [8], top speed [9], throttle [10], switch / location tag [11], 0-60 time [12], average mileage [13], trip F meter [14..15], RPM [16..17], checksum [18] |
 | `5A 11` | fuel sensor fail [2], vehicle state 1 [3], service reminder [4], **gear [5]**, ISS / state 2 [6], software version [7], MIL code [8], vehicle model [9] (0xE3 = LCD), diagnostics [10], ISG code [11], turn indicators [12], connector [13], backlight / BT pair [17] (high nibble / 2 = backlight) |
-| `5A 19` | ISS duration [2..4], OTA [5], average economy [8], instant economy [9], distance to empty [11..12], ISS count [15..17] |
+| `5A 19` | unified `RaiderSpeedOMeter3`: ISS duration [2..4], OTA [5], average economy [8], instant economy [9], distance to empty [11..12], ISS count [15..17]. Not the path stock uses, see the trip note |
 | `5A 18` | same as Ntorq `5A 18` (engine load, MAP, temps, battery voltage [11], run time, distance, injection volume) |
 | `5A 6B` | music command [2] |
 | `5A 54` | ack, music command [2] |
@@ -164,10 +164,13 @@ Notes:
 - The legacy receiver drops `5A 10` frames whose [11] has bit 7 set (`N360ClusterDataReceiver`, `(bArr[11] & 128)
   != 128`). Observed. Inferred: bit 7 is a flag, the low bits are the switch action (accept 1, reject 2, as on
   Ntorq). Confirm with a rider log.
-- Trip A / Trip B: the legacy receiver's `readFrame19` reads trip A distance [5..6], trip A mileage [7], trip B
-  distance [8..9], trip B mileage [10], trip A average speed [13], trip B average speed [14]. Observed. Which DID
-  carries it is Unknown (the dispatch around `N360ClusterDataReceiver` line 1545 was garbled); it conflicts with the
-  unified `5A 19` layout above. A rider log with RX lines settles it.
+- Trip A / Trip B are `5A 19`. Stock starts `N360HelperService` for vehicle type 29 (`DashboardBikeListAdapter`,
+  `BluetoothDeviceListActivity` `n_360_bike_type`), so `N360ClusterDataReceiver` parses the Raider, not the unified
+  `RaiderClusterDataReceiver`. Its dispatch sends frame id 25 (`5A 19`) to `readFrame19`: ISS duration [2..4] (lap time
+  format), trip A distance [5..6], trip A mileage [7], trip B distance [8..9], trip B mileage [10], distance to empty
+  [11..12], trip A average speed [13], trip B average speed [14], ISS count [15]. Observed. Distances are signed
+  2-byte values stock keeps raw (`BigInteger.doubleValue`); the unit (km or 0.1 km) is Unknown until a rider log.
+  RideLink parses trip A / B and range from it (`DisplayTelemetry`, family N360).
 - Fuel bars ≤ 1 broadcasts the low-fuel alert (existing `PROTOCOL.md`). Observed.
 
 ## What RideLink needs for the Raider
