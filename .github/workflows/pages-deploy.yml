@@ -1,7 +1,8 @@
 # Deploys the docs site (GitHub Pages) by hand, for a site change that should
 # go live before the next release:
 #
-#   gh workflow run pages-deploy.yml
+#   gh workflow run pages-deploy.yml              (docs/ on master)
+#   gh workflow run pages-deploy.yml -f ref=v1.2.4 (an older site)
 #
 # Same steps as the `site` job in release.yml, which deploys after every stable
 # release. The site always names the latest stable release.
@@ -10,6 +11,11 @@ name: Deploy docs site
 
 on:
   workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch, tag or commit whose docs/ to deploy'
+        required: false
+        default: master
 
 permissions:
   contents: read
@@ -30,6 +36,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
 
       - uses: actions/setup-node@v4
         with:
