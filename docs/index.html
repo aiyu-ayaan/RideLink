@@ -91,6 +91,7 @@
       </a>
 
       <ul class="nav-links">
+        <li><a href="#whats-new">What's new</a></li>
         <li><a href="#features" data-i18n="nav.features">Features</a></li>
         <li><a href="#screenshots" data-i18n="nav.screenshots">Screenshots</a></li>
         <li><a href="#scooters" data-i18n="nav.scooters">Scooters</a></li>
@@ -177,6 +178,27 @@
               <img id="hero-preview-img" src="screenshots/ride-light.png" data-light-src="screenshots/ride-light.png" data-dark-src="screenshots/ride-dark.png" alt="RideLink Ride screen showing live telemetry, turn-by-turn navigation, and SmartXonnect controls" width="1080" height="2400">
             </div>
           </div>
+          <!-- What the scooter's display shows while the phone navigates; ride.js plays a short loop. -->
+          <figure class="cluster" aria-label="The scooter display showing the next turn from Google Maps">
+            <div class="cluster-screen" aria-hidden="true">
+              <div class="cluster-top">
+                <span class="cluster-clock" data-cluster="clock">18:42</span>
+                <span class="cluster-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>87%</span>
+              </div>
+              <div class="cluster-turn">
+                <svg class="cluster-arrow" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path data-cluster="arrow" d="M16 42V22a6 6 0 0 1 6-6h14M30 9l7 7-7 7"/></svg>
+                <div>
+                  <p class="cluster-distance"><span data-cluster="distance">400</span><small>m</small></p>
+                  <p class="cluster-street" data-cluster="street">MG Road</p>
+                </div>
+              </div>
+              <div class="cluster-bottom">
+                <span><b data-cluster="speed">42</b> km/h</span>
+                <span><b data-cluster="left">3.2</b> km left</span>
+              </div>
+            </div>
+            <figcaption>On your scooter</figcaption>
+          </figure>
         </div>
       </div>
     </section>
@@ -196,6 +218,21 @@
           <span class="stat-value" data-i18n="stat3.value">Zero Lock-In</span>
           <span class="stat-label" data-i18n="stat3.label">Optional Google backup, never forced</span>
         </div>
+      </div>
+    </section>
+
+    <!-- What's new: filled from the latest GitHub release by ride.js; stays hidden if GitHub can't be reached. -->
+    <section id="whats-new" class="section news" hidden>
+      <div class="container news-grid">
+        <div class="news-head">
+          <h2 class="news-version" data-news="version"></h2>
+          <p class="news-date" data-news="date"></p>
+          <div class="news-actions">
+            <a class="btn btn-tonal btn-sm" data-news="release" href="https://github.com/aiyu-ayaan/RideLink/releases/latest" target="_blank" rel="noopener noreferrer">Full release notes</a>
+            <a class="btn btn-text btn-sm" data-news="discussion" href="https://github.com/aiyu-ayaan/RideLink/discussions/categories/announcements" target="_blank" rel="noopener noreferrer">Screenshots and GIFs</a>
+          </div>
+        </div>
+        <div class="news-body" data-news="body"></div>
       </div>
     </section>
 
@@ -509,5 +546,6 @@
 
   <script src="i18n.js"></script>
   <script src="app.js"></script>
+  <script src="ride.js"></script>
 </body>
 </html>

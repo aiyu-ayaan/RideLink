@@ -62,6 +62,7 @@
 
     // version.json only moves when a commit lands, so ask GitHub for the latest stable release too.
     const latest = await fetchJson("https://api.github.com/repos/aiyu-ayaan/RideLink/releases/latest");
+    if (latest) document.dispatchEvent(new CustomEvent("ridelink:release", { detail: latest }));
     const apk = latest?.assets?.find((a) => a.name === "RideLink.apk");
     if (!apk) return;
     showRelease({
