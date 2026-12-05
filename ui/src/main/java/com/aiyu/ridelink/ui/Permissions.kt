@@ -61,3 +61,11 @@ internal val preciseLocationPermissions = arrayOf(Manifest.permission.ACCESS_FIN
 
 /** Ride check-in: send the SMS and put a precise link in it. */
 internal val checkInPermissions = arrayOf(Manifest.permission.SEND_SMS) + preciseLocationPermissions
+
+/** Phones whose own app killer (OxygenOS `o-kill`, MIUI, Funtouch) ends RideLink even out of battery optimisation. */
+internal val oemKiller = Build.MANUFACTURER.lowercase() in setOf("oneplus", "oppo", "realme", "xiaomi", "redmi", "poco", "vivo", "iqoo")
+
+/** App info, where these phones keep Battery usage (background activity, auto launch). */
+internal fun Context.openAppInfo() {
+    startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName")))
+}

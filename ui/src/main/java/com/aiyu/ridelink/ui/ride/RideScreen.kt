@@ -107,6 +107,8 @@ import androidx.compose.material3.FilterChipDefaults
 import com.aiyu.ridelink.ui.nav.BottomBarSpacer
 import com.aiyu.ridelink.ui.R
 import com.aiyu.ridelink.ui.askBatteryExemption
+import com.aiyu.ridelink.ui.oemKiller
+import com.aiyu.ridelink.ui.openAppInfo
 import com.aiyu.ridelink.ui.bluetoothPermissions
 import com.aiyu.ridelink.ui.care.CareCard
 import com.aiyu.ridelink.ui.care.CareViewModel
@@ -186,6 +188,13 @@ fun RideScreen(vm: MainViewModel, onConnect: () -> Unit, onDisconnect: () -> Uni
             if (bluetoothOk && !batteryOk) {
                 PermissionCard(Icons.Rounded.BatteryAlert, R.string.perm_battery_title, R.string.perm_battery_body, R.string.perm_grant, optional = true) {
                     context.askBatteryExemption()
+                }
+            }
+            // Out of battery optimisation the OEM killer still ends the app (#94): one-time pointer to App info.
+            if (bluetoothOk && batteryOk && paired && oemKiller && !settings.oemHintDone) {
+                PermissionCard(Icons.Rounded.BatteryAlert, R.string.perm_oem_title, R.string.perm_oem_body, R.string.perm_open_settings, optional = true) {
+                    vm.setOemHintDone()
+                    context.openAppInfo()
                 }
             }
     }

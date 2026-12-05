@@ -19,4 +19,4 @@ every other language until a translation lands. Each key below still needs all 2
 
 ## Keys
 
-None pending (2026-12-05).
+- `perm_oem_title`, `perm_oem_body` (OEM app-killer card, #94)

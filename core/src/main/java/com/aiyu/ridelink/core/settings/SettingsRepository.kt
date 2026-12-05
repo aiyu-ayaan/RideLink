@@ -124,6 +124,8 @@ data class Settings(
     val backupWifiOnly: Boolean = false,
     /** Anonymous usage statistics through Firebase Analytics (no ride data, names or numbers). */
     val usageStats: Boolean = true,
+    /** OEM app-killer hint (OnePlus, OPPO, realme, Xiaomi, vivo) dismissed on this phone. */
+    val oemHintDone: Boolean = false,
 ) {
     companion object {
         val BRIGHTNESS_RANGE = 2..5
@@ -207,11 +209,13 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val backupFrequency = stringPreferencesKey("backup_frequency")
         val backupWifiOnly = booleanPreferencesKey("backup_wifi_only")
         val usageStats = booleanPreferencesKey("usage_stats")
+        val oemHintDone = booleanPreferencesKey("oem_hint_done")
     }
 
     /** Keys that describe this phone, not the rider: never sent to or restored from the cloud backup. */
     private val localOnly = setOf(
         K.updateChecked.name, K.updateSnoozed.name, K.welcomeDone.name, K.careNotified.name, K.saveLogs.name,
+        K.oemHintDone.name,
     )
 
     val settings: Flow<Settings> = context.store.data.map { p ->
@@ -275,6 +279,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             languageTag = p[K.languageTag]?.takeIf { it.isNotBlank() },
             // Installs from before the welcome screen already have a scooter: they are not new riders.
             welcomeDone = p[K.welcomeDone] ?: (p[K.address] != null),
+            oemHintDone = p[K.oemHintDone] ?: false,
             backupFrequency = p[K.backupFrequency]?.let { runCatching { BackupFrequency.valueOf(it) }.getOrNull() } ?: BackupFrequency.WEEKLY,
             backupWifiOnly = p[K.backupWifiOnly] ?: false,
             usageStats = p[K.usageStats] ?: true,
@@ -320,6 +325,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setUpdateSnoozedUntil(at: Long) { context.store.edit { it[K.updateSnoozed] = at } }
     suspend fun setDeveloperMode(on: Boolean) { context.store.edit { it[K.developer] = on } }
     suspend fun setWelcomeDone() { context.store.edit { it[K.welcomeDone] = true } }
+    suspend fun setOemHintDone() { context.store.edit { it[K.oemHintDone] = true } }
     suspend fun setSaveLogs(on: Boolean) { context.store.edit { it[K.saveLogs] = on } }
     suspend fun setDisplayBrightness(level: Int) { context.store.edit { it[K.brightness] = level.coerceIn(Settings.BRIGHTNESS_RANGE) } }
     suspend fun setSmsAlerts(on: Boolean) { context.store.edit { it[K.smsAlerts] = on } }

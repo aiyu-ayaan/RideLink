@@ -122,6 +122,8 @@
     <string name="parked_open">Open in Maps</string>
     <string name="perm_battery_title">Keep RideLink running</string>
     <string name="perm_battery_body">Turn off battery optimisation for RideLink so the display keeps getting the time, signal, turns and calls while the screen is off. On OPPO, realme, OnePlus, vivo and Xiaomi phones also allow RideLink to run in the background in the phone\'s own app settings.</string>
+    <string name="perm_oem_title">Stop your phone closing RideLink</string>
+    <string name="perm_oem_body">This phone closes apps in the background even with battery optimisation off. In App info, open Battery usage and turn on Allow background activity and Auto launch (on Xiaomi: Autostart and No restrictions).</string>
 
     <!-- Settings screen -->
     <string name="settings_scooter">Scooter</string>

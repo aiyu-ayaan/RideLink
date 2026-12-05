@@ -140,6 +140,7 @@ class MainViewModel @Inject constructor(
         repo.current().deviceAddress?.let { garage.setModel(it, model) }
     }
     fun setRiderName(name: String) = viewModelScope.launch { repo.setRiderName(name) }
+    fun setOemHintDone() = viewModelScope.launch { repo.setOemHintDone() }
     fun setDisplayLines(line1: String, line2: String) = viewModelScope.launch { repo.setDisplayLines(line1, line2) }
     fun sendDisplayText() = controller.sendDisplayTextNow()
     fun findMe() = controller.findMe()
