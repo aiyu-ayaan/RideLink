@@ -11,8 +11,6 @@
   const sunIcon = document.getElementById("theme-icon-sun");
   const moonIcon = document.getElementById("theme-icon-moon");
   const heroPreviewImg = document.getElementById("hero-preview-img");
-  const tabButtons = document.querySelectorAll(".tab-btn[data-screen]");
-  const screenItems = document.querySelectorAll(".screen-item[data-screen]");
 
   const THEME_MODES = ["system", "light", "dark"];
   let currentThemeMode = "system";
@@ -220,15 +218,6 @@
     }
   }
 
-  function setActiveScreen(screenId) {
-    tabButtons.forEach((btn) => {
-      btn.setAttribute("aria-selected", btn.dataset.screen === screenId ? "true" : "false");
-    });
-    screenItems.forEach((item) => {
-      item.classList.toggle("is-active", item.dataset.screen === screenId);
-    });
-  }
-
   if (themeToggle) {
     themeToggle.addEventListener("click", () => {
       const idx = THEME_MODES.indexOf(currentThemeMode);
@@ -242,14 +231,6 @@
       if (currentThemeMode === "system") applyTheme("system", false);
     });
   }
-
-  tabButtons.forEach((btn) => {
-    btn.addEventListener("click", () => setActiveScreen(btn.dataset.screen));
-  });
-
-  screenItems.forEach((item) => {
-    item.addEventListener("click", () => setActiveScreen(item.dataset.screen));
-  });
 
   populateLanguages();
   applyTheme(resolveInitialTheme(), false);
