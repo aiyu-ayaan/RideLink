@@ -143,4 +143,32 @@ class CareMathTest {
     @Test fun evCareItemsSkipEngineAndPuc() {
         assertEquals(listOf(CareItem.BRAKES, CareItem.INSURANCE), CareItem.entries.filter { it.forEv })
     }
+
+    @Test fun estimatedRangeFromGaugeTankAndMileage() {
+        // 3 of 6 bars on a 6 l tank at 45 km/l: 3 l left = 135 km.
+        assertEquals(135, CareMath.estimatedRangeKm(CareMath.fuelFraction(bars = 3, gaugeSize = 6, percent = null), 6.0, 45.0))
+        // Percent displays (Ronin, RR310): 25 % of 14 l at 35 km/l.
+        assertEquals(123, CareMath.estimatedRangeKm(CareMath.fuelFraction(bars = null, gaugeSize = 9, percent = 25), 14.0, 35.0))
+        // A reading past the gauge is a full tank, not more.
+        assertEquals(1.0, CareMath.fuelFraction(bars = 7, gaugeSize = 5, percent = null)!!, 0.001)
+    }
+
+    @Test fun estimatedRangeNeedsEveryInput() {
+        assertNull(CareMath.estimatedRangeKm(null, 6.0, 45.0))
+        assertNull(CareMath.estimatedRangeKm(0.5, 6.0, null))
+        assertNull(CareMath.estimatedRangeKm(0.5, 6.0, 0.0))
+        assertNull(CareMath.estimatedRangeKm(0.5, 0.0, 45.0))
+        assertNull(CareMath.fuelFraction(bars = null, gaugeSize = 6, percent = null))
+        assertNull(CareMath.fuelFraction(bars = null, gaugeSize = 6, percent = 140))
+    }
+
+    @Test fun rangeEstimateUsesTheDisplayReading() {
+        val m = com.aiyu.ridelink.core.protocol.ClusterModel.NTORQ_U458
+        val t = com.aiyu.ridelink.core.protocol.DisplayTelemetry(fuelLevel = 3, averageEconomy = 50)
+        // 3 of 5 bars of 5.8 l at the log's 40 km/l; the display's 50 km/l only without a log.
+        assertEquals(139, CareMath.rangeEstimate(t, m, gaugeBars = null, tankLitres = null, logKmpl = 40.0))
+        assertEquals(174, CareMath.rangeEstimate(t, m, gaugeBars = null, tankLitres = null, logKmpl = null))
+        assertEquals(120, CareMath.rangeEstimate(t, m, gaugeBars = null, tankLitres = 5.0, logKmpl = 40.0))
+        assertNull(CareMath.rangeEstimate(t, com.aiyu.ridelink.core.protocol.ClusterModel.IQUBE_U347, null, null, 40.0))
+    }
 }

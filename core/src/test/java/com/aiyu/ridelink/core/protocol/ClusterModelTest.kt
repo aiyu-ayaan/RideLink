@@ -47,4 +47,13 @@ class ClusterModelTest {
     @Test fun everyModelHasASeries() {
         assertTrue(ClusterModel.entries.filter { it.name.startsWith("NTORQ_") }.all { it.series == Series.NTORQ })
     }
+
+    @Test fun tankSizesFromTheSpecSheets() {
+        assertEquals(5.8, ClusterModel.NTORQ_U458.tankLitres!!, 0.01)
+        assertEquals(10.0, ClusterModel.RAIDER.tankLitres!!, 0.01)
+        assertEquals(12.0, ClusterModel.APACHE_U507.tankLitres!!, 0.01)
+        assertEquals(14.0, ClusterModel.RONIN.tankLitres!!, 0.01)
+        assertEquals(null, ClusterModel.IQUBE_U347.tankLitres)
+        ClusterModel.entries.filter { it.capabilities.fuel }.forEach { assertTrue(it.name, (it.tankLitres ?: 0.0) > 0) }
+    }
 }

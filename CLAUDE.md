@@ -24,7 +24,7 @@ Modules:
   `phone/CallControl` (TelecomManager), `display/DisplayTemplate` (live custom lines), `settings/` (DataStore),
   `analytics/` (`RideMath` pure stats, `RideRecorder` auto-records rides, `RideStore` framework SQLite),
   `care/` (`CareMath` mileage + due status, `FuelWatch` refuel / low fuel, `CareMonitor`, `CareStore` care.db),
-  `phone/RideCheckIn` (start/end SMS).
+  `phone/RideCheckIn` (start/end SMS), `protocol/VirtualDisplay` (in-app display for the emulator).
   `account/AccountRepository` (optional Google sign-in: Credential Manager bottom sheet -> Firebase Auth).
   `backup/` (Firestore cloud backup: `BackupCodec` pure doc mapping + plans, `BackupRepository` engine + sync state
   `backup.db` + WorkManager scheduling, `BackupWorker`). Firebase Analytics is on via the `core` dependency.
@@ -177,7 +177,10 @@ Error `[28444] Developer console is not set up correctly` = the package + SHA-1 
 1. Console -> Demo ride: fake route, speed and call through the real encoder (UI + frames).
 2. `fake_cluster.py` on this PC + the app on a real phone: pair with `TVSBT01`, every frame is decoded
    and logged to `captures/`. Type hex into the fake's stdin to send frames back (e.g. `5a 10 00 3e …`).
-3. The Android emulator has no host Bluetooth passthrough; BLE tests need a real phone.
+3. The Android emulator has no host Bluetooth passthrough. Console -> Virtual scooter saves an in-app display for the
+   picked model (`VirtualDisplay`, address `02:52:4C:56:44:<model ordinal>`): a full session with telemetry, ride
+   recording and the estimated range, and `Display:` notes showing each frame as that display reads it (pick another
+   model afterwards to see a wrong key garble text, issue #79). Radio, pairing and bonding still need a real phone.
 
 ## Working docs
 

@@ -498,6 +498,9 @@ fun SettingsScreen(
             if (gaugeModel.capabilities.fuel && !gaugeModel.fuelPercent) item {
                 FuelGaugePicker(s.fuelGaugeBars, gaugeModel.fuelGaugeBars, vm::setFuelGaugeBars)
             }
+            gaugeModel.tankLitres?.let { modelTank ->
+                item { TankSlider(s.tankDecilitres, (modelTank * 10).roundToInt(), vm::setTankDecilitres) }
+            }
             item {
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.settings_model)) },
@@ -769,6 +772,28 @@ private fun FuelGaugePicker(saved: Int?, auto: Int, onPick: (Int?) -> Unit) {
                 }
             }
         }
+    }
+}
+
+/** Fuel tank size for the estimated range; starts at the model's spec, Reset returns to it. Saved when the finger lifts. */
+@Composable
+private fun TankSlider(saved: Int?, modelDl: Int, onSave: (Int?) -> Unit) {
+    val range = Settings.TANK_DL_RANGE
+    var value by remember(saved, modelDl) { mutableFloatStateOf((saved ?: modelDl).toFloat()) }
+    Column(Modifier.padding(horizontal = Dimens.gutter)) {
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.settings_tank, value.roundToInt() / 10.0)) },
+            supportingContent = { Text(stringResource(R.string.settings_tank_hint)) },
+            trailingContent = if (saved != null) {
+                { TextButton(onClick = { onSave(null) }) { Text(stringResource(R.string.settings_tank_reset)) } }
+            } else null,
+        )
+        Slider(
+            value = value,
+            onValueChange = { value = it },
+            onValueChangeFinished = { onSave(value.roundToInt().takeIf { it != modelDl }) },
+            valueRange = range.first.toFloat()..range.last.toFloat(),
+        )
     }
 }
 

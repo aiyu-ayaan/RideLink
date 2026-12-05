@@ -1,5 +1,6 @@
 package com.aiyu.ridelink.ui.ride
 
+import com.aiyu.ridelink.core.care.CareMath
 import com.aiyu.ridelink.core.ble.FoundCluster
 import android.content.Intent
 import android.os.PowerManager
@@ -208,7 +209,11 @@ fun RideScreen(vm: MainViewModel, onConnect: () -> Unit, onDisconnect: () -> Uni
     }
     val details: @Composable ColumnScope.() -> Unit = {
             AnimatedVisibility(settings.showRideData && telemetry.hasRideData, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-                RideDataCard(telemetry, model, settings.fuelGaugeBars, careUi.averageKmpl.takeUnless { careUi.ev })
+                val logKmpl = careUi.averageKmpl.takeUnless { careUi.ev }
+                RideDataCard(
+                    telemetry, model, settings.fuelGaugeBars, logKmpl,
+                    CareMath.rangeEstimate(telemetry, model, settings.fuelGaugeBars, settings.tankDecilitres?.div(10.0), logKmpl),
+                )
             }
             AnimatedVisibility(settings.showVehicle && telemetry.hasHealth, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
                 VehicleCard(telemetry)

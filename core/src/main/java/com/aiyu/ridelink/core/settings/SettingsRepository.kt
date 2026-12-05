@@ -102,6 +102,8 @@ data class Settings(
     val lowFuelKm: Int = DEFAULT_LOW_FUEL_KM,
     /** Bars on the rider's fuel gauge; null = the model's count (ClusterModel.fuelGaugeBars). */
     val fuelGaugeBars: Int? = null,
+    /** Fuel tank in 0.1 l for the estimated range; null = the model's (ClusterModel.tankLitres). */
+    val tankDecilitres: Int? = null,
     /** Notify when a service item or paper is due, and flash it on the display on connect. */
     val careReminders: Boolean = true,
     /** ISO date of the last care notification, so it comes at most once a day. */
@@ -131,6 +133,8 @@ data class Settings(
         val LOW_FUEL_RANGE = 10..60
         /** Fuel gauge sizes the rider can pick; TVS displays draw 5, 6, 8 or 9 bars. */
         val FUEL_GAUGE_RANGE = 4..10
+        /** Tank sizes the rider can set, 0.1 l steps (3 to 25 l). */
+        val TANK_DL_RANGE = 30..250
     }
 }
 
@@ -191,6 +195,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val lowFuel = booleanPreferencesKey("low_fuel_alert")
         val lowFuelKm = intPreferencesKey("low_fuel_km")
         val fuelGaugeBars = intPreferencesKey("fuel_gauge_bars")
+        val tankDl = intPreferencesKey("tank_dl")
         val careReminders = booleanPreferencesKey("care_reminders")
         val careNotified = stringPreferencesKey("care_notified_on")
         val chatReply = booleanPreferencesKey("chat_auto_reply")
@@ -260,6 +265,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             lowFuelAlert = p[K.lowFuel] ?: true,
             lowFuelKm = p[K.lowFuelKm] ?: Settings.DEFAULT_LOW_FUEL_KM,
             fuelGaugeBars = p[K.fuelGaugeBars]?.takeIf { it in Settings.FUEL_GAUGE_RANGE },
+            tankDecilitres = p[K.tankDl]?.takeIf { it in Settings.TANK_DL_RANGE },
             careReminders = p[K.careReminders] ?: true,
             careNotifiedOn = p[K.careNotified] ?: "",
             chatAutoReply = p[K.chatReply] ?: false,
@@ -334,6 +340,9 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setLowFuelAlert(on: Boolean) { context.store.edit { it[K.lowFuel] = on } }
     suspend fun setFuelGaugeBars(bars: Int?) {
         context.store.edit { if (bars == null) it.remove(K.fuelGaugeBars) else it[K.fuelGaugeBars] = bars.coerceIn(Settings.FUEL_GAUGE_RANGE) }
+    }
+    suspend fun setTankDecilitres(dl: Int?) {
+        context.store.edit { if (dl == null) it.remove(K.tankDl) else it[K.tankDl] = dl.coerceIn(Settings.TANK_DL_RANGE) }
     }
     suspend fun setLowFuelKm(km: Int) { context.store.edit { it[K.lowFuelKm] = km.coerceIn(Settings.LOW_FUEL_RANGE) } }
     suspend fun setCareReminders(on: Boolean) { context.store.edit { it[K.careReminders] = on } }

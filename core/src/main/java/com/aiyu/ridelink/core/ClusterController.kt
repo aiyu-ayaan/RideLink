@@ -1,5 +1,6 @@
 package com.aiyu.ridelink.core
 
+import com.aiyu.ridelink.core.care.CareMath
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -78,6 +79,7 @@ class ClusterController @Inject constructor(
     private val logFile: LogFile,
     private val garage: GarageStore,
     private val rides: com.aiyu.ridelink.core.analytics.RideStore,
+    private val careStore: com.aiyu.ridelink.core.care.CareStore,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var session: Job? = null
@@ -960,7 +962,10 @@ class ClusterController @Inject constructor(
             DisplayTemplate.Token.SPEED to (t.speedKmh ?: _speed.value)?.toString(),
             DisplayTemplate.Token.ODO to t.odometerKm?.toInt()?.toString(),
             DisplayTemplate.Token.TRIP to t.tripKm?.toInt()?.toString(),
-            DisplayTemplate.Token.RANGE to t.rangeKm?.toString(),
+            // Displays without a distance to empty get the estimate (fuel left x tank x fuel-log mileage).
+            DisplayTemplate.Token.RANGE to (t.rangeKm ?: CareMath.rangeEstimate(
+                t, model(s), s.fuelGaugeBars, s.tankDecilitres?.div(10.0), CareMath.averageKmpl(CareMath.spans(careStore.fills.value)),
+            ))?.toString(),
             DisplayTemplate.Token.FUEL to model(s).let { m -> t.fuelGauge(m, s.fuelGaugeBars ?: m.fuelGaugeBars) ?: t.fuelPercent(m) }?.toString(),
             DisplayTemplate.Token.MILEAGE to t.averageEconomy?.toString(),
             DisplayTemplate.Token.WHATSAPP to _social.value.whatsappMessages.takeIf { it > 0 }?.toString(),
