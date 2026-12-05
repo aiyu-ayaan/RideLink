@@ -23,7 +23,7 @@
 - [x] Overspeed alert limit and missed-call badge in the status frame
 - [x] Vehicle card (5A 18 + diagnostics) and model code reported by the display in Settings
 - [x] Custom display text lines, reject-with-SMS message, voice assistant button
-- [ ] Cricket / football / news, vehicle settings, image transfer (need the decompile shared)
+- [x] Cricket / football / news and image transfer: out of scope (TVS server feeds `IceApiService`, caller photo / DigiDoc; FEATURES.md). Vehicle settings: follow-me headlamp done, idle start-stop open (#58)
 - [x] 5A 6B music buttons from the display drive the playing app (#67)
 - [x] Screenshots refreshed from a current build (Scooter page with the grouped model picker) (#69)
 - [ ] Re-run fake_cluster.py with a real phone to check every new frame decodes (#68)
