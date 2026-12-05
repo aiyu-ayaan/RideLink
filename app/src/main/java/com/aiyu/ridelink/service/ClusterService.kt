@@ -78,6 +78,7 @@ class ClusterService : LifecycleService() {
         NearbyReceiver.clearPrompt(this)
         controller.userStopped.value = false
         running = true
+        setWanted(this, true)
         controller.start()
         // Armed while the session runs, so the scooter wakes RideLink again if Android kills it.
         if (watchJob == null) watchJob = lifecycleScope.launch {
@@ -127,7 +128,9 @@ class ClusterService : LifecycleService() {
     private fun mayRestartAlone() = Build.VERSION.SDK_INT < 31 ||
         getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
 
+    /** Disconnect or the idle stop: the only intentional ends, so [resume] leaves the session off after either. */
     private fun shutDown() {
+        setWanted(this, false)
         // Stop the status updates first: the link going idle would post the notification again, Disconnect and all,
         // after the service has stopped (issue #81).
         statusJob?.cancel()
@@ -195,6 +198,22 @@ class ClusterService : LifecycleService() {
             private set
 
         fun start(context: Context) = ContextCompat.startForegroundService(context, Intent(context, ClusterService::class.java))
+
+        /**
+         * Restarts a session Android killed (OxygenOS `o-kill` while riding). The system rebinds
+         * RideNotificationListener after every kill, which relaunches the process and calls this. Kept outside
+         * DataStore, so it never travels with a backup; a stop via Disconnect or idle clears it.
+         */
+        fun resume(context: Context) {
+            if (running || !wanted(context)) return
+            // Android 12+ may refuse a background start; then ask the rider like a refused sticky restart.
+            runCatching { start(context) }.onFailure { NearbyReceiver.promptToConnect(context) }
+        }
+
+        private fun prefs(context: Context) = context.getSharedPreferences("session", Context.MODE_PRIVATE)
+        private fun wanted(context: Context) = prefs(context).getBoolean(KEY_WANTED, false)
+        private fun setWanted(context: Context, on: Boolean) = prefs(context).edit().putBoolean(KEY_WANTED, on).apply()
+        private const val KEY_WANTED = "wanted"
         fun stop(context: Context) = context.startService(Intent(context, ClusterService::class.java).setAction(ACTION_STOP))
     }
 }

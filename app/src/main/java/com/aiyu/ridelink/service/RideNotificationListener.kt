@@ -181,6 +181,8 @@ class RideNotificationListener : NotificationListenerService() {
     private var music: MusicWatcher? = null
 
     override fun onListenerConnected() {
+        // Android rebinds this listener after it kills the process; bring a running ride session back with it.
+        ClusterService.resume(this)
         // A route started before the listener (re)bound is already in the shade; pick it up now.
         runCatching { activeNotifications }.getOrNull()
             ?.filter { it.packageName == MapsNotificationParser.MAPS_PACKAGE }
