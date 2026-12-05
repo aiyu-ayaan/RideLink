@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.2.4](https://github.com/aiyu-ayaan/RideLink/compare/v1.2.3...v1.2.4) (2026-12-05)
+
+### New
+
+* Maps navigation follows Google Maps' new Live Update notification: the turn distance keeps counting down, the route left is real, and "Rerouting" shows on the display while Maps finds a new way
+* RideLink comes back by itself when the phone closes it mid-ride (OnePlus and other phones that kill apps in the background)
+* OnePlus, OPPO, realme, Xiaomi and vivo phones get a card that opens the right battery page
+* Settings -> Scooter -> Let Android wake RideLink: link the scooter to Android so RideLink starts at ignition on (Android 12+)
+* Follow-me headlamp timer (10 / 20 / 30 s) for the 2025+ Ntorq displays (U812, N251, U458, U377), Jupiter U566 / U745 and Zest U714
+* Low fuel on a Ronin or Apache RTR 4V: the display also shows the distance to the nearest fuel pump
+
+### Bug fixes
+
+* Raider: trip A / B read from the right frame, and the display's call icon gets the same codes as the TVS app
+* Translations for history dates, range estimate, tank size and U507 strings
+
+### Other changes
+
+* The website now always shows the newest version
+* Debug builds can replay a route as mock GPS for testing Maps from the desk
+
 ## [1.2.3](https://github.com/aiyu-ayaan/RideLink/compare/v1.2.2...v1.2.3) (2026-12-05)
 
 ### Other changes
