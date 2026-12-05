@@ -1,5 +1,8 @@
 package com.aiyu.ridelink.ui.settings
 
+import com.aiyu.ridelink.ui.rememberCompanionLinker
+import com.aiyu.ridelink.ui.companionSupported
+import com.aiyu.ridelink.ui.companionLinked
 import com.aiyu.ridelink.ui.analytics.RenameDialog
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.foundation.layout.size
@@ -462,6 +465,19 @@ fun SettingsScreen(
                             context.mainExecutor,
                         ) { }
                     }
+                }
+            }
+            val address = s.deviceAddress
+            if (address != null && context.companionSupported()) item {
+                var linked by remember(address) { mutableStateOf(context.companionLinked(address)) }
+                val link = rememberCompanionLinker { linked = context.companionLinked(address) && it }
+                Group {
+                    LinkRow(
+                        Icons.Rounded.TwoWheeler,
+                        stringResource(if (linked) R.string.companion_linked else R.string.companion_link),
+                        stringResource(if (linked) R.string.companion_linked_desc else R.string.companion_link_desc),
+                        enabled = !linked && bluetoothOk,
+                    ) { link(address) }
                 }
             }
             items(bikes, key = { it.address }) { b ->

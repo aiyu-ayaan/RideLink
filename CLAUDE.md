@@ -52,6 +52,9 @@ Modules:
    session that was running (no-backup flag; Disconnect and the idle stop clear it). With no link and no advert for 60 s (scooter off) the service ends itself and its notification,
    and the armed scan brings it back at the next ignition on. Only an app out of battery optimisation does this: Android 12+
    blocks the restart otherwise, so that app keeps waiting in the foreground service.
+   Settings -> Scooter -> "Let Android wake RideLink" associates the scooter with `CompanionDeviceManager` (Android 12+);
+   `ScooterCompanionService` then starts the service when it advertises, with background-start rights even under
+   battery optimisation (#94).
    The quick settings tile (`ConnectionTileService`) opens `ConnectionPanelActivity`: status, connection switch, saved scooters.
 3. `ClusterLink` connects, requests MTU 512, enables notify on `5354`, then writes on `5352`
    with response, one frame at a time. Setup has a 15 s watchdog; a drop, GATT error or failed discovery

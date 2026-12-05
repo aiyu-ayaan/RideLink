@@ -725,6 +725,10 @@
     <string name="settings_headlamp">Follow-me headlamp</string>
     <string name="settings_headlamp_hint">How long the headlamp stays on after the engine is switched off. Sent to the display when you pick one.</string>
     <string name="settings_headlamp_seconds">%1$d s</string>
+    <string name="companion_link">Let Android wake RideLink</string>
+    <string name="companion_link_desc">Links this scooter to Android so RideLink starts at ignition on, even after the phone closed it. Switch the scooter on and tap Disconnect first, then pick it in the list.</string>
+    <string name="companion_linked">Linked with Android</string>
+    <string name="companion_linked_desc">Android starts RideLink when this scooter switches on.</string>
     <string name="model_iqube_u347">iQube, 2020 to 2023 (U347)</string>
     <string name="model_iqube_u829">iQube / Orbiter (U829, U759)</string>
     <string name="model_iqube_u546">iQube (U546)</string>

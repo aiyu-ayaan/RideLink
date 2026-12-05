@@ -50,7 +50,7 @@
 - [ ] Estimated range (fuel left x tank x fuel-log mileage) on the Ride card, `{range}` token and low-fuel text; compare with a real ride (#86)
 - [ ] Low-fuel pop-up on the display (Ronin, Apache U449 / U469, Raider) and nearest-pump distance (Ronin, U449 / U469, OpenStreetMap); confirm on a bike (#88)
 - [ ] Maps Live Update (26.49): route left from progress, anchored turn distance, Rerouting; ride a real route to confirm (#93)
-- [ ] Session comes back after OxygenOS kills the app (listener rebind -> `ClusterService.resume`); confirm on a ride; companion device still open (#94)
+- [ ] Session comes back after OxygenOS kills the app (listener rebind -> `ClusterService.resume`); confirm on a ride; companion link (Settings -> Scooter -> Let Android wake RideLink) needs a scooter to associate and an ignition-on test (#94)
 
 ## Needs the real scooter
 - [ ] Auto-connect (2026-11-13 rework): ignition on with the app open, closed, and after 60 s idle; Console log `ClusterLink` lines (#27)

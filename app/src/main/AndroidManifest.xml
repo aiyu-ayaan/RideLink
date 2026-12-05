@@ -44,6 +44,12 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Ride screen card: ask to leave RideLink out of battery optimisation so the ride session is not frozen. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Companion link (Settings -> Scooter): Android wakes RideLink when the associated scooter advertises and lets it
+         start the ride service from the background (#94). -->
+    <uses-feature android:name="android.software.companion_device_setup" android:required="false" />
+    <uses-permission android:name="android.permission.REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE" />
+    <uses-permission android:name="android.permission.REQUEST_COMPANION_RUN_IN_BACKGROUND" />
+    <uses-permission android:name="android.permission.REQUEST_COMPANION_START_FOREGROUND_SERVICES_FROM_BACKGROUND" />
 
     <!-- The turn arrow is read from Maps' notification icon by matching it against Maps' own turn drawables. -->
     <queries>
@@ -124,6 +130,17 @@
         <receiver
             android:name=".service.NearbyReceiver"
             android:exported="false" />
+
+        <service
+            android:name=".service.ScooterCompanionService"
+            android:enabled="@bool/companion_service"
+            android:exported="true"
+            tools:targetApi="s"
+            android:permission="android.permission.BIND_COMPANION_DEVICE_SERVICE">
+            <intent-filter>
+                <action android:name="android.companion.CompanionDeviceService" />
+            </intent-filter>
+        </service>
 
         <receiver
             android:name=".service.BootReceiver"
