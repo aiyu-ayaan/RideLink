@@ -49,6 +49,8 @@
 - [x] Console -> Virtual scooter: in-app display per model for emulator sessions, reproduces wrong-key garbling (#87)
 - [ ] Estimated range (fuel left x tank x fuel-log mileage) on the Ride card, `{range}` token and low-fuel text; compare with a real ride (#86)
 - [ ] Low-fuel pop-up on the display (Ronin, Apache U449 / U469, Raider); confirm on a bike (#88)
+- [ ] Maps Live Update (26.49): route left from progress, anchored turn distance, Rerouting; ride a real route to confirm (#93)
+- [ ] Session comes back after OxygenOS kills the app (listener rebind -> `ClusterService.resume`); confirm on a ride; OEM battery hint and companion device still open (#94)
 
 ## Needs the real scooter
 - [ ] Auto-connect (2026-11-13 rework): ignition on with the app open, closed, and after 60 s idle; Console log `ClusterLink` lines (#27)
@@ -97,7 +99,7 @@
 - [ ] Research gaps that need a rider log: Raider trip A/B DID and call-status values (#45), Ronin RX check (dispatch read from U368DataParser; needs a Ronin log) (#54), iQube speed / odometer (#60)
 - [ ] Collect `5A 11` [9] model codes from rider logs (only 0xE3 = Raider LCD is known) (#38)
 - [ ] NTORQ 150: not in 8.13.2; needs a newer TVS Connect APK (#25)
-- [ ] U388 and TVS X: blocked by the access-control challenge; say so in the README (no plan) (#59)
+- [x] U388 and TVS X: blocked by the access-control challenge; the README vehicle table says so (no plan) (#59)
 
 ## Later
 - [x] Turn arrow fallback: when the `maneuver_*` names do not resolve, Maps drawables are scanned for renamed ones (#66)

@@ -1,3 +1,45 @@
+# Handoff — 2026-12-05 (navigation + app kills)
+
+## Done (commits on master, not pushed)
+1. `i18n(Strings)`: 9 keys x 22 locales; `TRANSLATIONS.md` key list is empty.
+2. `core(Nav)`: Maps 26.49 Live Update notifications (#93). Captured on the rider's OnePlus (Android 17): title
+   `220 m · Turn left onto X`, text null, sub `Arrive 10:39 PM`, `progress` / `progressMax` in metres, no distance in
+   the last ~50 m, `Rerouting...` with no icon and progress 0. Icons still matched at 0.99. `MapsRoute` anchors turns,
+   reads the route left, sends "Rerouting". Tests: `MapsRouteTest`, `ClusterProtocolTest.reroutingFrames`.
+3. `tools(Debug)`: `MockRouteReceiver` (debug only) replays GPS fixes; see CLAUDE.md "Testing without the scooter".
+4. `app(Service)`: OxygenOS `o-kill` killed RideLink 16 times in a day with battery optimisation off (#94).
+   Android rebinds the notification listener ~1 s after a kill; `onListenerConnected` -> `ClusterService.resume()`.
+   Emulator check: kill -9 mid-session restarts it; after Disconnect it stays off.
+5. Docs: CLAUDE.md, ARCHITECTURE.md, TODO, this file.
+
+## Next
+- Ride a Maps route on the scooter (rider's bike: Ntorq 2025+ entry) and read the Console `Maps:` lines (now with
+  metres to the turn and route left) (#93, #30).
+- #94: in-app OEM battery hint; CompanionDeviceManager presence only if kills continue (association needs the scooter
+  advertising, which stops once connected).
+- Never install builds on the rider's phone without asking (they worry about losing data).
+
+# Handoff — 2026-12-05 (unattended session)
+
+## State
+- Working tree on `master` holds two finished, **uncommitted** stages (the auto-mode classifier refused
+  `git commit` on master and on a new branch). Commit them in this order:
+  1. `i18n(Strings) : Translate history dates, range estimate, tank and U507 strings`
+     (`ui/src/main/res/values-*/strings.xml`, `development/docs/TRANSLATIONS.md`)
+  2. `docs(TODO) : Mark the U388 / TVS X README note done` (`development/TODO.md`, this file)
+- Translations: 9 keys x 22 locales (`filter_yesterday`, `filter_dates`, `filter_dates_title`,
+  `console_virtual_display`, `ride_range_estimated`, `settings_tank`, `settings_tank_hint`,
+  `settings_tank_reset` = each file's `filter_reset`, `model_apache_u507` kept Latin). 7 other listed keys were
+  already translated by `bb1b97d`; the list in `TRANSLATIONS.md` is now empty. Placeholders checked by script;
+  `:ui:compileDebugKotlin` and `:app:processDebugResources` pass. Native-speaker review still welcome.
+- Board: #86 and #88 set In Progress / Blocker "Needs hardware" (software scope done, bike check open).
+
+## What is left
+Every open TODO line needs a real bike, a rider log, or a newer TVS APK, except:
+- #88 nearest-pump distance frame (`5A 4E … 51 01`): needs a places search (no keyless API in the app yet).
+- Cricket / football / news, vehicle settings, image transfer: decompile is in `jadx/src-8.13.2/`; needs data
+  sources for scores/news.
+
 # Handoff — 2026-11-03 (day 2, cloud session)
 
 Read this, then `CLAUDE.md`, `PROTOCOL.md`, `development/TODO.md`. Day-1 notes follow below.

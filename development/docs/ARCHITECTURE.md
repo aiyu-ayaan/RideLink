@@ -25,6 +25,7 @@ sequenceDiagram
 
     Note over C,B: auto-connect when paired: ClusterService.start() -> C.start() -> B.connect(saved address)
     Note over C,B: ClusterService holds a partial wake lock while Ready, so loops run with the screen off
+    Note over L,C: process killed (OxygenOS o-kill): Android rebinds L about 1 s later, L.onListenerConnected -> ClusterService.resume() restarts the session (flag in SharedPreferences "session"; Disconnect / idle stop clear it)
     Note over B,D: virtual address (Console -> Virtual scooter): no radio; VirtualDisplay reads writes with the display's own key and notifies 5A 10 / 19 / 13 every second
     B->>D: connect, MTU per model (ClusterModel.mtu), service by 5352 + 5354, enable notify 5354
     B-->>C: LinkState.Ready
@@ -38,6 +39,7 @@ sequenceDiagram
     end
     Maps->>L: notification posted
     L->>L: Maps turn = large icon matched against Maps' own maneuver drawables (MapsTurnIcons)
+    L->>L: MapsRoute: route left = progressMax - progress (Live Update), turn anchored at progress + distance, Rerouting step
     L->>C: onNavigation / onIncomingCall / onSocialCounts / onMusic
     C->>B: 5B 4F text, 400 ms, 5A 4E control
     loop every 2 s while a route is active (stock NavigationRepoImpl timer)

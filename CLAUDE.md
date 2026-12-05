@@ -47,7 +47,9 @@ Modules:
    While the session runs, `NearbyReceiver.watch` arms a low-power PendingIntent BLE scan for the scooter's
    address; if Android kills the app, ignition-on wakes `NearbyReceiver`, which restarts the service
    (Android 12+: needs battery optimisation off, else it posts a "Scooter nearby" tap-to-connect notification).
-   Disconnect disarms it. With no link and no advert for 60 s (scooter off) the service ends itself and its notification,
+   Disconnect disarms it. OEM killers (OxygenOS `o-kill`) end the process even out of battery optimisation: Android rebinds
+   `RideNotificationListener` about 1 s later and `onListenerConnected` calls `ClusterService.resume()`, which restarts a
+   session that was running (no-backup flag; Disconnect and the idle stop clear it). With no link and no advert for 60 s (scooter off) the service ends itself and its notification,
    and the armed scan brings it back at the next ignition on. Only an app out of battery optimisation does this: Android 12+
    blocks the restart otherwise, so that app keeps waiting in the foreground service.
    The quick settings tile (`ConnectionTileService`) opens `ConnectionPanelActivity`: status, connection switch, saved scooters.
@@ -57,7 +59,9 @@ Modules:
    first advert seen dials it directly. While the app is open, AutoConnect restarts a session the service ended.
 4. On ready: rider name, social counts and music frames, then the `5B 4A` status frame every 2 s
    and (TFT models) weather + AQI + place name every 15 min.
-5. `RideNotificationListener` turns Google Maps notifications into `NavStep`s
+5. `RideNotificationListener` turns Google Maps notifications into `NavStep`s (`MapsRoute` reads Maps 26.49's Live Update
+   `progress` / `progressMax` for the route left, anchors each turn so the last ~50 m without a distance keep counting
+   down, and sends "Rerouting" while Maps reroutes)
    (nav text frame, 400 ms gap, nav control frame), call notifications into a caller frame
    repeated every 500 ms while ringing, and WhatsApp/Facebook/Instagram notifications into `5B 9C`
    counts. `MusicWatcher` follows the active media session (`5B 62/63/60`).
@@ -177,7 +181,12 @@ Error `[28444] Developer console is not set up correctly` = the package + SHA-1 
 1. Console -> Demo ride: fake route, speed and call through the real encoder (UI + frames).
 2. `fake_cluster.py` on this PC + the app on a real phone: pair with `TVSBT01`, every frame is decoded
    and logged to `captures/`. Type hex into the fake's stdin to send frames back (e.g. `5a 10 00 3e …`).
-3. The Android emulator has no host Bluetooth passthrough. Console -> Virtual scooter saves an in-app display for the
+3. Maps routes from the desk: the debug build is a mock location app (`app/src/debug/.../MockRouteReceiver`). Pick
+   "RideLink Dev" under Developer options -> Select mock location app, then send one fix per broadcast
+   (`am broadcast -n com.aiyu.ridelink.debug/com.aiyu.ridelink.service.MockRouteReceiver --es op fix --es at lat,lng,speed,bearing`;
+   `--es op stop` removes the test providers). Play services throttles mock fixes, so Maps advances about 10 m a post.
+   Never install builds on the user's own phone without asking.
+4. The Android emulator has no host Bluetooth passthrough. Console -> Virtual scooter saves an in-app display for the
    picked model (`VirtualDisplay`, address `02:52:4C:56:44:<model ordinal>`): a full session with telemetry, ride
    recording and the estimated range, and `Display:` notes showing each frame as that display reads it (pick another
    model afterwards to see a wrong key garble text, issue #79). Radio, pairing and bonding still need a real phone.
