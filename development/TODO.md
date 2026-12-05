@@ -46,6 +46,9 @@
 - [x] Quick settings tile with floating connection panel and live scooter stats
 - [x] Unread chat badges start from the notification shade on every connect
 - [x] Charts: press and drag to read, shared crosshair on ride detail, tap through to rides, six new graphs
+- [x] Console -> Virtual scooter: in-app display per model for emulator sessions, reproduces wrong-key garbling (#87)
+- [ ] Estimated range (fuel left x tank x fuel-log mileage) on the Ride card, `{range}` token and low-fuel text; compare with a real ride (#86)
+- [ ] Low-fuel pop-up on the display (Ronin, Apache U449 / U469, Raider); confirm on a bike (#88)
 
 ## Needs the real scooter
 - [ ] Auto-connect (2026-11-13 rework): ignition on with the app open, closed, and after 60 s idle; Console log `ClusterLink` lines (#27)
@@ -86,6 +89,7 @@
 - [x] Phase 4: Jupiter U279/U566/U745, Zest U714, legacy Jupiter U408/U532, arrow tables recorded (#56, #57); headlamp / idle timers: `5B 73` encoder and `5A 37` reply log done, Settings entries wait for a rider log with the timer units (#58)
 - [x] Phase 5: iQube family: battery %, range, trip A/B; hide fuel features for EVs (#61, #62); iQube speed / odometer from a log (#60)
 - [x] Research gaps closed from the decompile: legacy RR310 / RTR 310 status bytes (#49), Jupiter / EV arrow tables (#56)
+- [ ] Apache RTR 160 4V TFT (U507) model with XOR 0xEB: rider saw every text XOR 0x01 on a 0xEA entry; confirm on the bike (#79)
 - [ ] Raider road test on v1.2.1 (fixes released in v1.2.2): plain frames whatever the BLE name, Maps turns without a distance + Arrive ETA, Disconnect notification; verify on the bike (#81)
 - [x] Rename a saved scooter (Settings -> Scooter) (released in v1.2.2) (#82)
 - [x] Floating pill shrinks and hides its label on scroll (released in v1.2.2) (#83)
