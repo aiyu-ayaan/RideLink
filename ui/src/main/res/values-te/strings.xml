@@ -718,4 +718,13 @@
     <string name="account_delete_cloud">క్లౌడ్ డేటాను తొలగించు</string>
     <string name="account_delete_cloud_desc">సర్వర్ నుండి మీ RideLink బ్యాకప్‌ను తీసివేస్తుంది. ఈ ఫోన్ మరియు మీ Google ఖాతాను తాకదు.</string>
     <string name="backup_privacy">మీ బ్యాకప్‌ను మీరు మాత్రమే చదవగలరు: ఇది RideLink యొక్క Firebase ప్రాజెక్ట్‌లో మీ Google ఖాతా క్రింద ఉంటుంది. డెమో రైడ్‌లు మరియు ఈ ఫోన్ యొక్క అప్‌డేట్ మరియు లాగ్ సెట్టింగ్‌లు బ్యాకప్ చేయబడవు.</string>
+    <string name="filter_yesterday">నిన్న</string>
+    <string name="filter_dates">తేదీలు</string>
+    <string name="filter_dates_title">ఈ తేదీల మధ్య రైడ్‌లు</string>
+    <string name="console_virtual_display">వర్చువల్ స్కూటర్</string>
+    <string name="ride_range_estimated">అంచనా రేంజ్</string>
+    <string name="settings_tank">ఇంధన ట్యాంక్: %1$.1f లీ</string>
+    <string name="settings_tank_hint">డిస్‌ప్లే రేంజ్ పంపనప్పుడు రేంజ్‌ను అంచనా వేయడానికి: మిగిలిన ఇంధనం × ట్యాంక్ × ఇంధన లాగ్ నుండి మీ మైలేజ్.</string>
+    <string name="settings_tank_reset">రీసెట్</string>
+    <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
 </resources>

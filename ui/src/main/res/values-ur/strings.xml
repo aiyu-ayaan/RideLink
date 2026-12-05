@@ -718,4 +718,13 @@
     <string name="account_delete_cloud">کلاؤڈ ڈیٹا حذف کریں</string>
     <string name="account_delete_cloud_desc">سرور سے آپ کا RideLink بیک اپ ہٹاتا ہے۔ اس فون اور آپ کے Google اکاؤنٹ کو نہیں چھیڑا جاتا۔</string>
     <string name="backup_privacy">صرف آپ ہی اپنا بیک اپ پڑھ سکتے ہیں: یہ RideLink کے Firebase پروجیکٹ میں آپ کے Google اکاؤنٹ کے تحت رہتا ہے۔ ڈیمو سواریاں اور اس فون کی اپ ڈیٹ اور لاگ ترتیبات کا بیک اپ نہیں لیا جاتا۔</string>
+    <string name="filter_yesterday">کل</string>
+    <string name="filter_dates">تاریخیں</string>
+    <string name="filter_dates_title">ان تاریخوں کے درمیان رائیڈز</string>
+    <string name="console_virtual_display">ورچوئل اسکوٹر</string>
+    <string name="ride_range_estimated">اندازاً رینج</string>
+    <string name="settings_tank">فیول ٹینک: %1$.1f لی</string>
+    <string name="settings_tank_hint">جب ڈسپلے رینج نہیں بھیجتا تو رینج کا اندازہ لگانے کے لیے: بچا ہوا فیول × ٹینک × فیول لاگ سے آپ کی مائلیج۔</string>
+    <string name="settings_tank_reset">ری سیٹ</string>
+    <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
 </resources>

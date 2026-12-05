@@ -718,4 +718,13 @@
     <string name="account_delete_cloud">क्लाउड डेटा हटाओ</string>
     <string name="account_delete_cloud_desc">सर्वर थमां तुंदा RideLink बैकअप हटांदा ऐ. इस फोन ते तुंदे Google खाते गी नेईं छेड़ेआ जंदा.</string>
     <string name="backup_privacy">सिर्फ तुस ही अपना बैकअप पढ़ी सकदे ओ: एह् RideLink दे Firebase प्रोजैक्ट च तुंदे Google खाते दे थल्ले रौह्ंदा ऐ. डैमो राइडां ते इस फोन दियां अपडेट ते लाग सैटिंगां दा बैकअप नेईं लैता जंदा.</string>
+    <string name="filter_yesterday">कल्ल</string>
+    <string name="filter_dates">तरीकां</string>
+    <string name="filter_dates_title">इनें तरीकें दे बिच्च राइडां</string>
+    <string name="console_virtual_display">वर्चुअल स्कूटर</string>
+    <string name="ride_range_estimated">अंदाजन रेंज</string>
+    <string name="settings_tank">तेल टैंकी: %1$.1f ली</string>
+    <string name="settings_tank_hint">जिसलै डिस्प्ले रेंज नेईं भेजदा तां रेंज दा अंदाजा लाने आस्तै: बचे दा तेल × टैंकी × तेल लॉग थमां तुंदी माइलेज.</string>
+    <string name="settings_tank_reset">रीसैट करो</string>
+    <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
 </resources>

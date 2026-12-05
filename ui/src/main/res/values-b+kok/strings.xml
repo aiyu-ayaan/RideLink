@@ -720,4 +720,13 @@
     <string name="account_delete_cloud">क्लाउड डेटा डिलीट करात</string>
     <string name="account_delete_cloud_desc">सर्व्हरांतल्यान तुमचें RideLink बॅकअप काडून उडयता. ह्या फोनाक आनी तुमच्या Google खात्याक हात लायनात.</string>
     <string name="backup_privacy">फकत तुमीच तुमचें बॅकअप वाचूंक शकतात: तें RideLink च्या Firebase प्रकल्पांत तुमच्या Google खात्या खाला आसता. डॅमो रायडी आनी ह्या फोनाच्या अपडेट आनी लॉग सॅटिंग्सांचो बॅकअप घेनात.</string>
+    <string name="filter_yesterday">काल</string>
+    <string name="filter_dates">तारखो</string>
+    <string name="filter_dates_title">ह्या तारखां मदल्यो राइड</string>
+    <string name="console_virtual_display">व्हर्च्युअल स्कूटर</string>
+    <string name="ride_range_estimated">अदमासाची रेंज</string>
+    <string name="settings_tank">इंधन टाकी: %1$.1f ली</string>
+    <string name="settings_tank_hint">डिस्प्ले रेंज धाडिना तेन्ना रेंजाचो अदमास काडपाक वापरता: उरिल्लें इंधन × टाकी × इंधन लॉगांतलें तुमचें मायलेज.</string>
+    <string name="settings_tank_reset">रीसेट करात</string>
+    <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
 </resources>

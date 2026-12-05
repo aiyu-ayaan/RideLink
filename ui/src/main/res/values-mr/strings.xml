@@ -720,4 +720,13 @@
     <string name="account_delete_cloud">क्लाउड डेटा हटवा</string>
     <string name="account_delete_cloud_desc">सर्व्हरवरून तुमचा RideLink बॅकअप काढून टाकतो. या फोनला आणि तुमच्या Google खात्याला हात लावला जात नाही.</string>
     <string name="backup_privacy">फक्त तुम्हीच तुमचा बॅकअप वाचू शकता: तो RideLink च्या Firebase प्रकल्पामध्ये तुमच्या Google खात्याखाली असतो. डेमो राइड्स आणि या फोनच्या अपडेट व लॉग सेटिंग्जचा बॅकअप घेतला जात नाही.</string>
+    <string name="filter_yesterday">काल</string>
+    <string name="filter_dates">तारखा</string>
+    <string name="filter_dates_title">या तारखांमधील राइड</string>
+    <string name="console_virtual_display">व्हर्च्युअल स्कूटर</string>
+    <string name="ride_range_estimated">अंदाजे रेंज</string>
+    <string name="settings_tank">इंधन टाकी: %1$.1f ली</string>
+    <string name="settings_tank_hint">डिस्प्ले रेंज पाठवत नसेल तेव्हा रेंजचा अंदाज लावण्यासाठी: उरलेले इंधन × टाकी × इंधन लॉगमधील तुमचे मायलेज.</string>
+    <string name="settings_tank_reset">रीसेट करा</string>
+    <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
 </resources>

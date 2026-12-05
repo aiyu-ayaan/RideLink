@@ -718,4 +718,13 @@
     <string name="account_delete_cloud">ᱠᱞᱟᱣᱩᱰ ᱰᱮᱴᱟ ᱢᱮᱴᱟᱣ ᱢᱮ</string>
     <string name="account_delete_cloud_desc">ᱥᱟᱨᱵᱷᱟᱨ ᱠᱷᱚᱱ ᱟᱢᱟᱜ RideLink ᱵᱮᱠᱟᱯ ᱚᱪᱚᱜᱟ. ᱱᱚᱣᱟ ᱯᱷᱚᱱ ᱟᱨ ᱟᱢᱟᱜ Google ᱮᱠᱟᱣᱩᱱᱴ ᱵᱟᱝ ᱡᱚᱴᱮᱫᱚᱜᱼᱟ.</string>
     <string name="backup_privacy">ᱠᱷᱟᱹᱞᱤ ᱟᱢ ᱜᱮ ᱟᱢᱟᱜ ᱵᱮᱠᱟᱯ ᱯᱟᱲᱦᱟᱣ ᱫᱟᱲᱮᱭᱟᱜᱼᱟᱢ: ᱱᱚᱣᱟ ᱫᱚ RideLink ᱨᱮᱱᱟᱜ Firebase ᱯᱨᱚᱡᱮᱠᱴ ᱨᱮ ᱟᱢᱟᱜ Google ᱮᱠᱟᱣᱩᱱᱴ ᱞᱟᱛᱟᱨ ᱨᱮ ᱛᱟᱦᱮᱸᱱᱟ. ᱰᱮᱢᱚ ᱨᱟᱭᱤᱰ ᱟᱨ ᱱᱚᱣᱟ ᱯᱷᱚᱱ ᱨᱮᱱᱟᱜ ᱟᱯᱰᱮᱴ ᱟᱨ ᱞᱚᱜᱽ ᱥᱮᱴᱤᱝᱥ ᱵᱟᱝ ᱵᱮᱠᱟᱯᱚᱜᱼᱟ.</string>
+    <string name="filter_yesterday">ᱦᱟᱞᱟ</string>
+    <string name="filter_dates">ᱢᱟᱹᱦᱤᱛ ᱠᱚ</string>
+    <string name="filter_dates_title">ᱱᱚᱣᱟ ᱢᱟᱹᱦᱤᱛ ᱛᱟᱞᱟ ᱨᱟᱭᱤᱰ ᱠᱚ</string>
+    <string name="console_virtual_display">ᱵᱷᱟᱨᱪᱩᱭᱟᱞ ᱥᱠᱩᱴᱟᱨ</string>
+    <string name="ride_range_estimated">ᱟᱱᱫᱟᱡᱽ ᱨᱮᱱᱡᱽ</string>
+    <string name="settings_tank">ᱥᱩᱱᱩᱢ ᱴᱮᱝᱠ: %1$.1f ᱞᱤ</string>
+    <string name="settings_tank_hint">ᱰᱤᱥᱯᱞᱮ ᱨᱮᱱᱡᱽ ᱵᱟᱝ ᱠᱩᱞᱤᱡ ᱠᱷᱟᱱ ᱨᱮᱱᱡᱽ ᱟᱱᱫᱟᱡᱽ ᱞᱟᱹᱜᱤᱫ: ᱵᱟᱧᱪᱟᱣ ᱥᱩᱱᱩᱢ × ᱴᱮᱝᱠ × ᱥᱩᱱᱩᱢ ᱞᱚᱜ ᱠᱷᱚᱱ ᱟᱢᱟᱜ ᱢᱟᱭᱤᱞᱮᱡᱽ.</string>
+    <string name="settings_tank_reset">ᱨᱤᱥᱮᱴ ᱢᱮ</string>
+    <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
 </resources>

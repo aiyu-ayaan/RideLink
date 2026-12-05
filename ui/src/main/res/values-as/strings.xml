@@ -686,4 +686,13 @@
     <string name="ride_trip_b">ট্ৰিপ B</string>
     <string name="model_auto_xor_hint">Ntorq 125 (U716) নে Ntorq XT TFT (U577 premium)? তলত বাছনি কৰক: অ\'ট\'ই এই দুটাৰ মাজত পাৰ্থক্য ধৰিব নোৱাৰে, আৰু এই ডিছপ্লেবোৰক নিজা ফ্ৰেম ফৰ্মেটৰ প্ৰয়োজন। আন স্কুটাৰবোৰো (Raider, Apache, Ronin, Jupiter, iQube) বাছনি কৰিব লাগিব।</string>
     <string name="model_ntorq_spp">Ntorq 125, প্ৰথম প্ৰজন্ম (ক্লাছিক Bluetooth)</string>
+    <string name="filter_yesterday">যোৱাকালি</string>
+    <string name="filter_dates">তাৰিখ</string>
+    <string name="filter_dates_title">এই তাৰিখৰ মাজৰ ৰাইড</string>
+    <string name="console_virtual_display">ভাৰ্চুৱেল স্কুটাৰ</string>
+    <string name="ride_range_estimated">আনুমানিক ৰেঞ্জ</string>
+    <string name="settings_tank">ইন্ধন টেংক: %1$.1f লি</string>
+    <string name="settings_tank_hint">ডিছপ্লেই ৰেঞ্জ নপঠালে ইয়াৰে ৰেঞ্জ অনুমান কৰা হয়: বাকী থকা ইন্ধন × টেংক × ইন্ধন লগৰ পৰা আপোনাৰ মাইলেজ।</string>
+    <string name="settings_tank_reset">ৰিছেট</string>
+    <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
 </resources>

@@ -718,4 +718,13 @@
     <string name="account_delete_cloud">کلاؤڈ ڈیٹا ڈِلیٖٹ کٔرِو</string>
     <string name="account_delete_cloud_desc">سَروَر پؠٹھٕ تُہُنٛد RideLink بیک اپ ہَٹاوان۔ یَتھ فونَس تہٕ تُہٕنٛدِس Google اکاؤنٹَس چھُنہٕ ہَتھ لَگاونہٕ یِوان۔</string>
     <string name="backup_privacy">صرف تُہؠ ہیٚکِو پَنُن بیک اپ پٔرِتھ: یہِ چھُ RideLink کِس Firebase پروجیکٹَس منٛز تُہٕنٛدِس Google اکاؤنٹَس تَل روزان۔ ڈیمو سوارِ تہٕ یَتھ فونٕچ اپڈیٹ تہٕ لاگ سیٹِنٛگز چھَنہٕ بیک اپ کرنہٕ یِوان۔</string>
+    <string name="filter_yesterday">راتھ</string>
+    <string name="filter_dates">تأریخ</string>
+    <string name="filter_dates_title">یِمَن تأریخن درمیان رائیڈ</string>
+    <string name="console_virtual_display">ورچوئل سکوٗٹر</string>
+    <string name="ride_range_estimated">اَندازٕ رینج</string>
+    <string name="settings_tank">تیٖل ٹینکھ: %1$.1f لی</string>
+    <string name="settings_tank_hint">ییلہِ ڈِسپلے رینج چھُنہٕ سوزان، رینجُک اَندازٕ لاگنہٕ خٲطرٕ: بچومُت تیٖل × ٹینکھ × تیٖل لاگ پؠٹھٕ تُہٕنٛز مائلیج۔</string>
+    <string name="settings_tank_reset">ری سیٹ کٔرِو</string>
+    <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
 </resources>

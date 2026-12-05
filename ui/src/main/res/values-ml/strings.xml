@@ -718,4 +718,13 @@
     <string name="account_delete_cloud">ക്ലൗഡ് ഡാറ്റ ഇല്ലാതാക്കുക</string>
     <string name="account_delete_cloud_desc">സെർവറിൽ നിന്ന് നിങ്ങളുടെ RideLink ബാക്കപ്പ് നീക്കം ചെയ്യുന്നു. ഈ ഫോണിനെയും നിങ്ങളുടെ Google അക്കൗണ്ടിനെയും തൊടില്ല.</string>
     <string name="backup_privacy">നിങ്ങളുടെ ബാക്കപ്പ് നിങ്ങൾക്ക് മാത്രമേ വായിക്കാൻ കഴിയൂ: ഇത് RideLink-ന്റെ Firebase പ്രോജക്റ്റിൽ നിങ്ങളുടെ Google അക്കൗണ്ടിന് കീഴിലാണ്. ഡെമോ റൈഡുകളും ഈ ഫോണിന്റെ അപ്ഡേറ്റ്, ലോഗ് ക്രമീകരണങ്ങളും ബാക്കപ്പ് ചെയ്യില്ല.</string>
+    <string name="filter_yesterday">ഇന്നലെ</string>
+    <string name="filter_dates">തീയതികൾ</string>
+    <string name="filter_dates_title">ഈ തീയതികൾക്കിടയിലെ റൈഡുകൾ</string>
+    <string name="console_virtual_display">വെർച്വൽ സ്കൂട്ടർ</string>
+    <string name="ride_range_estimated">ഏകദേശ റേഞ്ച്</string>
+    <string name="settings_tank">ഇന്ധന ടാങ്ക്: %1$.1f ലി</string>
+    <string name="settings_tank_hint">ഡിസ്പ്ലേ റേഞ്ച് അയയ്ക്കാത്തപ്പോൾ റേഞ്ച് കണക്കാക്കാൻ: ബാക്കിയുള്ള ഇന്ധനം × ടാങ്ക് × ഇന്ധന ലോഗിൽ നിന്നുള്ള നിങ്ങളുടെ മൈലേജ്.</string>
+    <string name="settings_tank_reset">റീസെറ്റ് ചെയ്യുക</string>
+    <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
 </resources>

@@ -718,4 +718,13 @@
     <string name="account_delete_cloud">கிளவுட் தரவை நீக்கு</string>
     <string name="account_delete_cloud_desc">சேவையகத்திலிருந்து உங்கள் RideLink காப்புப்பிரதியை நீக்குகிறது. இந்தத் தொலைபேசியும் உங்கள் Google கணக்கும் தொடப்படாது.</string>
     <string name="backup_privacy">உங்கள் காப்புப்பிரதியை நீங்கள் மட்டுமே படிக்க முடியும்: அது RideLink-இன் Firebase திட்டத்தில் உங்கள் Google கணக்கின் கீழ் இருக்கும். டெமோ பயணங்கள் மற்றும் இந்தத் தொலைபேசியின் புதுப்பிப்பு மற்றும் பதிவு அமைப்புகள் காப்புப்பிரதி எடுக்கப்படாது.</string>
+    <string name="filter_yesterday">நேற்று</string>
+    <string name="filter_dates">தேதிகள்</string>
+    <string name="filter_dates_title">இந்தத் தேதிகளுக்கு இடையிலான பயணங்கள்</string>
+    <string name="console_virtual_display">மெய்நிகர் ஸ்கூட்டர்</string>
+    <string name="ride_range_estimated">தோராய வரம்பு</string>
+    <string name="settings_tank">எரிபொருள் டேங்க்: %1$.1f லி</string>
+    <string name="settings_tank_hint">திரை வரம்பை அனுப்பாதபோது வரம்பைக் கணிக்கப் பயன்படும்: மீதமுள்ள எரிபொருள் × டேங்க் × எரிபொருள் பதிவிலிருந்து உங்கள் மைலேஜ்.</string>
+    <string name="settings_tank_reset">மீட்டமை</string>
+    <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
 </resources>

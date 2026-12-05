@@ -686,4 +686,13 @@
     <string name="ride_trip_b">ट्रिप B</string>
     <string name="model_auto_xor_hint">Ntorq 125 (U716) वा Ntorq XT TFT (U577 premium)? नीचाँ चुनू: ऑटो हुनका अलग नहि कए सकैत अछि, आ ई डिस्प्ले केँ अपन फ्रेम प्रारूप चाही। आन स्कूटर (Raider, Apache, Ronin, Jupiter, iQube) सेहो चुनए पड़त।</string>
     <string name="model_ntorq_spp">Ntorq 125, पहिल पीढ़ी (क्लासिक ब्लूटूथ)</string>
+    <string name="filter_yesterday">काल्हि</string>
+    <string name="filter_dates">तिथि</string>
+    <string name="filter_dates_title">एहि तिथिक बीचक राइड</string>
+    <string name="console_virtual_display">वर्चुअल स्कूटर</string>
+    <string name="ride_range_estimated">अनुमानित रेंज</string>
+    <string name="settings_tank">ईंधन टंकी: %1$.1f ली</string>
+    <string name="settings_tank_hint">जखन डिस्प्ले रेंज नहि पठबैत अछि तखन रेंजक अनुमान लेल: बाँचल ईंधन × टंकी × ईंधन लॉग सँ अहाँक माइलेज।</string>
+    <string name="settings_tank_reset">रीसेट करू</string>
+    <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
 </resources>

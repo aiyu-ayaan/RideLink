@@ -720,4 +720,13 @@
     <string name="account_delete_cloud">मेघ-दत्तांशं विलोपयतु</string>
     <string name="account_delete_cloud_desc">परिसेवकात् भवतः RideLink प्रतिकृतिम् अपनयति। अयं दूरभाषः भवतः Google लेखा च न स्पृश्येते।</string>
     <string name="backup_privacy">केवलं भवान् एव स्वप्रतिकृतिं पठितुं शक्नोति: सा RideLink इत्यस्य Firebase प्रकल्पे भवतः Google लेखायाम् अधः तिष्ठति। निदर्शनयात्राः तथा अस्य दूरभाषस्य अद्यतन-अभिलेख-विन्यासाः न प्रतिक्रियन्ते।</string>
+    <string name="filter_yesterday">ह्यः</string>
+    <string name="filter_dates">दिनाङ्काः</string>
+    <string name="filter_dates_title">एषां दिनाङ्कानां मध्ये यात्राः</string>
+    <string name="console_virtual_display">आभासी स्कूटरम्</string>
+    <string name="ride_range_estimated">अनुमानिता परिधिः</string>
+    <string name="settings_tank">इन्धनकोशः: %1$.1f ली</string>
+    <string name="settings_tank_hint">यदा पटलः परिधिं न प्रेषयति तदा परिधेः अनुमानाय: अवशिष्टम् इन्धनम् × कोशः × इन्धनपञ्जिकातः भवतः माइलेज।</string>
+    <string name="settings_tank_reset">पुनः स्थापयतु</string>
+    <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
 </resources>

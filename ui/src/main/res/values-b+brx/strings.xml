@@ -718,4 +718,13 @@
     <string name="account_delete_cloud">क्लाउड दाता हुखुमोर</string>
     <string name="account_delete_cloud_desc">सार्भारनिफ्राय नोंथांनि RideLink बेकआपखौ बोखाङो. बे फन आरो नोंथांनि Google एकाउन्तखौ दानाय जाया.</string>
     <string name="backup_privacy">नोंथाङाल’ नोंथांनि बेकआपखौ फरायनो हागोन: बेयो RideLink नि Firebase प्रजेक्टआव नोंथांनि Google एकाउन्तनि सिङाव थायो. देम’ राइड आरो बे फननि आपदेत आरो लग सेटिंसफोरखौ बेकआप खालामनाय जाया.</string>
+    <string name="filter_yesterday">मैया</string>
+    <string name="filter_dates">तारिखफोर</string>
+    <string name="filter_dates_title">बे तारिखफोरनि गेजेरनि राइडफोर</string>
+    <string name="console_virtual_display">भार्चुयेल स्कुटार</string>
+    <string name="ride_range_estimated">अनजिमा रेन्ज</string>
+    <string name="settings_tank">थाव टैंक: %1$.1f लि</string>
+    <string name="settings_tank_hint">दिसप्लेआ रेन्ज दैथाय होनो रेन्जखौ अनजिमा खालामनो बाहायो: थानाय थाव × टैंक × थाव लगनिफ्राय नोंथांनि माइलेज.</string>
+    <string name="settings_tank_reset">रिसेट खालाम</string>
+    <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
 </resources>

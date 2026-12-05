@@ -19,19 +19,4 @@ every other language until a translation lands. Each key below still needs all 2
 
 ## Keys
 
-- `filter_yesterday`
-- `filter_dates`
-- `filter_dates_title`
-- `console_virtual_display`
-- `ride_range_estimated`
-- `settings_tank`
-- `settings_tank_hint`
-- `settings_tank_reset`
-- `model_apache_u507`
-- `settings_fuel_gauge`
-- `settings_fuel_gauge_hint`
-- `settings_fuel_gauge_auto`
-- `settings_rename_scooter`
-- `scooter_rename`
-- `scooter_name`
-- `scooter_name_hint`
+None pending (2026-12-05).

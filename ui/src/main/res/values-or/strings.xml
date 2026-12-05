@@ -686,4 +686,13 @@
     <string name="ride_trip_b">ଟ୍ରିପ୍ B</string>
     <string name="model_auto_xor_hint">Ntorq 125 (U716) ନା Ntorq XT TFT (U577 premium)? ତଳେ ବାଛନ୍ତୁ: Auto ସେଗୁଡ଼ିକୁ ଅଲଗା ଚିହ୍ନିପାରେ ନାହିଁ, ଏବଂ ଏହି ଡିସପ୍ଲେଗୁଡ଼ିକୁ ନିଜସ୍ୱ ଫ୍ରେମ୍ ଫର୍ମାଟ୍ ଦରକାର। ଅନ୍ୟ ସ୍କୁଟରଗୁଡ଼ିକ (Raider, Apache, Ronin, Jupiter, iQube) ମଧ୍ୟ ବାଛିବାକୁ ହେବ।</string>
     <string name="model_ntorq_spp">Ntorq 125, ପ୍ରଥମ ପିଢ଼ି (କ୍ଲାସିକ୍ ବ୍ଲୁଟୁଥ୍)</string>
+    <string name="filter_yesterday">ଗତକାଲି</string>
+    <string name="filter_dates">ତାରିଖ</string>
+    <string name="filter_dates_title">ଏହି ତାରିଖ ମଧ୍ୟରେ ରାଇଡ୍</string>
+    <string name="console_virtual_display">ଭର୍ଚୁଆଲ୍ ସ୍କୁଟର୍</string>
+    <string name="ride_range_estimated">ଆନୁମାନିକ ରେଞ୍ଜ</string>
+    <string name="settings_tank">ଇନ୍ଧନ ଟାଙ୍କି: %1$.1f ଲି</string>
+    <string name="settings_tank_hint">ଡିସପ୍ଲେ ରେଞ୍ଜ ନ ପଠାଇଲେ ରେଞ୍ଜ ଆକଳନ ପାଇଁ ବ୍ୟବହୃତ: ବାକି ଇନ୍ଧନ × ଟାଙ୍କି × ଇନ୍ଧନ ଲଗ୍‌ରୁ ଆପଣଙ୍କ ମାଇଲେଜ୍।</string>
+    <string name="settings_tank_reset">ରିସେଟ୍</string>
+    <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
 </resources>
