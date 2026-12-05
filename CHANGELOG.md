@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.2.4](https://github.com/aiyu-ayaan/RideLink/compare/v1.2.3...v1.2.4) (2026-12-05)
+
+### Bug fixes
+
+* Docs(Release) : Add v1.2.4 screenshots and GIFs
+
+### Other changes
+
+* Ci(Release) : Deploy the docs site from release.yml with the latest stable version
+* Fix(Service) : Observe companion presence only while a session is wanted
+* Docs(Architecture) : Add ScooterCompanionService to the module diagram
+* App(Service) : Let Android wake RideLink through a companion device link
+* Core(Care) : Send the nearest fuel pump with the low-fuel pop-up
+* Docs(Todo) : Settle the server feeds and image transfer as out of scope
+* Core(Raider) : Read trip A / B from 5A 19 and send stock call-status codes
+* Core(Protocol) : Set the follow-me headlamp timer on the 2025+ family
+* Ui(Ride) : Point OnePlus, OPPO, realme, Xiaomi and vivo riders to App info battery usage
+* Docs(Nav) : Record the Maps Live Update capture, app kill recovery and handoff
+* App(Service) : Bring a ride session back after Android kills the app
+* Tools(Debug) : Replay a route as mock GPS in debug builds
+* Core(Nav) : Follow Maps Live Update progress, anchor turns, show rerouting
+* I18n(Strings) : Translate history dates, range estimate, tank and U507 strings
+
 ## [1.2.3](https://github.com/aiyu-ayaan/RideLink/compare/v1.2.2...v1.2.3) (2026-12-05)
 
 ### Other changes
