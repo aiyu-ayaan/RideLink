@@ -36,4 +36,29 @@ class RideFilterTest {
         assertArrayEquals(arrayOf("AA:BB", since, like, like, like, "2500", "10000", "60"), args)
         assertEquals(3, f.advancedCount)
     }
+
+    private fun ms(d: LocalDate) = d.atStartOfDay(zone).toInstant().toEpochMilli().toString()
+
+    /** A date window wins over the period: from its first day's midnight to the midnight after its last day. */
+    @Test fun dateWindowReplacesThePeriod() {
+        val f = RideFilter(period = Period.WEEK, from = LocalDate.of(2026, 11, 1), to = LocalDate.of(2026, 11, 3))
+        val (where, args) = f.where(today, zone)
+        assertEquals("start >= ? AND start < ?", where)
+        assertArrayEquals(arrayOf(ms(LocalDate.of(2026, 11, 1)), ms(LocalDate.of(2026, 11, 4))), args)
+    }
+
+    @Test fun yesterdayIsOneDay() {
+        val f = RideFilter.yesterday(today)
+        assertEquals(LocalDate.of(2026, 11, 9), f.from)
+        assertEquals(LocalDate.of(2026, 11, 9), f.to)
+        assertArrayEquals(arrayOf(ms(LocalDate.of(2026, 11, 9)), ms(LocalDate.of(2026, 11, 10))), f.where(today, zone).second)
+    }
+
+    @Test fun openEndedAndReversedWindows() {
+        assertEquals("start >= ?", RideFilter(from = LocalDate.of(2026, 11, 1)).where(today, zone).first)
+        assertEquals("start < ?", RideFilter(to = LocalDate.of(2026, 11, 1)).where(today, zone).first)
+        // Picked the wrong way round: the same window.
+        val r = RideFilter(from = LocalDate.of(2026, 11, 3), to = LocalDate.of(2026, 11, 1)).where(today, zone).second
+        assertArrayEquals(arrayOf(ms(LocalDate.of(2026, 11, 1)), ms(LocalDate.of(2026, 11, 4))), r)
+    }
 }

@@ -1,5 +1,14 @@
 package com.aiyu.ridelink.ui.analytics
 
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DateRangePicker
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.rememberDateRangePickerState
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -242,13 +251,80 @@ private fun FilterChips(filter: RideFilter, onChange: (RideFilter) -> Unit, onOp
             )
         }
         items(listOf(Period.TODAY, Period.WEEK, Period.MONTH, Period.YEAR)) { p ->
+            val on = !filter.hasDates && filter.period == p
             Chip(
                 stringResource(when (p) { Period.TODAY -> R.string.period_today; Period.WEEK -> R.string.period_week; Period.MONTH -> R.string.period_month; else -> R.string.period_year }),
-                filter.period == p,
-            ) { onChange(filter.copy(period = if (filter.period == p) Period.ALL else p)) }
+                on,
+            ) { onChange(filter.copy(period = if (on) Period.ALL else p, from = null, to = null)) }
+        }
+        // A day or a window of days; either replaces the period chips.
+        item {
+            val today = LocalDate.now()
+            val yesterday = filter.from == today.minusDays(1) && filter.to == filter.from
+            Chip(stringResource(R.string.filter_yesterday), yesterday) {
+                onChange(if (yesterday) filter.copy(from = null, to = null) else RideFilter.yesterday(today, filter))
+            }
+        }
+        item {
+            var picking by rememberSaveable { mutableStateOf(false) }
+            val custom = filter.hasDates && !(filter.from == LocalDate.now().minusDays(1) && filter.to == filter.from)
+            FilterChip(
+                selected = custom,
+                onClick = { picking = true },
+                label = { Text(if (custom) dateWindow(filter.from, filter.to) else stringResource(R.string.filter_dates)) },
+                leadingIcon = { Icon(Icons.Rounded.CalendarMonth, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize)) },
+            )
+            if (picking) DateWindowPicker(filter.from, filter.to, onDismiss = { picking = false }) { a, b ->
+                picking = false
+                onChange(filter.copy(from = a, to = b))
+            }
         }
         item { Chip(stringResource(R.string.filter_starred), filter.starred) { onChange(filter.copy(starred = !filter.starred)) } }
         item { Chip(stringResource(R.string.filter_route), filter.navigated) { onChange(filter.copy(navigated = !filter.navigated)) } }
+    }
+}
+
+/** "5 Dec" for one day, "1 Dec – 5 Dec" for a window; the year shows only when it is not this year's. */
+private fun dateWindow(from: LocalDate?, to: LocalDate?): String {
+    val year = LocalDate.now().year
+    fun f(d: LocalDate) = d.format(DateTimeFormatter.ofPattern(if (d.year == year) "d MMM" else "d MMM yyyy"))
+    return when {
+        from != null && to != null && from == to -> f(from)
+        from != null && to != null -> "${f(minOf(from, to))} – ${f(maxOf(from, to))}"
+        from != null -> "${f(from)} –"
+        to != null -> "– ${f(to)}"
+        else -> ""
+    }
+}
+
+/** Range picker for the ride history; one tapped day is a one-day window. Future days cannot be picked. */
+@Composable
+private fun DateWindowPicker(from: LocalDate?, to: LocalDate?, onDismiss: () -> Unit, onPick: (LocalDate?, LocalDate?) -> Unit) {
+    fun utc(d: LocalDate?) = d?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli()
+    fun day(ms: Long?) = ms?.let { Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() }
+    val todayMs = utc(LocalDate.now())!!
+    val state = rememberDateRangePickerState(
+        initialSelectedStartDateMillis = utc(from),
+        initialSelectedEndDateMillis = utc(to),
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= todayMs
+        },
+    )
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                enabled = state.selectedStartDateMillis != null,
+                onClick = { day(state.selectedStartDateMillis).let { a -> onPick(a, day(state.selectedEndDateMillis) ?: a) } },
+            ) { Text(stringResource(R.string.settings_date_ok)) }
+        },
+        dismissButton = { TextButton(onClick = { onPick(null, null) }) { Text(stringResource(R.string.settings_date_clear)) } },
+    ) {
+        DateRangePicker(
+            state,
+            title = { Text(stringResource(R.string.filter_dates_title), Modifier.padding(start = Dimens.xl, top = Dimens.lg)) },
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
