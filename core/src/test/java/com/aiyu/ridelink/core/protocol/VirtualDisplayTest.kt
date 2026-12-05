@@ -31,6 +31,15 @@ class VirtualDisplayTest {
         assertEquals("TEXT rider 'Rider'", VirtualDisplay(m).receive(sent))
     }
 
+    /** Every BLE model's own display reads the app's text for that model as sent. */
+    @Test fun everyModelReadsItsOwnText() {
+        val bad = ClusterModel.entries.filter { it.family != ClusterFamily.SPP }.mapNotNull { m ->
+            val shown = VirtualDisplay(m).receive(FrameCrypto.encode(m, ClusterProtocol.riderName("Rider")))
+            if (shown == "TEXT rider 'Rider'") null else "${m.name}: $shown"
+        }
+        assertTrue(bad.joinToString("\n"), bad.isEmpty())
+    }
+
     /** Issue #79 on the emulator: the app set to a 0xEA Apache, the display a U507 (0xEB), text arrives XOR 0x01. */
     @Test fun wrongModelPickGarblesText() {
         val sent = FrameCrypto.encode(ClusterModel.APACHE_U796, ClusterProtocol.riderName("Test caller"))
