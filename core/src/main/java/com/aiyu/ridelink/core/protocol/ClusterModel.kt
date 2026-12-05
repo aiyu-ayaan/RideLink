@@ -284,6 +284,22 @@ enum class ClusterModel(
      */
     fun gaugeBars(step: Int, bars: Int = fuelGaugeBars): Int? = if (step in 0..15) minOf(step, bars) else null
 
+    /**
+     * Fuel tank in litres from TVS spec sheets, for the estimated range; null for EVs. The rider can override it.
+     * shortcut: one size per product line (RTR 200 4V and RTR 160 4V both 12 l, RR310 / RTR 310 11 l); Settings fixes
+     * a variant that differs.
+     */
+    val tankLitres: Double? get() = when {
+        !capabilities.fuel -> null
+        series == Series.NTORQ -> 5.8
+        this == RAIDER -> 10.0
+        this == RONIN -> 14.0
+        this == APACHE_RR310 || this == APACHE_RTR310 -> 11.0
+        series == Series.APACHE -> 12.0
+        this == ZEST_U714 -> 5.0
+        else -> 5.1
+    }
+
     /** One of the Ntorq models, the only ones [detect] can recognise from frames (INVENTORY.md section 6). */
     val isNtorq: Boolean get() = series == Series.NTORQ
 

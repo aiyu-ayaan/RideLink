@@ -57,6 +57,7 @@
     <string name="ride_trip">Trip</string>
     <string name="ride_fuel">Fuel</string>
     <string name="ride_range">Range</string>
+    <string name="ride_range_estimated">Est. range</string>
     <string name="ride_avg_speed">Average</string>
     <string name="ride_top_speed">Top</string>
     <string name="ride_mileage">Mileage</string>
@@ -171,6 +172,9 @@
     <string name="settings_fuel_gauge">Fuel gauge bars</string>
     <string name="settings_fuel_gauge_hint">How many bars your display\'s fuel gauge has, so the app shows the same count. Auto uses the TVS manual for this model.</string>
     <string name="settings_fuel_gauge_auto">Auto (%1$d)</string>
+    <string name="settings_tank">Fuel tank: %1$.1f l</string>
+    <string name="settings_tank_hint">Used to estimate the range when the display does not send one: fuel left × tank × your mileage from the fuel log.</string>
+    <string name="settings_tank_reset">Reset</string>
     <string name="settings_bike_active">Selected · %1$s</string>
     <string name="settings_remove_scooter">Remove %1$s</string>
     <string name="model_smartxonnect">Ntorq 125 SmartXonnect LCD (Race XP, Marvel)</string>
@@ -434,6 +438,7 @@
     <string name="console_test_due">Service due</string>
     <string name="console_test_parked">Park here</string>
     <string name="console_test_check_in">Check-in SMS</string>
+    <string name="console_virtual_display">Virtual scooter</string>
     <string name="console_pretend_riding">Pretend riding</string>
     <string name="ride_mileage_log">Mileage (log)</string>
     <string name="care_card_empty">Log fuel stops, service and papers</string>

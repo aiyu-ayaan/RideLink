@@ -91,6 +91,19 @@ class MainViewModel @Inject constructor(
         if (active) userStopped = false
     }
 
+    /**
+     * Console: saves and selects an in-app display for the picked model (Auto: the default), so the emulator runs a
+     * whole session with no Bluetooth. Picking another model afterwards keeps the display's own, as on a real bike.
+     */
+    fun addVirtual() = viewModelScope.launch {
+        val model = repo.current().model ?: ClusterModel.DEFAULT
+        val address = com.aiyu.ridelink.core.protocol.VirtualDisplay.address(model)
+        val bike = garage.bikes.value.find { it.address == address }
+            ?: Bike(address, "${com.aiyu.ridelink.core.protocol.VirtualDisplay.NAME} (${model.name})", model = model)
+        garage.add(bike)
+        activate(bike)
+    }
+
     fun rename(bike: Bike, name: String) = viewModelScope.launch {
         garage.rename(bike.address, name)
         if (bike.address == repo.current().deviceAddress) repo.setDevice(bike.address, name)
@@ -121,6 +134,7 @@ class MainViewModel @Inject constructor(
     }
 
     fun setFuelGaugeBars(bars: Int?) = viewModelScope.launch { repo.setFuelGaugeBars(bars) }
+    fun setTankDecilitres(dl: Int?) = viewModelScope.launch { repo.setTankDecilitres(dl) }
     fun setModel(model: ClusterModel?) = viewModelScope.launch {
         repo.setModel(model)
         repo.current().deviceAddress?.let { garage.setModel(it, model) }

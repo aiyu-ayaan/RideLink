@@ -149,6 +149,7 @@ fun ConsoleScreen(vm: MainViewModel, onBack: () -> Unit) {
                 TestFrameChip(R.string.console_test_due, vm::testDue)
                 TestFrameChip(R.string.console_test_parked, vm::testParked)
                 TestFrameChip(R.string.console_test_check_in, vm::testCheckIn)
+                TestFrameChip(R.string.console_virtual_display, vm::addVirtual)
                 FilterChip(selected = riding, onClick = { vm.setPretendRiding(!riding) }, label = { Text(stringResource(R.string.console_pretend_riding)) })
             }
         }

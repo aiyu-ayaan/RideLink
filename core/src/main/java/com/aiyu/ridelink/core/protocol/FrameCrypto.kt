@@ -19,9 +19,9 @@ object FrameCrypto {
     /** Raider key (N360EncryptDecryptDataUtils). */
     const val RAIDER_KEY = 0xED
 
-    private fun did(f: ByteArray) = if (f.size < 2) -1 else ((f[0].toInt() and 0xFF) shl 8) or (f[1].toInt() and 0xFF)
+    internal fun did(f: ByteArray) = if (f.size < 2) -1 else ((f[0].toInt() and 0xFF) shl 8) or (f[1].toInt() and 0xFF)
     private val NAV_DIDS = setOf(0x5A4E, 0x5B4F)
-    private val RAIDER_MUSIC_DIDS = setOf(0x5B62, 0x5B65, 0x5B60)
+    internal val RAIDER_MUSIC_DIDS = setOf(0x5B62, 0x5B65, 0x5B60)
 
     /**
      * The bytes to write for a plain [frame]; the only place frames are transformed. Raider (N360DataSenderToCluster

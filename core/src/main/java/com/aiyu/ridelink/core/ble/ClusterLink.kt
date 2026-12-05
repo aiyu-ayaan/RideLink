@@ -25,6 +25,8 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.ContextCompat
+import com.aiyu.ridelink.core.protocol.VirtualDisplay
+import com.aiyu.ridelink.core.protocol.ClusterModel
 import com.aiyu.ridelink.core.protocol.ClusterProtocol
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CompletableDeferred
@@ -115,6 +117,30 @@ class ClusterLink @Inject constructor(@ApplicationContext private val context: C
         startFinder(address)
     }
 
+    /**
+     * In-app display for a virtual scooter address (VirtualDisplay.address): no Bluetooth, so the emulator can run a
+     * whole session. Writes are read the way that display reads them and noted; its telemetry arrives every second.
+     */
+    @Volatile private var virtual: VirtualDisplay? = null
+    private var virtualRide = VirtualDisplay.Ride()
+    private val virtualTick = object : Runnable {
+        override fun run() {
+            val v = virtual ?: return
+            virtualRide = virtualRide.next()
+            _seenAt.value = System.currentTimeMillis()
+            v.frames(virtualRide).forEach { _incoming.tryEmit(it) }
+            main.postDelayed(this, VIRTUAL_TICK_MS)
+        }
+    }
+
+    private fun startVirtual(address: String, model: ClusterModel) {
+        virtual = VirtualDisplay(model)
+        _events.tryEmit("Link: virtual ${model.name} display, no Bluetooth")
+        _state.value = LinkState.Ready(address, VirtualDisplay.NAME)
+        main.removeCallbacks(virtualTick)
+        main.postDelayed(virtualTick, VIRTUAL_TICK_MS)
+    }
+
     /** Bluetooth turned off and on again: scans and GATT clients do not survive it. */
     private val adapterState = object : BroadcastReceiver() {
         override fun onReceive(c: Context, intent: Intent) {
@@ -188,6 +214,7 @@ class ClusterLink @Inject constructor(@ApplicationContext private val context: C
             wanted = address
             failures = 0
             nextDialAt = 0
+            VirtualDisplay.modelOf(address)?.let { return@post startVirtual(address, it) }
             if (!adapterWatched) {
                 adapterWatched = true
                 ContextCompat.registerReceiver(context, adapterState, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
@@ -301,6 +328,8 @@ class ClusterLink @Inject constructor(@ApplicationContext private val context: C
     fun disconnect() {
         main.post {
             wanted = null
+            virtual = null
+            main.removeCallbacks(virtualTick)
             main.removeCallbacks(watchdog)
             main.removeCallbacks(reopen)
             stopFinder()
@@ -316,6 +345,7 @@ class ClusterLink @Inject constructor(@ApplicationContext private val context: C
 
     /** Queued write-with-response (stock write type 2); returns false when not ready or on timeout. */
     suspend fun send(frame: ByteArray): Boolean = writeLock.withLock {
+        virtual?.let { v -> v.receive(frame)?.let { _events.tryEmit("Display: $it") }; return true }
         socket?.let { s -> return withContext(Dispatchers.IO) { runCatching { s.outputStream.write(frame); s.outputStream.flush() }.isSuccess } }
         val g = gatt ?: return false
         val c = writeChar ?: return false
@@ -430,6 +460,7 @@ class ClusterLink @Inject constructor(@ApplicationContext private val context: C
     }
 
     private companion object {
+        const val VIRTUAL_TICK_MS = 1_000L
         const val TAG = "ClusterLink"
         /** Serial Port Profile; stock reads its UUID from the TVS server (SERVICE_UUID_N251_SPP). */
         val SPP_UUID: java.util.UUID = java.util.UUID.fromString("00001101-0000-1000-8000-00805f9b34fb")

@@ -19,6 +19,11 @@ every other language until a translation lands. Each key below still needs all 2
 
 ## Keys
 
+- `console_virtual_display`
+- `ride_range_estimated`
+- `settings_tank`
+- `settings_tank_hint`
+- `settings_tank_reset`
 - `model_apache_u507`
 - `settings_fuel_gauge`
 - `settings_fuel_gauge_hint`

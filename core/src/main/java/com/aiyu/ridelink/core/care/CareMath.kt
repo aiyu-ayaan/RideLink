@@ -1,6 +1,9 @@
 package com.aiyu.ridelink.core.care
 
+import com.aiyu.ridelink.core.protocol.ClusterModel
+import com.aiyu.ridelink.core.protocol.DisplayTelemetry
 import java.time.LocalDate
+import kotlin.math.roundToInt
 import java.time.temporal.ChronoUnit
 
 /** One fuel stop. [odometerTenths] in 0.1 km like the display; [litres] null until the rider fills it in. */
@@ -92,6 +95,34 @@ object CareMath {
     fun averageKmpl(spans: List<Span>): Double? {
         val litres = spans.sumOf { it.litres }
         return if (litres > 0) spans.sumOf { it.km } / litres else null
+    }
+
+    /**
+     * Share of the tank left, 0..1: lit [bars] of a [gaugeSize]-bar gauge, or the [percent] a Ronin / RR310 sends.
+     * Null with no reading. shortcut: the bars are taken as linear; a real gauge often holds its last bar longer.
+     */
+    fun fuelFraction(bars: Int?, gaugeSize: Int, percent: Int?): Double? = when {
+        percent != null -> percent.takeIf { it in 0..100 }?.div(100.0)
+        bars != null && gaugeSize > 0 -> bars.coerceIn(0, gaugeSize).toDouble() / gaugeSize
+        else -> null
+    }
+
+    /** Distance to empty in whole km for displays that send none: fuel left x tank x km per litre. */
+    fun estimatedRangeKm(fraction: Double?, tankLitres: Double, kmpl: Double?): Int? {
+        if (fraction == null || kmpl == null || kmpl <= 0 || tankLitres <= 0) return null
+        return (fraction * tankLitres * kmpl).roundToInt()
+    }
+
+    /**
+     * Estimated range for [t] when the display sends none: the rider's gauge size and tank (null = the model's), the
+     * fuel-log mileage [logKmpl], else the display's average economy. Null for EVs or with a reading missing.
+     */
+    fun rangeEstimate(t: DisplayTelemetry, model: ClusterModel, gaugeBars: Int?, tankLitres: Double?, logKmpl: Double?): Int? {
+        if (!model.capabilities.fuel) return null
+        val size = gaugeBars ?: model.fuelGaugeBars
+        val fraction = fuelFraction(t.fuelGauge(model, size), size, t.fuelPercent(model))
+        val kmpl = logKmpl ?: t.averageEconomy?.takeIf { it > 0 }?.toDouble()
+        return estimatedRangeKm(fraction, tankLitres ?: model.tankLitres ?: return null, kmpl)
     }
 
     /** Money per km over the spans whose every fill has a cost. */

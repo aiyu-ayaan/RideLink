@@ -193,7 +193,8 @@ internal val DisplayTelemetry.hasRideData
 /**
  * Odometer, trip, fuel, range, average/top speed and mileage as the display reports them. Displays that never
  * send `5A 19` (the 2026 Race XP LCD sends only 5A 10/11/16/18; stock reads mileage from 5A 19 [8] only for the
- * U566 / U445B themes) get the fuel-log mileage [logKmpl] instead, and no range tile.
+ * U566 / U445B themes) get the fuel-log mileage [logKmpl] instead, and the estimated range [estRangeKm]
+ * (CareMath.rangeEstimate) in place of the display's.
  */
 /** Fuel as the display shows it: lit bars of its gauge, or a percentage on RR310 / RTR 310 / Ronin. */
 @Composable
@@ -204,7 +205,7 @@ internal fun fuelTile(t: DisplayTelemetry, model: ClusterModel, gaugeBars: Int?)
 }
 
 @Composable
-internal fun RideDataCard(t: DisplayTelemetry, model: ClusterModel, gaugeBars: Int?, logKmpl: Double?) {
+internal fun RideDataCard(t: DisplayTelemetry, model: ClusterModel, gaugeBars: Int?, logKmpl: Double?, estRangeKm: Int? = null) {
     val content = MaterialTheme.colorScheme.onSurface
     fun km(x: Double?) = x?.let { "%.1f".format(it) }
     val kmUnit = stringResource(R.string.unit_km)
@@ -225,7 +226,8 @@ internal fun RideDataCard(t: DisplayTelemetry, model: ClusterModel, gaugeBars: I
                     // EVs: battery percent (5A 13 / 5A 23) in place of the fuel gauge.
                     if (model.family == ClusterFamily.IQUBE) TileSpec(stringResource(R.string.ride_ev_battery), t.evBatteryPercent?.toString(), "%")
                     else fuelTile(t, model, gaugeBars),
-                    TileSpec(stringResource(R.string.ride_range), t.rangeKm?.toString(), kmUnit),
+                    if (t.rangeKm == null && estRangeKm != null) TileSpec(stringResource(R.string.ride_range_estimated), "~$estRangeKm", kmUnit)
+                    else TileSpec(stringResource(R.string.ride_range), t.rangeKm?.toString(), kmUnit),
                     TileSpec(stringResource(R.string.ride_trip_a), t.tripA?.toString()),
                     TileSpec(stringResource(R.string.ride_trip_b), t.tripB?.toString()),
                     // Raw 5A 11 [5]; 0 reads as neutral on the Raider and Apache displays.

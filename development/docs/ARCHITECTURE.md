@@ -20,11 +20,12 @@ sequenceDiagram
     participant L as RideNotificationListener + MusicWatcher
     participant C as ClusterController (singleton)
     participant W as WeatherRepository (Open-Meteo, coarse location)
-    participant B as ClusterLink (GATT, or RFCOMM for NTORQ_SPP)
+    participant B as ClusterLink (GATT, RFCOMM for NTORQ_SPP, or VirtualDisplay for a 02:52:4C:56:44:xx address)
     participant D as Scooter display
 
     Note over C,B: auto-connect when paired: ClusterService.start() -> C.start() -> B.connect(saved address)
     Note over C,B: ClusterService holds a partial wake lock while Ready, so loops run with the screen off
+    Note over B,D: virtual address (Console -> Virtual scooter): no radio; VirtualDisplay reads writes with the display's own key and notifies 5A 10 / 19 / 13 every second
     B->>D: connect, MTU per model (ClusterModel.mtu), service by 5352 + 5354, enable notify 5354
     B-->>C: LinkState.Ready
     C->>B: rider name 5B 52, social counts 5B 9C, song/artist/state 5B 62/63/60
@@ -153,6 +154,7 @@ UI share the process); `queued` follows the unique `backup_now` work.
 | Active device, its model (null = Auto), rider name, toggles, language tag | `SettingsRepository` (DataStore) | `Flow<Settings>` |
 | Every paired scooter with its own model | `GarageStore` (SQLite `garage.db`) | `StateFlow<List<Bike>>` |
 | Connection | `ClusterLink` | `StateFlow<LinkState>` |
+| Estimated range (display sends none) | `CareMath.rangeEstimate` from fuel bars, `Settings.tankDecilitres` / `ClusterModel.tankLitres`, fuel-log mileage | Ride data tile, `{range}` token |
 | Current nav step, caller, speed, telemetry, weather, place, music, social counts, detected model, frame log, demo | `ClusterController` | `StateFlow`s |
 | Ride history (summaries + 5 s samples + Maps turns, per scooter) | `RideStore` (SQLite `rides.db`, v3) | `StateFlow<List<RideRecord>>` |
 | Google account (optional, for backups), welcome-screen gate | `AccountRepository` (Firebase Auth + Credential Manager), `Settings.welcomeDone` | `Flow<Account?>` |
