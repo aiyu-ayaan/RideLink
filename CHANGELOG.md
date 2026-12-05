@@ -2,26 +2,24 @@
 
 ## [1.2.4](https://github.com/aiyu-ayaan/RideLink/compare/v1.2.3...v1.2.4) (2026-12-05)
 
+### New
+
+* Maps navigation follows Google Maps' new Live Update notification: the turn distance keeps counting down, the route left is real, and "Rerouting" shows on the display while Maps finds a new way
+* RideLink comes back by itself when the phone closes it mid-ride (OnePlus and other phones that kill apps in the background)
+* OnePlus, OPPO, realme, Xiaomi and vivo phones get a card that opens the right battery page
+* Settings -> Scooter -> Let Android wake RideLink: link the scooter to Android so RideLink starts at ignition on (Android 12+)
+* Follow-me headlamp timer (10 / 20 / 30 s) for the 2025+ Ntorq displays (U812, N251, U458, U377), Jupiter U566 / U745 and Zest U714
+* Low fuel on a Ronin or Apache RTR 4V: the display also shows the distance to the nearest fuel pump
+
 ### Bug fixes
 
-* Docs(Release) : Add v1.2.4 screenshots and GIFs
+* Raider: trip A / B read from the right frame, and the display's call icon gets the same codes as the TVS app
+* Translations for history dates, range estimate, tank size and U507 strings
 
 ### Other changes
 
-* Ci(Release) : Deploy the docs site from release.yml with the latest stable version
-* Fix(Service) : Observe companion presence only while a session is wanted
-* Docs(Architecture) : Add ScooterCompanionService to the module diagram
-* App(Service) : Let Android wake RideLink through a companion device link
-* Core(Care) : Send the nearest fuel pump with the low-fuel pop-up
-* Docs(Todo) : Settle the server feeds and image transfer as out of scope
-* Core(Raider) : Read trip A / B from 5A 19 and send stock call-status codes
-* Core(Protocol) : Set the follow-me headlamp timer on the 2025+ family
-* Ui(Ride) : Point OnePlus, OPPO, realme, Xiaomi and vivo riders to App info battery usage
-* Docs(Nav) : Record the Maps Live Update capture, app kill recovery and handoff
-* App(Service) : Bring a ride session back after Android kills the app
-* Tools(Debug) : Replay a route as mock GPS in debug builds
-* Core(Nav) : Follow Maps Live Update progress, anchor turns, show rerouting
-* I18n(Strings) : Translate history dates, range estimate, tank and U507 strings
+* The website now always shows the newest version
+* Debug builds can replay a route as mock GPS for testing Maps from the desk
 
 ## [1.2.3](https://github.com/aiyu-ayaan/RideLink/compare/v1.2.2...v1.2.3) (2026-12-05)
 
