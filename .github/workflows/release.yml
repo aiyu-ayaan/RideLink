@@ -460,8 +460,8 @@ jobs:
 
   # --- The docs site (GitHub Pages) -----------------------------------------
   #
-  # Deployed by this workflow on every push to master and after every release,
-  # so it always names the newest stable release. The version is written into
+  # Deployed by this workflow after every stable release, so it always names
+  # the newest one. The version is written into
   # the runner's copy of docs/ and deployed as a Pages artifact: nothing is
   # pushed to master, so the master ruleset cannot block it. Pages source must
   # be "GitHub Actions" (Settings -> Pages).
@@ -469,9 +469,9 @@ jobs:
   site:
     name: Docs site
     needs: [merged, publish]
-    if: >-
-      always() && !cancelled()
-      && needs.publish.result != 'failure' && needs.merged.result != 'failure'
+    # Only after a stable release is published: the download button is
+    # releases/latest, which never points at a pre-release.
+    if: needs.publish.result == 'success' && needs.merged.outputs.prerelease != 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
