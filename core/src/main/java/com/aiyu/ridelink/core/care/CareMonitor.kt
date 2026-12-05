@@ -74,8 +74,12 @@ class CareMonitor @Inject constructor(
                     _events.tryEmit(Event.Refuel(odo / 10.0, before, bars ?: 0))
                 }
                 if (s.lowFuelAlert && model.capabilities.fuel && current.lowFuel.feed(t.rangeKm, bars, now)) {
-                    controller.note("Low fuel: range ${t.rangeKm} km, ${bars} bars")
-                    _events.tryEmit(Event.LowFuel(t.rangeKm?.takeIf { it > 0 }, bars))
+                    // The estimate only words the alert; it never decides it (one bar is often more than the limit).
+                    val km = t.rangeKm?.takeIf { it > 0 } ?: CareMath.rangeEstimate(
+                        t, model, s.fuelGaugeBars, s.tankDecilitres?.div(10.0), CareMath.averageKmpl(CareMath.spans(store.fills.value)),
+                    )
+                    controller.note("Low fuel: range ${t.rangeKm} km (estimate $km), ${bars} bars")
+                    _events.tryEmit(Event.LowFuel(km, bars))
                 }
                 // The refuel baseline, not the raw bars, is what the next connect compares against.
                 val reading = BikeReading(odo, current.refuel.baseline, now)
