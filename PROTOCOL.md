@@ -155,7 +155,10 @@ Short text comes from the Mappls SDK file `translations/mappls-directions-en_sho
 `DirectionsUtils.getShortInstruction`, text before `$`; the number after `$` is the maneuver id): "Turn left",
 "Turn right", "sharp left", "slightly left", "Keep left", "U-turn", "Enter roundabout", "Destination",
 "Go straight". Direction only, never a street name. RideLink sends the same words for each maneuver
-(`ClusterProtocol.directionText`), so `lines` is always 1.
+(`ClusterProtocol.directionText`), so `lines` is always 1. While Google Maps reroutes (a post with no turn icon and
+`progress` 0), RideLink sends the text "Rerouting" with the straight pictogram, distance 0 and the last ETA / route left
+(stock reroutes inside the Mappls SDK and keeps sending its own steps, so there is no stock frame for this; the layout is
+unchanged, only the text differs).
 
 This layout is **not** what the 2026 Ntorq 125 Race XP takes: that display is a SmartXonnect LCD (vehicle code 9,
 see "SmartXonnect LCD" below). Sent this frame it shows the distance and the text ("250 m / SHARP LEFT", rider photo
@@ -405,7 +408,7 @@ then **100 ms** later `5B 4F <text up to 17> FF`. Raw bytes, no checksum.
 - `stage`: 1 = turn 65..1000 m ahead; 3 / 4 = text contains "left" / "right" and distance 0 (stock uses under 65 m, but then the LCD alternated
   "50m" with the chevrons, so RideLink sends 1 while a distance shows; stock default is 0 for a turn, RideLink sends 1 so the U-turn / roundabout / destination arrow stays up). Under stage 4 the
   rider saw `->->->` in the text lines: the display's own "turn now" chevrons; 5 = straight, or any turn over 1 km (straight arrow, text "STAY SAME RD"); 8 = arrived (dist 0,
-  "You Arrived"); 0 with code 72 = "Rerouting"; 0 = "Take U-Turn" hint.
+  "You Arrived"); 0 with code 72 = "Rerouting" (RideLink sends it while Google Maps reroutes); 0 = "Take U-Turn" hint.
 - A straight step with 0 m to the turn (route start, "Head north on ..." before Maps has a distance) sends the route left as `dist`: 0 left the LCD distance blank (issue #4). The status frame (`5B 4A`) is never written between the two nav frames.
 - Alert block zero (traffic camera / road works only on U445B).
 - Stock sends nothing when a route is cancelled (timer cancelled); RideLink does the same, and sends the

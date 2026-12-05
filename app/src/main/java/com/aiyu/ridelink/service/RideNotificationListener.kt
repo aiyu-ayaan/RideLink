@@ -15,6 +15,7 @@ import android.service.notification.StatusBarNotification
 import com.aiyu.ridelink.core.ClusterController
 import com.aiyu.ridelink.core.ble.LinkState
 import com.aiyu.ridelink.core.nav.MapsNotificationParser
+import com.aiyu.ridelink.core.nav.MapsRoute
 import com.aiyu.ridelink.core.nav.MapsTurnIcons
 import com.aiyu.ridelink.core.notify.CallNotice
 import com.aiyu.ridelink.core.notify.MessageAlert
@@ -37,6 +38,7 @@ class RideNotificationListener : NotificationListenerService() {
     @Inject lateinit var turnIcons: MapsTurnIcons
 
     private var lastNavKey: String? = null
+    private val mapsRoute = MapsRoute()
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocale.wrap(newBase))
@@ -51,14 +53,18 @@ class RideNotificationListener : NotificationListenerService() {
             sbn.packageName == MapsNotificationParser.MAPS_PACKAGE -> {
                 val sub = extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()
                 // Maps names only the street; the turn direction is in the large icon.
-                val turn = runCatching { turnIcons.classify(n.getLargeIcon(), n.smallIcon) }.getOrNull()
-                val step = MapsNotificationParser.parse(title, text, sub, turn?.maneuver)
+                val icon = n.getLargeIcon()
+                val turn = runCatching { turnIcons.classify(icon, n.smallIcon) }.getOrNull()
+                val step = mapsRoute.update(
+                    MapsNotificationParser.parse(title, text, sub, turn?.maneuver),
+                    extras.getInt(Notification.EXTRA_PROGRESS), extras.getInt(Notification.EXTRA_PROGRESS_MAX), icon != null,
+                )
                 if (step == null) {
                     noteOnce("Maps not parsed: title=$title | text=$text | sub=$sub")
                     return
                 }
                 noteOnce(
-                    "Maps: ${step.instruction} = ${step.maneuver} (" +
+                    "Maps: ${step.instruction} = ${step.maneuver} ${step.distanceToTurnM} m, ${step.distanceLeftM} m left (" +
                         (turn?.let { "icon ${it.name.removePrefix("maneuver_")} %.2f".format(it.score) }
                             ?: "icon not matched, ${turnIcons.templateCount} Maps icons") + ")",
                 )
@@ -156,6 +162,7 @@ class RideNotificationListener : NotificationListenerService() {
         when {
             sbn.key == lastNavKey -> {
                 lastNavKey = null
+                mapsRoute.reset()
                 controller.onNavigationEnded()
             }
             // WhatsApp swaps the ringing notification for a separate ongoing one: end only when no call is left.

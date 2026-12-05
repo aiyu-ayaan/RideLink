@@ -286,6 +286,18 @@ class ClusterProtocolTest {
         assertEquals(2_200L, ClusterProtocol.navResendMs(ClusterModel.NTORQ_SMARTXONNECT))
     }
 
+    /** While Maps reroutes, the display shows "Rerouting" (SmartXonnect: stage 0, text only) instead of the old turn. */
+    @Test fun reroutingFrames() {
+        val step = ClusterProtocol.NavStep(0, 600, 3_300, Maneuver.STRAIGHT, ClusterProtocol.REROUTING, rerouting = true)
+        val (text, control) = ClusterProtocol.navigation(ClusterModel.NTORQ_U812, step)
+        assertEquals("5b 4f 52 65 72 6f 75 74 69 6e 67 00 00 00 00 00 00 00 00 ff", hex(text))
+        assertEquals(ClusterModel.NTORQ_U812.pictogram(Maneuver.STRAIGHT), control[9].toInt() and 0xFF)
+        val sx = ClusterProtocol.navigation(ClusterModel.NTORQ_SMARTXONNECT, step)
+        assertEquals(0, sx[0][14].toInt())
+        assertEquals(72, sx[0][9].toInt())
+        assertEquals("5b 4f 52 65 72 6f 75 74 69 6e 67 00 00 00 00 00 00 00 00 ff", hex(sx[1]))
+    }
+
     @Test fun smartXonnectStageFollowsDistance() {
         fun nav(m: Maneuver, d: Int, stopped: Boolean = false) = ClusterProtocol.navigation(
             ClusterModel.NTORQ_SMARTXONNECT, ClusterProtocol.NavStep(d, 120, 2_000, m, "", stopped),

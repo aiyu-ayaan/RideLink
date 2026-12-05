@@ -201,6 +201,8 @@ object ClusterProtocol {
         val maneuver: Maneuver,
         val instruction: String,
         val stopped: Boolean = false,
+        /** Maps is finding a new route: the display shows [REROUTING] instead of the last turn. */
+        val rerouting: Boolean = false,
     )
 
     /**
@@ -216,7 +218,7 @@ object ClusterProtocol {
         if (model.family == ClusterFamily.RONIN) return roninNavigation(step, model)
         // The direction in words, not the Maps street name: the 2026 Race XP LCD has no arrow segments and shows
         // this text as the turn ("250 m / SHARP LEFT"), as stock does with the Mappls short text.
-        val textFrame = frame(START, DID_NAV_TEXT, directionText(step.maneuver).take(TEXT_MAX).toByteArray(Charsets.UTF_8))
+        val textFrame = frame(START, DID_NAV_TEXT, navText(step).take(TEXT_MAX).toByteArray(Charsets.UTF_8))
         val dist = if (step.distanceToTurnM >= 0xFFFF) 0xFFFF else step.distanceToTurnM.coerceAtLeast(0)
         val etaMin = (step.etaSeconds / 60).toInt().coerceIn(0, 0xFFFF)
         val left = step.distanceLeftM.coerceIn(0, 0xFFFFFF)
@@ -348,6 +350,8 @@ object ClusterProtocol {
         val stage: Int
         when {
             arrived -> { stage = 8; text = ARRIVED }
+            // Stock rerouting screen (TVSMMapActivity.N251N109U347sendNavigationData): stage 0, code 72, text only.
+            step.rerouting -> { stage = 0; code = SMARTXONNECT_REROUTING_CODE; text = REROUTING }
             step.maneuver == Maneuver.STRAIGHT -> { stage = 5; code = straight; text = STAY_ON_ROAD }
             // Stock leaves U-turn / roundabout / destination at stage 0 (text only) here; 1 keeps their arrow up.
             // Chevrons only at the junction: with a distance in the frame, stage 3 / 4 made the LCD flip between "50m" and `<-<-<-`.
@@ -434,6 +438,12 @@ object ClusterProtocol {
      * (v5), the part before `$`: "Turn left", "sharp left", "slightly left", "Keep left", "U-turn",
      * "Enter roundabout", "Destination", "Go straight". Direction only, never the street.
      */
+    const val REROUTING = "Rerouting"
+    const val SMARTXONNECT_REROUTING_CODE = 72
+
+    /** Text frame of a step: the direction in words, or [REROUTING] while Maps finds a new route. */
+    fun navText(step: NavStep): String = if (step.rerouting) REROUTING else directionText(step.maneuver)
+
     fun directionText(m: Maneuver): String = when (m) {
         Maneuver.LEFT -> "Turn left"
         Maneuver.RIGHT -> "Turn right"
