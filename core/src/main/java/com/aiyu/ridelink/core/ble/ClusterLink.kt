@@ -214,6 +214,9 @@ class ClusterLink @Inject constructor(@ApplicationContext private val context: C
             wanted = address
             failures = 0
             nextDialAt = 0
+            // A switch from the virtual scooter must not keep writing into it or feeding its telemetry.
+            virtual = null
+            main.removeCallbacks(virtualTick)
             VirtualDisplay.modelOf(address)?.let { return@post startVirtual(address, it) }
             if (!adapterWatched) {
                 adapterWatched = true
