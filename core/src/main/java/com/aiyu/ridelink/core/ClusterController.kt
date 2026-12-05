@@ -1,5 +1,10 @@
 package com.aiyu.ridelink.core
 
+import android.telephony.CellInfo
+import com.aiyu.ridelink.core.analytics.RideStore
+import java.time.LocalDate
+import java.util.concurrent.ConcurrentHashMap
+
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -77,7 +82,7 @@ class ClusterController @Inject constructor(
     private val missedCalls: MissedCalls,
     private val logFile: LogFile,
     private val garage: GarageStore,
-    private val rides: com.aiyu.ridelink.core.analytics.RideStore,
+    private val rides: RideStore,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var session: Job? = null
@@ -86,6 +91,118 @@ class ClusterController @Inject constructor(
 
     private val _nav = MutableStateFlow<NavStep?>(null)
     val nav: StateFlow<NavStep?> = _nav.asStateFlow()
+
+    @Volatile private var navDismissed = false
+
+    enum class ButtonGesture {
+        SINGLE,
+        DOUBLE,
+        TRIPLE,
+        LONG,
+        DOUBLE_HOLD,
+        TRIPLE_HOLD,
+    }
+
+    enum class ButtonAction {
+        NONE,
+        ASSISTANT,
+        MEDIA_PLAY_PAUSE,
+        MEDIA_NEXT,
+        MEDIA_PREVIOUS,
+        FLASH_FUEL_RANGE,
+        END_NAVIGATION,
+        SAVE_PARKED,
+        FIND_MY_SCOOTER,
+    }
+
+    private inner class ButtonGestureDetector {
+        private val lock = Mutex()
+        private var pressCount = 0
+        private var holdTriggered = false
+        private var holdJob: Job? = null
+        private var timeoutJob: Job? = null
+
+        fun onPressEdge(pressed: Boolean, s: Settings) {
+            scope.launch {
+                lock.withLock {
+                    if (pressed) {
+                        timeoutJob?.cancel()
+                        holdJob?.cancel()
+                        holdTriggered = false
+                        pressCount = (pressCount + 1).coerceAtMost(3)
+                        val count = pressCount
+                        val hasAnyHold = s.btnLong != ButtonAction.NONE ||
+                            s.btnDoubleHold != ButtonAction.NONE ||
+                            s.btnTripleHold != ButtonAction.NONE
+                        if (hasAnyHold) {
+                            holdJob = scope.launch {
+                                delay(LONG_PRESS_MS)
+                                lock.withLock {
+                                    holdTriggered = true
+                                    pressCount = 0
+                                    val gesture = when (count) {
+                                        1 -> ButtonGesture.LONG
+                                        2 -> ButtonGesture.DOUBLE_HOLD
+                                        else -> ButtonGesture.TRIPLE_HOLD
+                                    }
+                                    onAssistantGesture(gesture)
+                                }
+                            }
+                        }
+                    } else {
+                        holdJob?.cancel()
+                        if (holdTriggered) {
+                            holdTriggered = false
+                            return@withLock
+                        }
+                        val count = pressCount
+                        val maxTaps = when {
+                            s.btnTriple != ButtonAction.NONE -> 3
+                            s.btnDouble != ButtonAction.NONE -> 2
+                            else -> 1
+                        }
+                        if (count >= maxTaps) {
+                            timeoutJob?.cancel()
+                            pressCount = 0
+                            val gesture = when (count) {
+                                1 -> ButtonGesture.SINGLE
+                                2 -> ButtonGesture.DOUBLE
+                                else -> ButtonGesture.TRIPLE
+                            }
+                            onAssistantGesture(gesture)
+                        } else {
+                            timeoutJob?.cancel()
+                            timeoutJob = scope.launch {
+                                delay(MULTI_PRESS_GAP_MS)
+                                lock.withLock {
+                                    pressCount = 0
+                                    val gesture = when (count) {
+                                        1 -> ButtonGesture.SINGLE
+                                        2 -> ButtonGesture.DOUBLE
+                                        else -> ButtonGesture.TRIPLE
+                                    }
+                                    onAssistantGesture(gesture)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        fun reset() {
+            scope.launch {
+                lock.withLock {
+                    holdJob?.cancel()
+                    timeoutJob?.cancel()
+                    pressCount = 0
+                    holdTriggered = false
+                }
+            }
+        }
+    }
+
+    private val gestureDetector = ButtonGestureDetector()
 
     private val _caller = MutableStateFlow<String?>(null)
     val caller: StateFlow<String?> = _caller.asStateFlow()
@@ -119,25 +236,66 @@ class ClusterController @Inject constructor(
      * Scooter buttons arrive as a level in every 5A 10 frame, so act only when the action changes.
      * Accept and reject only touch a call we are showing as ringing; the voice button works any time.
      */
+    /**
+     * Scooter buttons arrive as a level in every 5A 10 frame (~50 ms).
+     * While a call is ringing/active, gestures pause so call accept/reject works from the cluster.
+     */
     private fun onSwitchStatus(old: Int?, new: Int?) {
-        val button = CallButton.from(new) ?: return
-        if (button == CallButton.from(old)) return
-        scope.launch {
-            val s = settings.current()
-            if (button == CallButton.VOICE_ASSISTANT) {
-                if (s.voiceButton) calls.openAssistant()
-                return@launch
-            }
-            if (!s.callButtons || _caller.value == null) return@launch
-            when (button) {
-                CallButton.ACCEPT -> if (callState == CallState.RINGING && calls.accept()) onCallAnswered()
-                CallButton.REJECT -> if (calls.end()) onCallEnded()
-                CallButton.REJECT_WITH_SMS -> if (calls.end()) {
-                    onCallEnded()
-                    if (s.rejectSms) calls.smsLastCaller(RejectMessage.text(s.rejectSmsText))
+        val prev = CallButton.from(old)
+        val curr = CallButton.from(new)
+        if (prev == curr) return
+
+        if (_caller.value != null) {
+            gestureDetector.reset()
+            val button = curr ?: return
+            scope.launch {
+                val s = settings.current()
+                if (!s.callButtons) return@launch
+                when (button) {
+                    CallButton.ACCEPT -> if (callState == CallState.RINGING && calls.accept()) onCallAnswered()
+                    CallButton.REJECT -> if (calls.end()) onCallEnded()
+                    CallButton.REJECT_WITH_SMS -> if (calls.end()) {
+                        onCallEnded()
+                        if (s.rejectSms) calls.smsLastCaller(RejectMessage.text(s.rejectSmsText))
+                    }
+                    CallButton.VOICE_ASSISTANT -> Unit
                 }
-                CallButton.VOICE_ASSISTANT -> Unit
             }
+            return
+        }
+
+        if (curr == CallButton.VOICE_ASSISTANT || prev == CallButton.VOICE_ASSISTANT) {
+            val pressed = curr == CallButton.VOICE_ASSISTANT
+            scope.launch { gestureDetector.onPressEdge(pressed, settings.current()) }
+        }
+    }
+
+    private suspend fun onAssistantGesture(gesture: ButtonGesture) {
+        val s = settings.current()
+        val action = s.actionFor(gesture)
+        if (action == ButtonAction.NONE) return
+
+        note("Button gesture: $gesture -> $action")
+        when (action) {
+            ButtonAction.NONE -> Unit
+            ButtonAction.ASSISTANT -> calls.openAssistant()
+            ButtonAction.MEDIA_PLAY_PAUSE -> calls.media(MusicCommand.TOGGLE)
+            ButtonAction.MEDIA_NEXT -> calls.media(MusicCommand.NEXT)
+            ButtonAction.MEDIA_PREVIOUS -> calls.media(MusicCommand.PREVIOUS)
+            ButtonAction.FLASH_FUEL_RANGE -> {
+                val t = _telemetry.value
+                val m = model(s)
+                val fuel = t.fuelGauge(m, s.fuelGaugeBars ?: m.fuelGaugeBars)
+                val range = t.rangeKm
+                val info = listOfNotNull(
+                    fuel?.let { "FUEL $it BARS" },
+                    range?.let { "RANGE $it KM" },
+                ).joinToString("  ").ifBlank { "NO FUEL DATA" }
+                flashText(info)
+            }
+            ButtonAction.END_NAVIGATION -> endNav()
+            ButtonAction.SAVE_PARKED -> saveParkedNow()
+            ButtonAction.FIND_MY_SCOOTER -> findMe()
         }
     }
 
@@ -230,7 +388,7 @@ class ClusterController @Inject constructor(
     }
 
     /** Chats already answered this ride; cleared when the link drops. */
-    private val repliedChats = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    private val repliedChats = ConcurrentHashMap.newKeySet<String>()
 
     /**
      * A new WhatsApp message in [chat]. While riding, [reply] sends the riding message through the notification's
@@ -311,19 +469,23 @@ class ClusterController @Inject constructor(
             flashJob?.join()
             return
         }
-        // During a route the turn resends would cover the pop-up at once, but holding them for the whole pop-up let
-        // the display's watchdog (3.5-4 s without a turn) end the route (issue #16). So the pop-up and the turn take
-        // turns: turn, pop-up until the normal resend time after that turn, turn again, so the turn keeps its usual
-        // 2 s (SmartXonnect 2.2 s) rhythm and the route never drops.
+        showPopup(line1, line2)
+    }
+
+    private suspend fun showPopup(line1: String, line2: String?) {
+        if (link.state.value !is LinkState.Ready) return
+        if (_nav.value == null) {
+            flashText(line1, line2, MESSAGE_FLASH_MS)
+            flashJob?.join()
+            return
+        }
         flashJob?.cancel()
         navPaused = true
         try {
             repeat(OVER_NAV_ROUNDS) {
-                // A ringing call takes the display; the call code puts the turn back when it ends.
                 if (link.state.value !is LinkState.Ready || _caller.value != null && callState == CallState.RINGING) return
                 val m = model(settings.current())
                 navLock.withLock { _nav.value?.let { sendNav(settings.current(), it) } } ?: return
-                // SmartXonnect gets the pair 5 times, 300 / 100 ms apart, as stock sendCustomData writes it (about 2 s).
                 repeat(if (line2 != null) popupRounds(m) else 1) {
                     send(textLine1(line1))
                     if (line2 != null) {
@@ -397,6 +559,9 @@ class ClusterController @Inject constructor(
 
     private suspend fun onReady() {
         val s = settings.current()
+        if (model(s) == ClusterModel.JUPITER_U745) {
+            send(ClusterProtocol.jupiterU745Setup(s.displayBrightness, LocalDate.now()))
+        }
         if (s.riderName.isNotBlank()) send(ClusterProtocol.riderName(s.riderName))
         if (model(s).family == ClusterFamily.SMARTXONNECT) sendSmartXonnectSetup()
         sendDisplayText(s, force = true)
@@ -502,7 +667,7 @@ class ClusterController @Inject constructor(
 
     /** A Google Maps step. Ignored while Demo navigation runs, so the two routes do not mix on the display. */
     fun onNavigation(step: NavStep) {
-        if (_demoNav.value || _arrowSweep.value) return
+        if (navDismissed || _demoNav.value || _arrowSweep.value) return
         postNav(step)
     }
 
@@ -571,6 +736,7 @@ class ClusterController @Inject constructor(
     }
 
     fun onNavigationEnded() {
+        navDismissed = false
         if (_demoNav.value) return
         endNav()
     }
@@ -630,12 +796,36 @@ class ClusterController @Inject constructor(
         }
     }
 
+    /** Console debug: send a single raw arrow [code] (0..255) and hold it on the display for ~11 s. */
+    fun sendArrowCode(code: Int) {
+        sweepJob?.cancel()
+        if (_demoNav.value) setDemoNav(false)
+        _arrowSweep.value = true
+        sweepJob = scope.launch {
+            val clamped = code.coerceIn(0, 255)
+            val m       = model(settings.current())
+            val label   = "CODE $clamped"
+
+            repeat(5) {
+                navLock.withLock {
+                    ClusterProtocol.arrowProbe(m, clamped, label).forEachIndexed { i, f ->
+                        if (i > 0) delay(ClusterProtocol.navGapMs(m))
+                        send(f)
+                    }
+                }
+                delay(ClusterProtocol.navResendMs(m))
+            }
+            _arrowSweep.value = false
+        }
+    }
+
     private val _demoNav = MutableStateFlow(false)
     /** Developer option: a fake route through every turn type, sent to the display like a Maps route. */
     val demoNav: StateFlow<Boolean> = _demoNav.asStateFlow()
     private var demoNavJob: Job? = null
 
     fun setDemoNav(on: Boolean) {
+        if (on) navDismissed = false
         if (on && _arrowSweep.value) setArrowSweep(false)
         demoNavJob?.cancel()
         _demoNav.value = on
@@ -668,11 +858,11 @@ class ClusterController @Inject constructor(
     private suspend fun sendSmartXonnectSetup() {
         if (link.state.value !is LinkState.Ready) return
         val s = settings.current()
-        send(ClusterProtocol.vehicleData(s.displayBrightness, java.time.LocalDate.now()))
+        send(ClusterProtocol.vehicleData(s.displayBrightness, LocalDate.now()))
         if (s.carbon) smartXonnectAlert()
         listOf(ClusterProtocol.Anniversary.BIRTHDAY to s.birthday, ClusterProtocol.Anniversary.PURCHASE to s.purchaseDate)
             .forEach { (whose, iso) ->
-                runCatching { java.time.LocalDate.parse(iso) }.getOrNull()?.let { send(ClusterProtocol.anniversary(whose, it)) }
+                runCatching { LocalDate.parse(iso) }.getOrNull()?.let { send(ClusterProtocol.anniversary(whose, it)) }
             }
     }
 
@@ -707,7 +897,7 @@ class ClusterController @Inject constructor(
     fun onSmsRead() = scope.launch {
         val s = settings.current()
         if (s.ledClear && model(s).family == ClusterFamily.SMARTXONNECT && link.state.value is LinkState.Ready) {
-            send(ClusterProtocol.clearSmsLed(s.displayBrightness, java.time.LocalDate.now()))
+            send(ClusterProtocol.clearSmsLed(s.displayBrightness, LocalDate.now()))
         }
     }
 
@@ -801,7 +991,8 @@ class ClusterController @Inject constructor(
                 val s = settings.current()
                 val m = model(s)
                 dropCallFromDisplay(m)
-                if (s.ledClear && m.family == ClusterFamily.SMARTXONNECT) send(ClusterProtocol.clearCallLed(java.time.LocalDate.now()))
+                if (s.ledClear && m.family == ClusterFamily.SMARTXONNECT) send(ClusterProtocol.clearCallLed(
+                    LocalDate.now()))
                 // The route was held while ringing; custom lines stay off during a route.
                 if (_nav.value != null) resendNav() else sendDisplayText(s, force = false)
             }
@@ -895,7 +1086,7 @@ class ClusterController @Inject constructor(
                             rpm = 3_000 + v * 60, instantEconomy = 40 + tick % 12, batteryVoltage = 128, engineTemp = 92,
                             serviceReminder = 0, milCode = 0, turnIndicators = 0,
                         )
-                        onNavigation(ClusterProtocol.NavStep(d, (left / 8.0).toLong(), left, maneuver, text))
+                        onNavigation(NavStep(d, (left / 8.0).toLong(), left, maneuver, text))
                         if (tick == 4) onIncomingCall("Mom") else if (tick == 9) onCallEnded()
                         tick++
                         d -= 50
@@ -1071,11 +1262,12 @@ class ClusterController @Inject constructor(
             temperatureC = _weather.value?.takeIf { s.showWeather }?.temperatureC ?: 0,
             overSpeedKmh = s.overSpeedKmh.takeIf { s.overSpeedAlert },
             missedCalls = if (s.missedCalls) missedCalls.count() else 0,
-            findMe = findMeFrames > 0,
+            findMe      = findMeFrames > 0,
+            navActive   = _nav.value != null,
         )
     }
 
-    /** Status frames left with the find-my-vehicle flag set; stock sets it for the first 10 after the rider asks. */
+    /** Sta tus frames left with the find-my-vehicle flag set; stock sets it for the first 10 after the rider asks. */
     @Volatile private var findMeFrames = 0
 
     /** Jupiter U279: the display shows find-my-vehicle for the next 10 status frames (about 20 s). */
@@ -1106,7 +1298,7 @@ class ClusterController @Inject constructor(
         cellAskedAt = now
         runCatching {
             tm.requestCellInfoUpdate(Runnable::run, object : TelephonyManager.CellInfoCallback() {
-                override fun onCellInfo(cells: MutableList<android.telephony.CellInfo>) {
+                override fun onCellInfo(cells: MutableList<CellInfo>) {
                     cellLevel = cells.filter { it.isRegistered }.maxOfOrNull { it.cellSignalStrength.level } ?: -1
                     cellLevelAt = System.currentTimeMillis()
                 }
@@ -1142,7 +1334,10 @@ class ClusterController @Inject constructor(
                 if (wasReady && !ready && (_telemetry.value.speedKmh ?: 0) == 0) {
                     weatherRepo.location(precise = true)?.let { settings.setParked(it.latitude, it.longitude, System.currentTimeMillis(), settings.current().deviceAddress) }
                 }
-                if (!ready) repliedChats.clear()
+                if (!ready) {
+                    repliedChats.clear()
+                    gestureDetector.reset()
+                }
                 wasReady = ready
             }
         }
@@ -1203,7 +1398,7 @@ class ClusterController @Inject constructor(
         const val NAV_KEEPALIVE_MIN_WAIT_MS = 250L
         const val DEMO_STEP_MS = 1_500L
         const val DEMO_NAV_STEP_MS = 1_000L
-        const val ARROW_CODE_MAX = 80
+        const val ARROW_CODE_MAX = 20
 
         /** One of every turn type. */
         val DEMO_TURNS = listOf(
@@ -1213,6 +1408,8 @@ class ClusterController @Inject constructor(
         )
         const val WEATHER_INTERVAL_MS = 15 * 60_000L
         const val RIDING_GAP_MS = 5 * 60_000L
+        const val LONG_PRESS_MS = 550L
+        const val MULTI_PRESS_GAP_MS = 350L
         const val FLASH_MS = 10_000L
         const val MESSAGE_FLASH_MS = 6_000L
         /** Pop-up rounds over a route, one turn resend period each: about [MESSAGE_FLASH_MS] in all. */

@@ -72,6 +72,7 @@ import com.aiyu.ridelink.ui.nav.FloatingNavBar
 import com.aiyu.ridelink.ui.nav.LocalBottomBarInset
 import com.aiyu.ridelink.ui.nav.NavTab
 import com.aiyu.ridelink.ui.ride.RideScreen
+import com.aiyu.ridelink.ui.settings.ButtonMappingScreen
 import com.aiyu.ridelink.ui.settings.SettingsScreen
 import com.aiyu.ridelink.ui.update.UpdateHost
 import com.aiyu.ridelink.ui.update.UpdateScreen
@@ -89,7 +90,7 @@ private val tabs = listOf(
 )
 
 /** Screens opened on top of the tabs. Console is a developer option (Settings → Developer options). */
-private enum class Page { Console, Updates, About, Acknowledgements, Care, History, Backup }
+private enum class Page { Console, Updates, About, Acknowledgements, Care, History, Backup, ButtonMapping }
 
 /** Stack entry prefix for a Settings section page, e.g. "settings:SCOOTER". */
 private const val SETTINGS = "settings:"
@@ -205,6 +206,7 @@ private fun RideLinkApp(onConnect: () -> Unit, onDisconnect: () -> Unit, openPag
                 onOpenUpdates = { push(Page.Updates.name) },
                 onOpenAbout = { push(Page.About.name) },
                 onOpenBackup = { push(Page.Backup.name) },
+                onOpenButtonMapping = { push(Page.ButtonMapping.name) },
             )
         }
         // AnimatedContent drops a page's composition when it leaves; the holder keeps its scroll state for the way back.
@@ -231,6 +233,7 @@ private fun RideLinkApp(onConnect: () -> Unit, onDisconnect: () -> Unit, openPag
                             Page.Care -> CareScreen(onBack = pop)
                             Page.History -> RideHistoryScreen(onBack = pop, onOpenRide = { push(RIDE + it) })
                             Page.Backup -> BackupScreen(onBack = pop)
+                            Page.ButtonMapping -> ButtonMappingScreen(vm, onBack = pop)
                         }
                     }
                 }

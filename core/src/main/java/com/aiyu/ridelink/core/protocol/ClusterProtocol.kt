@@ -18,7 +18,8 @@ object ClusterProtocol {
     const val CALLER_REPEAT_MS = 500L
     const val NAV_FRAME_GAP_MS = 400L
     /** Stock resends the current turn this often for the whole route (NavigationRepoImpl.startTimer). */
-    const val NAV_RESEND_MS = 2_000L
+    const val NAV_RESEND_MS              = 2_000L
+    const val JUPITER_U745_NAV_RESEND_MS = 1_000L
 
     /**
      * SmartXonnect LCD: TVSMMapActivity writes the text 100 ms after the control frame and resends every 800 ms. Road tests
@@ -33,7 +34,11 @@ object ClusterProtocol {
         // Stock sends Apache / Ronin turns every 500 ms; the LCD-tested 2.2 s / 100 ms rhythm stays under any watchdog.
         model.family == ClusterFamily.APACHE || model.family == ClusterFamily.RONIN
 
-    fun navResendMs(model: ClusterModel) = if (smartXonnectNav(model)) SMARTXONNECT_NAV_RESEND_MS else NAV_RESEND_MS
+    fun navResendMs(model: ClusterModel) = when {
+        smartXonnectNav(model)               -> SMARTXONNECT_NAV_RESEND_MS
+        model == ClusterModel.JUPITER_U745   -> JUPITER_U745_NAV_RESEND_MS
+        else                                 -> NAV_RESEND_MS
+    }
 
     /** Pause between the two frames [navigation] returns, in the order they are sent. */
     fun navGapMs(model: ClusterModel) = if (smartXonnectNav(model)) SMARTXONNECT_NAV_GAP_MS else NAV_FRAME_GAP_MS
@@ -120,7 +125,9 @@ object ClusterProtocol {
         val overSpeedKmh: Int? = null,
         val callState: CallState = CallState.IDLE,
         /** Find-my-vehicle flag (Jupiter U279, JupiterMobileToCluster.sendMobileData). */
-        val findMe: Boolean = false,
+        val findMe: Boolean      = false,
+        /** True while turn-by-turn navigation is active (clears byte 17 in Jupiter U745 status frames). */
+        val navActive: Boolean   = false,
     )
 
     enum class CallState(val code: Int) { RINGING(0), ACCEPTED(1), DISCONNECTED(2), ENDED(5), IDLE(0xFF) }
@@ -134,7 +141,9 @@ object ClusterProtocol {
                 netBatt.toByte(), (s.overSpeedKmh ?: model.overspeedOff).toByte(), (s.temperatureC + 40).coerceIn(-128, 127).toByte(), 0,
                 s.hour12.toByte(), s.minute.toByte(), s.second.toByte(), (if (s.isPm) 1 else 0).toByte(),
                 // Stock sends 0 missed calls here; RideLink sends the real count so the call icon can show.
-                s.missedCalls.coerceIn(0, 255).toByte(), s.networkType.toByte(), s.day.toByte(), s.month.toByte(), (s.year % 100).toByte(), 0, 0,
+                s.missedCalls.coerceIn(0, 255).toByte(), s.networkType.toByte(), s.day.toByte(), s.month.toByte(), (s.year % 100).toByte(),
+                (if (model == ClusterModel.JUPITER_U745) 1 else 0).toByte(),
+                (if (model == ClusterModel.JUPITER_U745) (if (s.navActive) 0 else 1) else 0).toByte(),
                 (if (s.findMe && model.capabilities.findMe) 1 else 0).toByte(),
             )
             // BlePacketsProvider.sendNtorqMobileData; AM = 1, PM = 0; 0xFF = no overspeed alert.
@@ -199,21 +208,25 @@ object ClusterProtocol {
         if (model.family == ClusterFamily.APACHE) return apacheNavigation(step, model)
         if (model.family == ClusterFamily.SPP) return listOfNotNull(SppProtocol.navigation(step))
         if (model.family == ClusterFamily.RONIN) return roninNavigation(step, model)
-        // The direction in words, not the Maps street name: the 2026 Race XP LCD has no arrow segments and shows
-        // this text as the turn ("250 m / SHARP LEFT"), as stock does with the Mappls short text.
-        val textFrame = frame(START, DID_NAV_TEXT, directionText(step.maneuver).take(TEXT_MAX).toByteArray(Charsets.UTF_8))
-        val dist = if (step.distanceToTurnM >= 0xFFFF) 0xFFFF else step.distanceToTurnM.coerceAtLeast(0)
-        val etaMin = (step.etaSeconds / 60).toInt().coerceIn(0, 0xFFFF)
-        val left = step.distanceLeftM.coerceIn(0, 0xFFFFFF)
+        val isU745   = model == ClusterModel.JUPITER_U745
+        val navLabel = if (isU745) step.instruction.ifBlank { directionText(step.maneuver) } else directionText(step.maneuver)
+        val textFrame = frame(START, DID_NAV_TEXT, navLabel.take(TEXT_MAX).toByteArray(Charsets.UTF_8))
+        val dist      = if (step.distanceToTurnM >= 0xFFFF) 0xFFFF else step.distanceToTurnM.coerceAtLeast(0)
+        val etaMin    = (step.etaSeconds / 60).toInt().coerceIn(0, 0xFFFF)
+        val left      = step.distanceLeftM.coerceIn(0, 0xFFFFFF)
+        val navFlag   = when {
+            step.stopped && model.family != ClusterFamily.IQUBE -> 0xFF
+            isU745                                              -> 1
+            else                                                -> 0
+        }
+
         val control = byteArrayOf(
             (dist shr 8).toByte(), dist.toByte(),
             (etaMin shr 8).toByte(), etaMin.toByte(),
             (left shr 16).toByte(), (left shr 8).toByte(), left.toByte(),
             model.pictogram(step.maneuver).toByte(),
-            // Stock: 2 when the text is over 17 chars, else 1. Every directionText fits, so always 1.
-            1,
-            // byteArrayForNavigation (iQube) keeps navOn 0 even when stopped.
-            (if (step.stopped && model.family != ClusterFamily.IQUBE) 0xFF else 0).toByte(),
+            (if (isU745) 2 else 1).toByte(),
+            navFlag.toByte(),
             0, 0, 0, 0, 0, 0, 0,
         )
         return listOf(textFrame, frame(START_NAV, DID_NAV_CONTROL, control))
@@ -257,6 +270,12 @@ object ClusterProtocol {
     fun vehicleData(brightness: Int, date: java.time.LocalDate): ByteArray = byteArrayOf(
         0x5A, 0xF1.toByte(), brightness.coerceIn(2, 5).toByte(), 0, 0, 0, 0, 0, 0,
         date.dayOfMonth.toByte(), date.monthValue.toByte(), (date.year % 100).toByte(), 0, 0, 1, 0, 0, 0, 0, END,
+    )
+
+    /** Jupiter U745 connect setup frame: `5A F1 <brightness 2..5> 09 00 02 00 00 00 <d> <m-1> <year&0xFF> 01 01 00 00 00 00 00 FF`. */
+    fun jupiterU745Setup(brightness: Int, date: java.time.LocalDate): ByteArray = byteArrayOf(
+        0x5A, 0xF1.toByte(), brightness.coerceIn(2, 5).toByte(), 0x09, 0, 0x02, 0, 0, 0,
+        date.dayOfMonth.toByte(), (date.monthValue - 1).toByte(), (date.year and 0xFF).toByte(), 1, 1, 0, 0, 0, 0, 0, END,
     )
 
     /** SMS sender (`BluetoothUtil.createSendSMSNameArray`): `5B 53 <name up to 17> FF`; stock writes it 8 times. */

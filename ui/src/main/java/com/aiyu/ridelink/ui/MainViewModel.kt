@@ -161,6 +161,8 @@ class MainViewModel @Inject constructor(
     fun setRejectSms(on: Boolean) = viewModelScope.launch { repo.setRejectSms(on) }
     fun setRejectSmsText(text: String) = viewModelScope.launch { repo.setRejectSmsText(text) }
     fun setVoiceButton(on: Boolean) = viewModelScope.launch { repo.setVoiceButton(on) }
+    fun setButtonAction(gesture: ClusterController.ButtonGesture, action: ClusterController.ButtonAction) =
+        viewModelScope.launch { repo.setButtonAction(gesture, action) }
     fun setShowRideData(on: Boolean) = viewModelScope.launch { repo.setShowRideData(on) }
     fun setShowVehicle(on: Boolean) = viewModelScope.launch { repo.setShowVehicle(on) }
     fun setUsageStats(on: Boolean) = viewModelScope.launch { repo.setUsageStats(on) }
@@ -183,6 +185,7 @@ class MainViewModel @Inject constructor(
     fun setDemo(on: Boolean) = controller.setDemo(on)
     fun setDemoNav(on: Boolean) = controller.setDemoNav(on)
     fun setArrowSweep(on: Boolean) = controller.setArrowSweep(on)
+    fun sendArrowCode(code: Int)   = controller.sendArrowCode(code)
     fun sendText(text: String) = controller.sendTestText(text)
     fun sendTest(which: ClusterController.TestFrame) = controller.sendTest(which)
     fun sendTestTurn() = controller.onNavigation(NavStep(250, 540, 3_400, Maneuver.RIGHT, "Turn right test"))

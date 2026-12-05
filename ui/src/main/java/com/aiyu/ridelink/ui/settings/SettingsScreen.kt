@@ -195,6 +195,7 @@ fun SettingsScreen(
     onOpenUpdates: () -> Unit,
     onOpenAbout: () -> Unit,
     onOpenBackup: () -> Unit,
+    onOpenButtonMapping: () -> Unit,
     accounts: AccountViewModel = hiltViewModel(),
     backups: BackupViewModel = hiltViewModel(),
 ) {
@@ -383,20 +384,13 @@ fun SettingsScreen(
                     }
                 }
             }
-            item { SwitchRow(R.string.settings_voice_button, R.string.settings_voice_button_hint, s.voiceButton, vm::setVoiceButton) }
-            if (s.voiceButton && !overlayOk) {
-                item {
-                    ListItem(
-                        headlineContent = { Text(stringResource(R.string.settings_voice_overlay)) },
-                        trailingContent = {
-                            FilledTonalButton(onClick = {
-                                context.startActivity(
-                                    Intent(AndroidSettings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")),
-                                )
-                            }) { Text(stringResource(R.string.perm_grant)) }
-                        },
-                    )
-                }
+            item {
+                LinkRow(
+                    icon = null,
+                    title = "Button mapping",
+                    subtitle = "Map single, double, triple and long presses on the assistant trigger",
+                    onClick = onOpenButtonMapping,
+                )
             }
             item { SwitchRow(R.string.settings_missed_calls, R.string.settings_missed_calls_hint, s.missedCalls, vm::setMissedCalls) }
             item { Section(R.string.settings_messages) }
