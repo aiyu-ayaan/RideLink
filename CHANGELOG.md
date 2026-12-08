@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.3.0](https://github.com/aiyu-ayaan/RideLink/compare/v1.2.5...v1.3.0) (2026-12-08)
+
+### Other changes
+
+* Update screenshot showcase for cluster face and new screens
+* Docs(Screenshots) : Update Ride, Analytics, Care and add Fuel, History, Ride detail screenshots
+* Debug(Demo) : Add DemoSeedReceiver to populate virtual cluster, rides, fuel and care data
+* I18n(Strings) : Translate care, fuel, chart and cluster keys across 22 locales
+* I18n(Strings) : Translate OEM, headlamp and companion keys across 22 locales
+* Ui(Ride) : Cluster face fits narrow screens and large fonts
+* Ui(Care) : Fuel card shows mileage, this month's spend, the last three stops and Add fuel stop
+* Ui(Ride) : Instrument cluster face while connected
+* Ui(Fuel) : Own Fuel page with a period filter; Analytics gets a fuel card, riding calendar and hero sparkline
+* Ui(Care) : Fuel insights, charts, distance ridden on each fill and service progress
+* Core(Care) : Distance on each fill, fuel totals, monthly spend and daily ride km
+
 ## [1.2.5](https://github.com/aiyu-ayaan/RideLink/compare/v1.2.4...v1.2.5) (2026-12-08)
 
 ### Bug fixes
