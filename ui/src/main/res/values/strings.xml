@@ -46,6 +46,11 @@
     <string name="dash_eta">ETA</string>
     <string name="dash_min">min</string>
     <string name="dash_left">Left</string>
+    <string name="face_desc">Scooter display: %1$s km/h. %2$s</string>
+    <string name="face_ready">Connected</string>
+    <string name="face_trip">km trip</string>
+    <string name="face_odo">km</string>
+    <string name="face_eta">ETA %1$d min · %2$s</string>
     <string name="weather_temp">%1$d°C</string>
     <string name="weather_aqi">AQI</string>
     <string name="weather_rain">Rain</string>

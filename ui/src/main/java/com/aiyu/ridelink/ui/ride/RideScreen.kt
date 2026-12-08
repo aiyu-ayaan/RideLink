@@ -199,7 +199,27 @@ fun RideScreen(vm: MainViewModel, onConnect: () -> Unit, onDisconnect: () -> Uni
             }
     }
     val status: @Composable ColumnScope.() -> Unit = {
-            HeroCard(link, paired, settings.deviceName, demo)
+            val face = link is LinkState.Ready || demo
+            if (face) {
+                val bars = settings.fuelGaugeBars ?: model.fuelGaugeBars
+                val logKmpl = careUi.averageKmpl.takeUnless { careUi.ev }
+                ClusterFace(
+                    FaceData(
+                        speedKmh = telemetry.speedKmh ?: speed,
+                        rpm = telemetry.rpm?.takeIf { it > 0 },
+                        nav = nav,
+                        caller = caller,
+                        name = settings.deviceName,
+                        tripKm = telemetry.tripKm,
+                        odometerKm = telemetry.odometerKm,
+                        fuelBars = telemetry.fuelGauge(model, bars),
+                        gaugeSize = bars,
+                        rangeKm = telemetry.rangeKm?.takeIf { it > 0 }
+                            ?: CareMath.rangeEstimate(telemetry, model, settings.fuelGaugeBars, settings.tankDecilitres?.div(10.0), logKmpl),
+                        warning = (telemetry.milCode ?: 0) > 0,
+                    ),
+                )
+            } else HeroCard(link, paired, settings.deviceName, demo)
             if (paired) BikeChips(bikes, settings.deviceAddress, bluetoothOk, onSelect = vm::select, onAdd = { pairing = true })
             // Searching for a while usually means the display was never put in pairing mode (issue #15).
             var stuck by remember { mutableStateOf(false) }
@@ -212,7 +232,8 @@ fun RideScreen(vm: MainViewModel, onConnect: () -> Unit, onDisconnect: () -> Uni
                     pairing = true
                 }
             }
-            AnimatedVisibility(nav != null || speed != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+            // The cluster face already shows the turn and speed while connected.
+            AnimatedVisibility(!face && (nav != null || speed != null), enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
                 RideDashboard(nav, speed)
             }
     }
@@ -368,7 +389,7 @@ internal fun Maneuver.icon(): ImageVector = when (this) {
     Maneuver.STRAIGHT -> Icons.Rounded.Straight
 }
 
-private fun meters(m: Int) = if (m >= 1000) "%.1f km".format(m / 1000f) else "$m m"
+internal fun meters(m: Int) = if (m >= 1000) "%.1f km".format(m / 1000f) else "$m m"
 
 /** What the scooter display shows: big turn arrow, distance to the turn, ETA and speed. */
 @Composable

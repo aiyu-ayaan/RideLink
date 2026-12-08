@@ -8,6 +8,7 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -77,6 +78,13 @@ private val DarkScheme = darkColorScheme(
     surfaceContainer = Color(0xFF271D1C), surfaceContainerHigh = Color(0xFF322827),
     surfaceContainerHighest = Color(0xFF3D3231),
 )
+
+/** A scooter display is dark whatever the app theme: the app's dark scheme, dynamic where Android offers it. */
+@Composable
+fun DisplayTheme(content: @Composable () -> Unit) {
+    val scheme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) dynamicDarkColorScheme(LocalContext.current) else DarkScheme
+    MaterialTheme(colorScheme = scheme, content = content)
+}
 
 @Composable
 fun RideLinkTheme(
