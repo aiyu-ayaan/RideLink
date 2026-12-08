@@ -287,6 +287,15 @@ class BackupRepository @Inject constructor(
             }
         }
 
+        // Documents in an older layout: rewrite every one in place (same paths, nothing deleted that the phone has).
+        // The reader takes both layouts, so a run cut off half way loses nothing, and the local layout stays old until a
+        // run finishes, so the next one rewrites again. Marking the summary first makes an older app on another phone
+        // stop with "update the app" instead of reading documents it does not understand.
+        val metaSchema = if (meta.exists()) meta.getLong(F_SCHEMA) ?: 1L else BackupCodec.SCHEMA.toLong()
+        val rewrite = metaSchema < BackupCodec.SCHEMA || state.layout < BackupCodec.SCHEMA
+        if (meta.exists() && metaSchema < BackupCodec.SCHEMA) net { root.update(F_SCHEMA, BackupCodec.SCHEMA.toLong()).await() }
+        fun hashes(h: Map<String, String>) = if (rewrite) h.mapValues { "" } else h
+
         _progress.value = BackupProgress(BackupPhase.READING_PHONE)
         val local = snapshot()
         val target: Map<String, BackupDoc>
@@ -297,7 +306,7 @@ class BackupRepository @Inject constructor(
                 plan = when {
                     // Nothing in the cloud yet, or the rider starts again after a deletion: upload everything.
                     cloudRev == null || deleted -> BackupCodec.mirror(local, emptyMap())
-                    state.uid == uid && cloudRev == state.revision -> BackupCodec.incremental(local, state.hashes)
+                    state.uid == uid && cloudRev == state.revision -> BackupCodec.incremental(local, hashes(state.hashes))
                     else -> return BackupOutcome.NeedsChoice(
                         Conflict(
                             firstLink = state.uid != uid,
@@ -311,7 +320,7 @@ class BackupRepository @Inject constructor(
             }
             BackupMode.USE_PHONE -> {
                 target = local
-                plan = BackupCodec.mirror(local, download(root).mapValues { it.value.hash })
+                plan = BackupCodec.mirror(local, hashes(download(root).mapValues { it.value.hash }))
             }
             BackupMode.MERGE, BackupMode.USE_CLOUD -> {
                 if (cloudRev == null) throw NoBackup()
@@ -319,7 +328,7 @@ class BackupRepository @Inject constructor(
                 target = if (mode == BackupMode.MERGE) BackupCodec.merge(local, cloud) else cloud
                 _progress.value = BackupProgress(BackupPhase.RESTORING)
                 restore(target.values)
-                plan = BackupCodec.mirror(target, cloud.mapValues { it.value.hash })
+                plan = BackupCodec.mirror(target, hashes(cloud.mapValues { it.value.hash }))
             }
             BackupMode.DELETE_CLOUD -> error("handled above")
         }
@@ -329,7 +338,7 @@ class BackupRepository @Inject constructor(
         // A first backup that dies before the summary write leaves documents without a summary; the next run mirrors over them.
         write(root, plan, BackupPhase.UPLOADING)
         _progress.value = BackupProgress(BackupPhase.FINISHING)
-        val sizes = target.mapValues { approxBytes(BackupCodec.toCloud(it.value)) }
+        val sizes = target.mapValues { BackupCodec.approxBytes(BackupCodec.toCloud(it.value)) }
         val counts = BackupCodec.counts(target.keys)
         val now = System.currentTimeMillis()
         // Nothing to send and nobody else wrote: no summary write either (free-plan writes).
@@ -431,14 +440,14 @@ class BackupRepository @Inject constructor(
 
     // ---- local sync state (backup.db)
 
-    private class Sync(val uid: String?, val revision: Long, val hashes: Map<String, String>)
+    private class Sync(val uid: String?, val revision: Long, val hashes: Map<String, String>, val layout: Long)
 
     private fun loadSync(): Sync {
         val r = db.readableDatabase
         val hashes = r.query(T_SYNCED, null, null, null, null, null, null).use { c ->
             buildMap { while (c.moveToNext()) put(c.getString(0), c.getString(1)) }
         }
-        return Sync(meta(KEY_UID), meta(KEY_REVISION)?.toLongOrNull() ?: 0L, hashes)
+        return Sync(meta(KEY_UID), meta(KEY_REVISION)?.toLongOrNull() ?: 0L, hashes, meta(KEY_LAYOUT)?.toLongOrNull() ?: 1L)
     }
 
     private fun saveSync(uid: String?, revision: Long, hashes: Map<String, String>, sizes: Map<String, Long> = emptyMap()) {
@@ -451,6 +460,7 @@ class BackupRepository @Inject constructor(
             }
             putMeta(w, KEY_UID, uid)
             putMeta(w, KEY_REVISION, revision.toString())
+            putMeta(w, KEY_LAYOUT, BackupCodec.SCHEMA.toString())
             w.setTransactionSuccessful()
         } finally {
             w.endTransaction()
@@ -544,20 +554,11 @@ class BackupRepository @Inject constructor(
         private const val T_META = "meta"
         private const val KEY_UID = "uid"
         private const val KEY_REVISION = "revision"
+        /** Cloud layout of this phone's last finished run; older than [BackupCodec.SCHEMA] means a rewrite is due. */
+        private const val KEY_LAYOUT = "layout"
         private const val KEY_STATUS = "status"
 
         private fun countsOf(v: Any?): Map<String, Int> =
             (v as? Map<*, *>)?.entries?.mapNotNull { (k, n) -> (n as? Number)?.let { k.toString() to it.toInt() } }?.toMap().orEmpty()
-
-        /** Close to Firestore's storage size rules: names and strings +1, numbers 8, bytes as is, 32 per document. */
-        internal fun approxBytes(v: Any?): Long = when (v) {
-            null, is Boolean -> 1
-            is Number -> 8
-            is String -> v.length + 1L
-            is ByteArray -> v.size.toLong()
-            is Map<*, *> -> v.entries.sumOf { it.key.toString().length + 1L + approxBytes(it.value) } + 32
-            is Collection<*> -> v.sumOf { approxBytes(it) }
-            else -> v.toString().length + 1L
-        }
     }
 }

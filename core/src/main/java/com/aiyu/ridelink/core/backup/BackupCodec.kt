@@ -3,7 +3,10 @@ package com.aiyu.ridelink.core.backup
 import com.aiyu.ridelink.core.analytics.RideRows
 import com.aiyu.ridelink.core.care.CareRows
 import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
+import java.io.DataOutputStream
 import java.security.MessageDigest
+import java.util.zip.Deflater
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
@@ -28,12 +31,12 @@ data class BackupPlan(val upload: List<BackupDoc>, val delete: List<String>) {
  * Pure Kotlin: the Firestore calls live in [BackupRepository].
  *
  * Layout under `RideLink/{uid}`: `rides/{start ms}`, `fills/{bike}_{t}`, `care/{bike}_{item}`, `readings/{bike}`,
- * `bikes/{address}`, `settings/prefs`. Ids come from the data itself (not local row ids), so two phones name
+ * `bikes/{address}`, `settings/prefs`. Each stored as [toCloud]: one packed field plus the hash. Ids come from the data itself (not local row ids), so two phones name
  * the same ride the same way and a merge lines them up.
  */
 object BackupCodec {
     /** Bumped when the layout changes in a way an older app cannot read. Stored in the summary document. */
-    const val SCHEMA = 1
+    const val SCHEMA = 2
     const val RIDES = "rides"
     const val FILLS = "fills"
     const val CARE = "care"
@@ -43,6 +46,8 @@ object BackupCodec {
     val KINDS = listOf(RIDES, FILLS, CARE, READINGS, BIKES, SETTINGS)
     /** Field holding [BackupDoc.hash] in the cloud copy. */
     const val HASH = "h"
+    /** Schema 2: the whole document as one gzipped binary field, so Firestore stores and indexes a single value. */
+    const val DATA = "d"
     private const val SAMPLES = "samples"
     private const val TURNS = "turns"
     private const val PREFS = "prefs"
@@ -83,21 +88,107 @@ object BackupCodec {
         )
     }
 
-    // ---- cloud form: samples gzipped (Firestore Blob), hash stored beside the fields
+    // ---- cloud form (schema 2): {d: gzip(binary fields, samples column-major), h: hash}
 
     fun toCloud(d: BackupDoc): Map<String, Any?> {
         val f = d.fields.toMutableMap()
-        (f[SAMPLES] as? String)?.let { f[SAMPLES] = gzip(it) }
-        f[HASH] = d.hash
-        return f
+        (f[SAMPLES] as? String)?.let { csv -> packSamples(csv)?.let { f[SAMPLES] = it } }
+        return mapOf(DATA to gzip(encode(f)), HASH to d.hash)
     }
 
+    @Suppress("UNCHECKED_CAST")
     fun fromCloud(path: String, data: Map<String, Any?>): BackupDoc {
-        val f = data.toMutableMap()
-        val h = f.remove(HASH) as? String
-        (f[SAMPLES] as? ByteArray)?.let { f[SAMPLES] = gunzip(it) }
+        val h = data[HASH] as? String
+        val f = (data[DATA] as? ByteArray)?.let { (decode(gunzip(it)) as Map<String, Any?>).toMutableMap() }
+            ?: data.toMutableMap().apply { remove(HASH) } // schema 1: plain fields, samples a gzipped CSV
+        when (val s = f[SAMPLES]) {
+            is Map<*, *> -> f[SAMPLES] = unpackSamples(s as Map<String, Any?>)
+            is ByteArray -> f[SAMPLES] = String(gunzip(s))
+        }
         return if (h != null) BackupDoc(path, f, h) else BackupDoc(path, f)
     }
+
+    /**
+     * Samples one column at a time, whole-number columns as differences from the previous value (time, odometer and
+     * trip then repeat small numbers that gzip packs well). Null when it would not give back [csv] exactly: the CSV
+     * text is what the hash covers, so the caller keeps it as it is.
+     */
+    internal fun packSamples(csv: String): Map<String, Any?>? {
+        val rows = parseCsv(csv).takeIf { it.isNotEmpty() } ?: return null
+        val cols = csv.substringBefore('\n').split(',')
+        val delta = cols.map { c -> rows.all { it[c] == null || it[c] is Long } }
+        val values = cols.mapIndexed { i, c ->
+            var prev = 0L
+            rows.map { r -> val v = r[c]; if (delta[i] && v is Long) (v - prev).also { prev = v } else v }
+        }
+        return mapOf("c" to cols, "l" to delta, "v" to values).takeIf { unpackSamples(it) == csv }
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    internal fun unpackSamples(p: Map<String, Any?>): String {
+        val cols = p["c"] as List<String>
+        val delta = p["l"] as List<Boolean>
+        val values = (p["v"] as List<List<Any?>>).mapIndexed { i, col ->
+            var prev = 0L
+            if (delta[i]) col.map { v -> (v as? Long)?.let { prev += it; prev } } else col
+        }
+        val n = values.firstOrNull()?.size ?: 0
+        return buildString {
+            append(cols.joinToString(","))
+            for (r in 0 until n) append('\n').append(values.joinToString(",") { it[r]?.toString().orEmpty() })
+        }
+    }
+
+    // ---- binary values: Int and Long both come back as Long, Float as Double (hash() reads them the same)
+
+    internal fun encode(v: Any?): ByteArray = ByteArrayOutputStream().also { DataOutputStream(it).use { o -> o.value(v) } }.toByteArray()
+
+    internal fun decode(bytes: ByteArray): Any? = DataInputStream(bytes.inputStream()).use { it.value() }
+
+    private fun DataOutputStream.value(v: Any?) {
+        when (v) {
+            null -> writeByte(0)
+            is Boolean -> writeByte(if (v) 1 else 2)
+            is Int, is Long -> { writeByte(3); varint((v as Number).toLong().let { (it shl 1) xor (it shr 63) }) }
+            is Float, is Double -> { writeByte(4); writeDouble((v as Number).toDouble()) }
+            is Map<*, *> -> { writeByte(6); varint(v.size.toLong()); v.forEach { (k, x) -> text(k.toString()); value(x) } }
+            is Collection<*> -> { writeByte(7); varint(v.size.toLong()); v.forEach { value(it) } }
+            else -> { writeByte(5); text(v.toString()) }
+        }
+    }
+
+    private fun DataInputStream.value(): Any? = when (val tag = readByte().toInt()) {
+        0 -> null
+        1 -> true
+        2 -> false
+        3 -> varint().let { (it ushr 1) xor -(it and 1) }
+        4 -> readDouble()
+        5 -> text()
+        6 -> LinkedHashMap<String, Any?>().apply { repeat(varint().toInt()) { put(text(), value()) } }
+        7 -> List(varint().toInt()) { value() }
+        else -> error("Unknown backup value tag $tag")
+    }
+
+    private fun DataOutputStream.varint(x: Long) {
+        var v = x
+        while (v and 0x7FL.inv() != 0L) { writeByte(((v and 0x7F) or 0x80).toInt()); v = v ushr 7 }
+        writeByte(v.toInt())
+    }
+
+    private fun DataInputStream.varint(): Long {
+        var v = 0L
+        var shift = 0
+        while (true) {
+            val b = readUnsignedByte()
+            v = v or ((b and 0x7F).toLong() shl shift)
+            if (b < 0x80) return v
+            shift += 7
+        }
+    }
+
+    private fun DataOutputStream.text(t: String) = t.toByteArray().let { varint(it.size.toLong()); write(it) }
+
+    private fun DataInputStream.text(): String = String(ByteArray(varint().toInt()).also { readFully(it) })
 
     // ---- plans
 
@@ -202,8 +293,20 @@ object BackupCodec {
         }
     }
 
-    internal fun gzip(text: String): ByteArray =
-        ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(text.toByteArray()) } }.toByteArray()
+    internal fun gzip(bytes: ByteArray): ByteArray = ByteArrayOutputStream().also { out ->
+        object : GZIPOutputStream(out) { init { def.setLevel(Deflater.BEST_COMPRESSION) } }.use { it.write(bytes) }
+    }.toByteArray()
 
-    internal fun gunzip(bytes: ByteArray): String = GZIPInputStream(bytes.inputStream()).use { String(it.readBytes()) }
+    internal fun gunzip(bytes: ByteArray): ByteArray = GZIPInputStream(bytes.inputStream()).use { it.readBytes() }
+
+    /** Close to Firestore's storage size rules: names and strings +1, numbers 8, bytes as is, 32 per document. */
+    fun approxBytes(v: Any?): Long = when (v) {
+        null, is Boolean -> 1
+        is Number -> 8
+        is String -> v.length + 1L
+        is ByteArray -> v.size.toLong()
+        is Map<*, *> -> v.entries.sumOf { it.key.toString().length + 1L + approxBytes(it.value) } + 32
+        is Collection<*> -> v.sumOf { approxBytes(it) }
+        else -> v.toString().length + 1L
+    }
 }

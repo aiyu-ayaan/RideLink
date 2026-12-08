@@ -1,11 +1,16 @@
 package com.aiyu.ridelink.core.backup
 
+import com.aiyu.ridelink.core.analytics.RideMath
 import com.aiyu.ridelink.core.analytics.RideRows
+import com.aiyu.ridelink.core.analytics.SampleRides
 import com.aiyu.ridelink.core.care.CareRows
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
+import java.time.ZoneId
 
+@Suppress("UNCHECKED_CAST")
 class BackupCodecTest {
     private val ride = RideRows(
         ride = mapOf("start" to 1_700_000_000_000L, "end_t" to 1_700_000_600_000L, "avg_speed" to 31.5, "name" to null, "starred" to 1L),
@@ -47,10 +52,87 @@ class BackupCodecTest {
     }
 
     @Test
-    fun samples_are_gzipped_in_the_cloud() {
+    fun cloud_form_is_one_packed_field_and_the_hash() {
         val cloud = BackupCodec.toCloud(docs().getValue("rides/1700000000000"))
-        assertTrue(cloud["samples"] is ByteArray)
-        assertTrue(cloud[BackupCodec.HASH] is String)
+        assertEquals(setOf(BackupCodec.DATA, BackupCodec.HASH), cloud.keys)
+        assertTrue(cloud[BackupCodec.DATA] is ByteArray)
+    }
+
+    @Test
+    fun schema_1_documents_still_read() {
+        val doc = docs().getValue("rides/1700000000000")
+        val legacy = doc.fields + mapOf(
+            "samples" to BackupCodec.gzip((doc.fields["samples"] as String).toByteArray()),
+            BackupCodec.HASH to doc.hash,
+        )
+        assertEquals(doc, BackupCodec.fromCloud(doc.path, legacy))
+        val noHash = BackupCodec.fromCloud(doc.path, legacy - BackupCodec.HASH)
+        assertEquals(doc.hash, noHash.hash)
+    }
+
+    @Test
+    fun samples_pack_back_to_the_same_text() {
+        listOf(
+            "t,speed\n5",
+            "t,speed,odo,eco\n1,30,,1.5\n6,,100,2.0\n11,0,99,\n16,-4,,1.0E-4",
+            "t\n" + (0..500).joinToString("\n") { (1_700_000_000_000L + it * 5_000L).toString() },
+            "a,b\n,\n,",
+        ).forEach { csv ->
+            val packed = BackupCodec.packSamples(csv)
+            if (packed != null) assertEquals(csv, BackupCodec.unpackSamples(BackupCodec.decode(BackupCodec.encode(packed)) as Map<String, Any?>))
+            val doc = BackupDoc("rides/1", mapOf("start" to 1L, "samples" to csv))
+            assertEquals(doc, BackupCodec.fromCloud(doc.path, BackupCodec.toCloud(doc)))
+        }
+        assertEquals(null, BackupCodec.packSamples(""))
+    }
+
+    @Test
+    fun values_keep_their_type() {
+        val v = mapOf("l" to Long.MIN_VALUE, "m" to Long.MAX_VALUE, "i" to -1, "d" to 2.5, "s" to "Ünïcode ✓", "n" to null, "b" to false, "list" to listOf(1L, "x", null))
+        assertEquals(v + ("i" to -1L), BackupCodec.decode(BackupCodec.encode(v)))
+    }
+
+    @Test
+    fun a_month_of_rides_is_small() {
+        val zone = ZoneId.of("Asia/Kolkata")
+        val rides = SampleRides.generate(LocalDate.of(2026, 12, 1), zone, days = 30).mapIndexed { i, samples ->
+            val summary = RideMath.summarize(samples, zone)!!
+            RideRows(
+                ride = mapOf(
+                    "start" to summary.start, "end_t" to summary.end, "demo" to 0L, "distance_m" to summary.distanceM.toLong(),
+                    "duration_s" to summary.durationS.toLong(), "moving_s" to summary.movingS.toLong(), "max_speed" to summary.maxSpeedKmh.toLong(),
+                    "avg_speed" to summary.avgMovingSpeedKmh, "bands" to summary.speedBandS.joinToString(","), "hours" to summary.hourS.joinToString(","),
+                    "maps_m" to summary.mapsM.toLong(), "odo_m" to summary.odometerM.toLong(), "speed_m" to summary.speedM.toLong(),
+                    "nav_s" to summary.navigatedS.toLong(), "bike" to "AA:BB", "name" to null, "starred" to 0L,
+                    "from_place" to "Home", "to_place" to "Work $i",
+                ),
+                samples = samples.map { s ->
+                    listOf("t" to s.t, "speed" to s.speedKmh, "odo" to s.odometerTenths, "trip" to s.tripTenths, "fuel" to s.fuel,
+                        "range_km" to s.rangeKm, "rpm" to s.rpm, "inst_eco" to s.instantEconomy, "avg_eco" to s.averageEconomy, "nav_left" to s.navLeftM)
+                        .associate { (k, v) -> k to v?.toLong() }
+                },
+                turns = SampleRides.turnsFor(samples).map { mapOf("t" to it.t, "instruction" to it.instruction, "maneuver" to it.maneuver, "to_turn" to it.distanceToTurnM.toLong(), "left_m" to it.distanceLeftM.toLong()) },
+            )
+        }
+        val docs = BackupCodec.docs(rides, CareRows(emptyList(), emptyList(), emptyList()), emptyList(), emptyMap()).values.filter { it.kind == BackupCodec.RIDES }
+        val now = docs.sumOf { BackupCodec.approxBytes(BackupCodec.toCloud(it)) }
+        // Schema 1: plain fields (each one indexed), samples a gzipped CSV.
+        val before = docs.sumOf { d ->
+            BackupCodec.approxBytes(d.fields + ("samples" to BackupCodec.gzip((d.fields["samples"] as String).toByteArray())) + (BackupCodec.HASH to d.hash))
+        }
+        // Firestore keeps an ascending and a descending index entry per field: document name (~100 bytes with the
+        // project path) + field name + value (Blob and text cut at 1500 bytes) + 32. Lists index every element too.
+        fun index(cloud: Map<String, Any?>) = cloud.entries.sumOf { (k, v) ->
+            val values = if (v is List<*>) v else listOf(v)
+            values.sumOf { 2 * (100 + k.length + 1 + minOf(BackupCodec.approxBytes(it), 1500L) + 32) }
+        }
+        val beforeIndex = docs.sumOf { d -> index(d.fields + ("samples" to BackupCodec.gzip((d.fields["samples"] as String).toByteArray()))) }
+        val nowIndex = docs.sumOf { index(BackupCodec.toCloud(it)) }
+        val n = docs.size
+        println("$n rides a ride: schema 1 ${before / n} B data + ${beforeIndex / n} B index, schema 2 ${now / n} B data + ${nowIndex / n} B index (0 with the exemptions)")
+        assertTrue("data", now * 10 < before * 6)
+        assertTrue("data + index", (now + nowIndex) * 2 < before + beforeIndex)
+        docs.forEach { assertEquals(it, BackupCodec.fromCloud(it.path, BackupCodec.toCloud(it))) }
     }
 
     @Test

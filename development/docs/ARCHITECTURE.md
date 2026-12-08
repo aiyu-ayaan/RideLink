@@ -126,7 +126,7 @@ graph TD
 
 ```mermaid
 graph LR
-    S[(rides.db / care.db / garage.db<br/>+ DataStore prefs)] -->|backupRows, exportPrefs| C[BackupCodec<br/>docs + content hash]
+    S[(rides.db / care.db / garage.db<br/>+ DataStore prefs)] -->|backupRows, exportPrefs| C[BackupCodec<br/>docs + content hash<br/>toCloud: d = gzip binary, h = hash]
     C --> R[BackupRepository.run mode]
     W[BackupWorker<br/>WorkManager periodic or one-time] --> R
     UI[BackupScreen<br/>Back up now, conflict choice] -->|enqueue mode| W
@@ -139,7 +139,8 @@ graph LR
 Modes: `BACKUP` (incremental; stops with a `Conflict` when the cloud revision is not the one this phone wrote, or this
 phone never backed up to the account), `MERGE` (union, phone wins ties, prefs per key, newer reading), `USE_CLOUD`,
 `USE_PHONE` (mirror, deletes cloud-only docs), `DELETE_CLOUD`. Progress is a `StateFlow` in the singleton (worker and
-UI share the process); `queued` follows the unique `backup_now` work.
+UI share the process); `queued` follows the unique `backup_now` work. A cloud or phone still on an older layout
+(summary `schema` or local `layout` below `BackupCodec.SCHEMA`) gets every doc rewritten in place by the next run.
 
 ## Localization
 
