@@ -52,6 +52,7 @@
 - [ ] Maps Live Update (26.49): route left from progress, anchored turn distance, Rerouting; ride a real route to confirm (#93)
 - [x] Session comes back after OxygenOS kills the app (listener rebind -> `ClusterService.resume`); confirm on a ride; companion link (Settings -> Scooter -> Let Android wake RideLink) needs a scooter to associate and an ignition-on test (#94)
 
+- [ ] Cloud backup schema 2 (one packed field a doc): back up an old schema 1 backup on a real phone, check it restores, then add the `d` / `h` index exemptions from `firestore.indexes.json` in the Firebase console (#98)
 ## Needs the real scooter
 - [ ] Auto-connect (2026-11-13 rework): ignition on with the app open, closed, and after 60 s idle; Console log `ClusterLink` lines (#27)
 - [x] Answered call: caller frames stop and the route comes back, as stock does for our models (issue #16).
@@ -93,7 +94,7 @@
 - [x] Phase 5: iQube family: battery %, range, trip A/B; hide fuel features for EVs (#61, #62); iQube speed / odometer from a log (#60)
 - [x] Research gaps closed from the decompile: legacy RR310 / RTR 310 status bytes (#49), Jupiter / EV arrow tables (#56)
 - [ ] Apache RTR 160 4V TFT (U507) model with XOR 0xEB: rider saw every text XOR 0x01 on a 0xEA entry; confirm on the bike (#79)
-- [ ] Raider road test on v1.2.1 (fixes released in v1.2.2): plain frames whatever the BLE name, Maps turns without a distance + Arrive ETA, Disconnect notification; verify on the bike (#81)
+- [x] Raider road test on v1.2.1 (fixes released in v1.2.2): plain frames whatever the BLE name, Maps turns without a distance + Arrive ETA, Disconnect notification; confirmed on a Raider 125 iGO with v1.2.4 (#81)
 - [x] Rename a saved scooter (Settings -> Scooter) (released in v1.2.2) (#82)
 - [x] Floating pill shrinks and hides its label on scroll (released in v1.2.2) (#83)
 - [x] App start no longer rebuilds the active scooter's saved row (order, display code) (released in v1.2.2) (#84)
