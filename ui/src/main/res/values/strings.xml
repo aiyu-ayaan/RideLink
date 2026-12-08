@@ -422,6 +422,11 @@
     <string name="readout_rpm_band">%1$s thousand RPM: %2$s</string>
     <string name="chart_economy_speed">Mileage at each speed</string>
     <string name="readout_economy_speed">%1$s km/h: %2$s %3$s</string>
+    <string name="chart_calendar">Riding calendar</string>
+    <string name="chart_calendar_sub">The last 18 weeks; darker days had more km</string>
+    <string name="chart_calendar_desc">Riding calendar, %1$d riding days in the last %2$d weeks. Tap a day for its distance.</string>
+    <string name="readout_calendar_idle">%1$d riding days. Tap a day.</string>
+    <string name="readout_no_ride">%1$s · no ride</string>
     <string name="chart_each_ride">Distance of each ride</string>
     <string name="chart_trend_mileage">Mileage per ride</string>
     <string name="chart_trend_speed">Average speed per ride</string>
@@ -500,6 +505,11 @@
     <string name="care_low_fuel_limit">Alert below %1$d km of range</string>
     <string name="care_reminders">Service reminders</string>
     <string name="care_reminders_hint">On connect, shows what is due on the display; a notification at most once a day.</string>
+    <string name="fuel_title">Fuel</string>
+    <string name="fuel_none_in_period">No fuel stops in this period.</string>
+    <string name="care_card_empty_fuel">Log fuel stops to see real mileage and spend</string>
+    <string name="care_card_since_fill">%1$s km since the last fill</string>
+    <string name="care_mileage_all">No full tank closed in this period; the figure is from your whole log.</string>
     <string name="care_since_fill">Since last fill</string>
     <string name="care_insights">Fuel insights</string>
     <string name="care_stat_fills">Fuel stops</string>
@@ -522,9 +532,9 @@
     <string name="readout_fill_avg">Average %1$s km per fill</string>
     <string name="care_chart_spend">Fuel spend</string>
     <string name="care_chart_spend_sub">Money paid at the pump each month</string>
-    <string name="care_chart_spend_desc">Fuel spend per month, %1$s in the last six months.</string>
+    <string name="care_chart_spend_desc">Fuel spend per month, %1$s in total.</string>
     <string name="readout_spend">%1$s · %2$s</string>
-    <string name="readout_spend_total">%1$s in six months</string>
+    <string name="readout_spend_total">%1$s in %2$d months</string>
     <string name="care_fill_rode">ridden</string>
     <string name="care_fill_so_far">so far</string>
     <string name="care_fill_price">%1$s/l</string>

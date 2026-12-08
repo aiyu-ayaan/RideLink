@@ -33,6 +33,9 @@ import androidx.compose.material.icons.automirrored.rounded.TrendingDown
 import androidx.compose.material.icons.automirrored.rounded.TrendingFlat
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.TwoWheeler
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -73,6 +76,7 @@ import com.aiyu.ridelink.core.analytics.RideMath
 import com.aiyu.ridelink.core.analytics.RideRecord
 import com.aiyu.ridelink.core.analytics.RideSummary
 import com.aiyu.ridelink.ui.R
+import com.aiyu.ridelink.ui.care.moneyWhole
 import com.aiyu.ridelink.ui.ride.Tile
 import com.aiyu.ridelink.ui.ride.TileGrid
 import com.aiyu.ridelink.ui.ride.TileSpec
@@ -111,7 +115,7 @@ private val Period.span
     }
 
 @Composable
-fun AnalyticsScreen(onOpenRide: (Long) -> Unit, onOpenHistory: () -> Unit, vm: AnalyticsViewModel = hiltViewModel()) {
+fun AnalyticsScreen(onOpenRide: (Long) -> Unit, onOpenHistory: () -> Unit, onOpenFuel: () -> Unit, vm: AnalyticsViewModel = hiltViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val recent by vm.recent.collectAsStateWithLifecycle()
     val recording by vm.recording.collectAsStateWithLifecycle()
@@ -119,6 +123,8 @@ fun AnalyticsScreen(onOpenRide: (Long) -> Unit, onOpenHistory: () -> Unit, vm: A
     val live by vm.live.collectAsStateWithLifecycle()
     val bikes by vm.bikes.collectAsStateWithLifecycle()
     val bike by vm.bike.collectAsStateWithLifecycle()
+    val fuel by vm.fuel.collectAsStateWithLifecycle()
+    val daily by vm.daily.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
@@ -162,9 +168,11 @@ fun AnalyticsScreen(onOpenRide: (Long) -> Unit, onOpenHistory: () -> Unit, vm: A
             } else {
                 item { Hero(s, state.period, telemetry.odometerKm, live?.distanceKm?.takeIf { today && it > 0 }) }
                 item { StatTiles(s) }
+                fuel?.let { f -> item { FuelCard(f, onOpenFuel) } }
             }
         }
         val charts: LazyListScope.() -> Unit = {
+            item { RidingCalendar(daily) }
             item {
                 // One day has one bar per day; Today splits it by hour instead.
                 if (today) ChartCard(stringResource(R.string.chart_distance_hours)) {
@@ -296,7 +304,7 @@ private fun peakHour(minutes: List<Double>): String =
     minutes.indices.maxByOrNull { minutes[it] }?.takeIf { minutes[it] > 0 }?.let(::hourLabel) ?: "--"
 
 @Composable
-private fun PeriodPicker(current: Period, onPick: (Period) -> Unit) {
+internal fun PeriodPicker(current: Period, onPick: (Period) -> Unit) {
     // Five labels do not fit one screen at large font sizes: never wrap a label, scroll the row instead.
     Row(
         Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Dimens.gutter),
@@ -372,6 +380,11 @@ private fun Hero(s: PeriodStats, period: Period, odometerKm: Double?, liveKm: Do
                 Text(Fmt.km(s.totalKm + (liveKm ?: 0.0)), style = MaterialTheme.typography.displayMedium, color = on)
                 Text(" " + stringResource(R.string.unit_km), style = MaterialTheme.typography.titleMedium, color = on, modifier = Modifier.padding(bottom = Dimens.sm))
             }
+            Sparkline(
+                if (period == Period.TODAY) s.hourKm else s.buckets.map { it.km },
+                on,
+                Modifier.padding(vertical = Dimens.sm),
+            )
             s.change?.let { c ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // Direction icon carries the sign; distance up is neither good nor bad, so no status color.
@@ -433,14 +446,73 @@ private fun StatTiles(s: PeriodStats) {
     Column(Modifier.padding(horizontal = Dimens.gutter), verticalArrangement = Arrangement.spacedBy(Dimens.sm)) {
         TileGrid(
             listOf(
-                TileSpec(stringResource(R.string.stat_rides), s.rides.toString()),
-                TileSpec(stringResource(R.string.stat_time), Fmt.duration(s.movingS)),
-                TileSpec(stringResource(R.string.stat_avg_speed), Fmt.whole(s.avgSpeedKmh), kmh),
-                TileSpec(stringResource(R.string.stat_top_speed), s.topSpeedKmh.toString(), kmh),
-                TileSpec(stringResource(R.string.stat_mileage), s.avgEconomy?.let(Fmt::one), stringResource(R.string.unit_kmpl)),
-                TileSpec(stringResource(R.string.stat_per_ride), if (s.rides > 0) Fmt.km(s.totalKm / s.rides) else null, km),
+                TileSpec(stringResource(R.string.stat_rides), s.rides.toString(), icon = Icons.Rounded.TwoWheeler),
+                TileSpec(stringResource(R.string.stat_time), Fmt.duration(s.movingS), icon = Icons.Rounded.Schedule),
+                TileSpec(stringResource(R.string.stat_avg_speed), Fmt.whole(s.avgSpeedKmh), kmh, Icons.Rounded.Speed),
+                TileSpec(stringResource(R.string.stat_top_speed), s.topSpeedKmh.toString(), kmh, Icons.Rounded.Bolt),
+                TileSpec(stringResource(R.string.stat_mileage), s.avgEconomy?.let(Fmt::one), stringResource(R.string.unit_kmpl), Icons.Rounded.LocalGasStation),
+                TileSpec(stringResource(R.string.stat_per_ride), if (s.rides > 0) Fmt.km(s.totalKm / s.rides) else null, km, Icons.Rounded.Straighten),
             ),
             c,
+        )
+    }
+}
+
+/** The period's fuel stops from the fuel log; opens the Fuel page. */
+@Composable
+private fun FuelCard(f: PeriodFuel, onOpen: () -> Unit) {
+    val on = MaterialTheme.colorScheme.onSecondaryContainer
+    val s = f.summary
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        shape = MaterialTheme.shapes.extraLarge,
+        modifier = Modifier.padding(horizontal = Dimens.gutter).fillMaxWidth().clickable(onClick = onOpen),
+    ) {
+        Column(Modifier.padding(Dimens.lg), verticalArrangement = Arrangement.spacedBy(Dimens.sm)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.LocalGasStation, contentDescription = null, tint = on)
+                Text(
+                    stringResource(R.string.fuel_title),
+                    style = MaterialTheme.typography.titleMediumEmphasized,
+                    color = on,
+                    modifier = Modifier.weight(1f).padding(start = Dimens.sm),
+                )
+                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = on)
+            }
+            if (s.fills == 0) Text(stringResource(R.string.fuel_none_in_period), style = MaterialTheme.typography.bodyMedium, color = on)
+            TileGrid(
+                listOf(
+                    TileSpec(stringResource(R.string.care_stat_spent), s.spent.takeIf { it > 0 }?.let(::moneyWhole)),
+                    TileSpec(stringResource(R.string.care_stat_litres), s.litres.takeIf { it > 0 }?.let(Fmt::one), stringResource(R.string.unit_litre)),
+                    TileSpec(stringResource(R.string.care_stat_fills), s.fills.takeIf { it > 0 }?.toString()),
+                    TileSpec(stringResource(R.string.care_mileage), f.kmpl?.let(Fmt::one), stringResource(R.string.unit_kmpl)),
+                ),
+                on,
+            )
+        }
+    }
+}
+
+/** The last 18 weeks of riding as a day grid; not tied to the period, so habits show at any zoom. */
+@Composable
+private fun RidingCalendar(days: Map<LocalDate, Double>) {
+    val today = LocalDate.now()
+    val weeks = 18
+    val start = today.with(DayOfWeek.MONDAY).minusWeeks(weeks - 1L)
+    val active = days.count { (d, km) -> d >= start && km > 0 }
+    val monday = today.with(DayOfWeek.MONDAY)
+    ChartCard(stringResource(R.string.chart_calendar), stringResource(R.string.chart_calendar_sub)) {
+        CalendarHeatmap(
+            days = days,
+            today = today,
+            weeks = weeks,
+            describe = { d, km ->
+                if (km > 0) stringResource(R.string.readout_distance, Fmt.day(d), Fmt.km(km)) else stringResource(R.string.readout_no_ride, Fmt.day(d))
+            },
+            idle = stringResource(R.string.readout_calendar_idle, active),
+            description = stringResource(R.string.chart_calendar_desc, active, weeks),
+            rowLabel = { Fmt.weekday(monday.plusDays(it.toLong())) },
+            monthLabel = { Fmt.monthShort(it) },
         )
     }
 }

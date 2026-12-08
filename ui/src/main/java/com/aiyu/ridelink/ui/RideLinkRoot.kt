@@ -67,6 +67,7 @@ import com.aiyu.ridelink.ui.analytics.AnalyticsScreen
 import com.aiyu.ridelink.ui.analytics.RideDetailScreen
 import com.aiyu.ridelink.ui.analytics.RideHistoryScreen
 import com.aiyu.ridelink.ui.care.CareScreen
+import com.aiyu.ridelink.ui.care.FuelScreen
 import com.aiyu.ridelink.ui.console.ConsoleScreen
 import com.aiyu.ridelink.ui.nav.FloatingNavBar
 import com.aiyu.ridelink.ui.nav.LocalBottomBarInset
@@ -89,7 +90,7 @@ private val tabs = listOf(
 )
 
 /** Screens opened on top of the tabs. Console is a developer option (Settings → Developer options). */
-private enum class Page { Console, Updates, About, Acknowledgements, Care, History, Backup }
+private enum class Page { Console, Updates, About, Acknowledgements, Care, Fuel, History, Backup }
 
 /** Stack entry prefix for a Settings section page, e.g. "settings:SCOOTER". */
 private const val SETTINGS = "settings:"
@@ -214,7 +215,7 @@ private fun RideLinkApp(onConnect: () -> Unit, onDisconnect: () -> Unit, openPag
                     holder.SaveableStateProvider("tab:$current") {
                         when (current) {
                             0 -> RideScreen(vm, connect, disconnect, onOpenCare = { push(Page.Care.name) })
-                            1 -> AnalyticsScreen(onOpenRide = { push(RIDE + it) }, onOpenHistory = { push(Page.History.name) })
+                            1 -> AnalyticsScreen(onOpenRide = { push(RIDE + it) }, onOpenHistory = { push(Page.History.name) }, onOpenFuel = { push(Page.Fuel.name) })
                             else -> settings(null)
                         }
                     }
@@ -228,7 +229,8 @@ private fun RideLinkApp(onConnect: () -> Unit, onDisconnect: () -> Unit, openPag
                             Page.Updates -> UpdateScreen(onBack = pop)
                             Page.About -> AboutScreen(onBack = pop, onOpenUpdates = { push(Page.Updates.name) }, onOpenAcknowledgements = { push(Page.Acknowledgements.name) })
                             Page.Acknowledgements -> AcknowledgementsScreen(onBack = pop)
-                            Page.Care -> CareScreen(onBack = pop)
+                            Page.Care -> CareScreen(onBack = pop, onOpenFuel = { push(Page.Fuel.name) })
+                            Page.Fuel -> FuelScreen(onBack = pop)
                             Page.History -> RideHistoryScreen(onBack = pop, onOpenRide = { push(RIDE + it) })
                             Page.Backup -> BackupScreen(onBack = pop)
                         }

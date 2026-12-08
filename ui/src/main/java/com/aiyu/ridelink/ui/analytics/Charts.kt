@@ -3,6 +3,8 @@ package com.aiyu.ridelink.ui.analytics
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,6 +48,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aiyu.ridelink.core.analytics.MotionSpan
 import com.aiyu.ridelink.ui.theme.Dimens
+import java.time.DayOfWeek
+import java.time.LocalDate
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -354,6 +358,113 @@ internal fun MotionTimeline(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(startLabel, style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant)
             Text(endLabel, style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant)
+        }
+    }
+}
+
+private val CELL_GAP = 3.dp
+private val DAY_LABEL_WIDTH = 28.dp
+private val MONTH_LABEL_HEIGHT = 18.dp
+
+/**
+ * The last [weeks] weeks as a grid of days, a column per week (Monday on top): the more km, the stronger the primary
+ * fill; days without a ride stay neutral. Tap a day to read it. [rowLabel] names rows 0, 2 and 4; [monthLabel] heads
+ * the first column of each month.
+ */
+@Composable
+internal fun CalendarHeatmap(
+    days: Map<LocalDate, Double>,
+    today: LocalDate,
+    weeks: Int,
+    describe: @Composable (LocalDate, Double) -> String,
+    idle: String,
+    description: String,
+    rowLabel: (Int) -> String,
+    monthLabel: (LocalDate) -> String,
+    modifier: Modifier = Modifier,
+) {
+    val c = MaterialTheme.colorScheme
+    val measurer = rememberTextMeasurer()
+    val style = chartText()
+    val start = today.with(DayOfWeek.MONDAY).minusWeeks(weeks - 1L)
+    val max = days.filterKeys { it >= start }.values.maxOrNull()?.takeIf { it > 0 } ?: 1.0
+    var selected by remember(days) { mutableStateOf<LocalDate?>(null) }
+    Column(modifier) {
+        val pick = selected
+        Text(
+            if (pick != null) describe(pick, days[pick] ?: 0.0) else idle,
+            style = MaterialTheme.typography.titleSmall,
+            color = c.onSurface,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        Spacer(Modifier.height(Dimens.sm))
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val cell = (maxWidth - DAY_LABEL_WIDTH) / weeks
+            Canvas(
+                Modifier
+                    .fillMaxWidth()
+                    .height(MONTH_LABEL_HEIGHT + cell * 7)
+                    .semantics { contentDescription = description }
+                    .pointerInput(start, weeks) {
+                        detectTapGestures { o ->
+                            val col = ((o.x - DAY_LABEL_WIDTH.toPx()) / cell.toPx()).toInt()
+                            val row = ((o.y - MONTH_LABEL_HEIGHT.toPx()) / cell.toPx()).toInt()
+                            if (col in 0 until weeks && row in 0..6) {
+                                val d = start.plusDays(col * 7L + row)
+                                if (!d.isAfter(today)) selected = d
+                            }
+                        }
+                    },
+            ) {
+                val size = cell.toPx()
+                val gap = CELL_GAP.toPx()
+                val left = DAY_LABEL_WIDTH.toPx()
+                val top = MONTH_LABEL_HEIGHT.toPx()
+                val radius = CornerRadius(min(4.dp.toPx(), (size - gap) / 3))
+                for (row in listOf(0, 2, 4)) {
+                    val label = measurer.measure(rowLabel(row), style)
+                    drawText(label, topLeft = Offset(0f, top + size * row + (size - gap - label.size.height) / 2))
+                }
+                for (col in 0 until weeks) {
+                    val monday = start.plusWeeks(col.toLong())
+                    // A month label over the first week that starts in it.
+                    if (col == 0 || monday.month != monday.minusWeeks(1).month) {
+                        drawText(measurer.measure(monthLabel(monday), style), topLeft = Offset(left + size * col, 0f))
+                    }
+                    for (row in 0..6) {
+                        val d = monday.plusDays(row.toLong())
+                        if (d.isAfter(today)) continue
+                        val km = days[d] ?: 0.0
+                        val color = when {
+                            d == pick -> c.tertiary
+                            km <= 0 -> c.surfaceContainerHighest
+                            else -> c.primary.copy(alpha = (0.3 + 0.7 * km / max).toFloat().coerceIn(0.3f, 1f))
+                        }
+                        drawRoundRect(color, Offset(left + size * col, top + size * row), Size(size - gap, size - gap), radius)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Small bars without axes, for the hero card: the shape of the period at a glance. [color] is the card's on-color. */
+@Composable
+internal fun Sparkline(values: List<Double>, color: Color, modifier: Modifier = Modifier) {
+    val peak = values.maxOrNull()?.takeIf { it > 0 } ?: return
+    Canvas(modifier.fillMaxWidth().height(40.dp)) {
+        val slot = size.width / values.size
+        val w = min(slot * 0.6f, 12.dp.toPx()).coerceAtLeast(1f)
+        val r = CornerRadius(min(2.dp.toPx(), w / 2))
+        values.forEachIndexed { i, v ->
+            // Empty slots keep a dot so the period's length reads.
+            val h = if (v <= 0) 2.dp.toPx() else (size.height * (v / peak)).toFloat().coerceAtLeast(3.dp.toPx())
+            drawRoundRect(
+                color.copy(alpha = if (v <= 0) 0.25f else 0.85f),
+                Offset(slot * i + (slot - w) / 2, size.height - h),
+                Size(w, h),
+                r,
+            )
         }
     }
 }

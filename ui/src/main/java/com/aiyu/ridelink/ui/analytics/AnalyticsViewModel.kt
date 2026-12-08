@@ -15,6 +15,9 @@ import com.aiyu.ridelink.core.analytics.RideSample
 import com.aiyu.ridelink.core.analytics.RideStore
 import com.aiyu.ridelink.core.analytics.RideSummary
 import com.aiyu.ridelink.core.analytics.RideTurn
+import com.aiyu.ridelink.core.care.CareMath
+import com.aiyu.ridelink.core.care.CareStore
+import com.aiyu.ridelink.core.care.FuelSummary
 import com.aiyu.ridelink.core.settings.GarageStore
 import com.aiyu.ridelink.core.settings.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -43,6 +46,9 @@ data class AnalyticsState(
     val hasSamples: Boolean,
 )
 
+/** Fuel log of the period: [summary] of its fuel stops, [kmpl] the log's real mileage over all time. */
+data class PeriodFuel(val summary: FuelSummary, val kmpl: Double?)
+
 @HiltViewModel
 class AnalyticsViewModel @Inject constructor(
     private val store: RideStore,
@@ -50,6 +56,7 @@ class AnalyticsViewModel @Inject constructor(
     private val controller: ClusterController,
     private val garage: GarageStore,
     private val settings: SettingsRepository,
+    care: CareStore,
 ) : ViewModel() {
     private val zone: ZoneId get() = ZoneId.systemDefault()
     private val period = MutableStateFlow(Period.WEEK)
@@ -87,6 +94,22 @@ class AnalyticsViewModel @Inject constructor(
         }
         return AnalyticsState(p, RideMath.stats(all, p, today, zone), inPeriod, all.isNotEmpty(), all.any { it.demo })
     }
+
+    /** km per day over all rides of the shown scooter, for the riding calendar. */
+    val daily: StateFlow<Map<LocalDate, Double>> = combine(store.rides, bike) { all, b -> RideMath.dailyKm(all.filter { it.shown(b) }, zone) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /**
+     * Fuel stops in the period. The fuel log is kept for the selected scooter only, so null while another one is shown,
+     * for an EV, or with nothing logged.
+     */
+    val fuel: StateFlow<PeriodFuel?> = combine(care.fills, period, bike, settings.settings) { fills, p, b, s ->
+        if (fills.isEmpty() || b != s.deviceAddress || !controller.currentModel().capabilities.fuel) return@combine null
+        val first = p.days?.let { LocalDate.now(zone).minusDays(it - 1L) }
+        val inPeriod = fills.filter { first == null || !Instant.ofEpochMilli(it.t).atZone(zone).toLocalDate().isBefore(first) }
+        PeriodFuel(CareMath.summary(inPeriod, emptyList()), CareMath.averageKmpl(CareMath.spans(fills)))
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun setPeriod(p: Period) { period.value = p }
     fun addSampleRides() = recorder.addSampleRides()

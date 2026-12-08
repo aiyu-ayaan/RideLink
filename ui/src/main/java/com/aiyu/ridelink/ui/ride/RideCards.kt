@@ -80,12 +80,15 @@ internal fun cardItemColors(content: Color) = ListItemDefaults.colors(
 
 /** Small labelled value tile used on the dashboard cards. [content] is the card's on-color. */
 @Composable
-internal fun Tile(label: String, value: String, unit: String, content: Color, modifier: Modifier = Modifier) {
+internal fun Tile(label: String, value: String, unit: String, content: Color, modifier: Modifier = Modifier, icon: ImageVector? = null) {
     Column(
         // Tonal tile on the card: works in light and dark without a raw color.
         modifier.clip(MaterialTheme.shapes.large).background(content.copy(alpha = 0.08f)).padding(Dimens.md),
     ) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = content, maxLines = 1)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) Icon(icon, contentDescription = null, tint = content, modifier = Modifier.padding(end = Dimens.xs).size(16.dp))
+            Text(label, style = MaterialTheme.typography.labelMedium, color = content, maxLines = 1)
+        }
         Row(verticalAlignment = Alignment.Bottom) {
             Text(value, style = MaterialTheme.typography.titleLargeEmphasized, color = content, maxLines = 1)
             if (unit.isNotEmpty()) Text(" $unit", style = MaterialTheme.typography.labelMedium, color = content, maxLines = 1)
@@ -94,7 +97,7 @@ internal fun Tile(label: String, value: String, unit: String, content: Color, mo
 }
 
 /** One tile for [TileGrid]; a null [value] means the display never sent it, and the tile is left out. */
-internal data class TileSpec(val label: String, val value: String?, val unit: String = "")
+internal data class TileSpec(val label: String, val value: String?, val unit: String = "", val icon: ImageVector? = null)
 
 /**
  * Tiles [perRow] to a row, skipping values the display does not send: a model that never reports trip or range
@@ -104,7 +107,7 @@ internal data class TileSpec(val label: String, val value: String?, val unit: St
 internal fun TileGrid(tiles: List<TileSpec>, content: Color, perRow: Int = 2) {
     tiles.filter { it.value != null }.chunked(perRow).forEach { row ->
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.sm)) {
-            row.forEach { Tile(it.label, it.value!!, it.unit, content, Modifier.weight(1f)) }
+            row.forEach { Tile(it.label, it.value!!, it.unit, content, Modifier.weight(1f), it.icon) }
         }
     }
 }
