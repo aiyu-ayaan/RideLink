@@ -131,9 +131,12 @@ class ClusterController @Inject constructor(
                 if (s.voiceButton) calls.openAssistant()
                 return@launch
             }
-            if (!s.callButtons || _caller.value == null) return@launch
+            // A call the phone still rings counts even when the display's ring already ended (Raider log, issue #19).
+            val ringing = calls.ringing()
+            if (!s.callButtons || _caller.value == null && !ringing) return@launch
+            note("Call button: $button")
             when (button) {
-                CallButton.ACCEPT -> if (callState == CallState.RINGING && calls.accept()) onCallAnswered()
+                CallButton.ACCEPT -> if ((callState == CallState.RINGING || ringing) && calls.accept()) onCallAnswered()
                 CallButton.REJECT -> if (calls.end()) onCallEnded()
                 CallButton.REJECT_WITH_SMS -> if (calls.end()) {
                     onCallEnded()

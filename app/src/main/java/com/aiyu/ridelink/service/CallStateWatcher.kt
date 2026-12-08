@@ -43,7 +43,10 @@ class CallStateWatcher(private val context: Context, private val controller: Clu
                 else -> if (ringing || inCall) {
                     ringing = false
                     inCall = false
-                    if (controller.caller.value != null) controller.onCallEnded()
+                    if (controller.caller.value != null) {
+                        controller.note("Call ended: phone state idle")
+                        controller.onCallEnded()
+                    }
                 }
             }
         }

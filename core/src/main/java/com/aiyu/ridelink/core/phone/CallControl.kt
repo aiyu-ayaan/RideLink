@@ -26,6 +26,9 @@ import javax.inject.Singleton
 class CallControl @Inject constructor(@ApplicationContext private val context: Context) {
     private val telecom get() = context.getSystemService(TelecomManager::class.java)
 
+    /** The phone is ringing right now (no permission needed). The display's ringing state can end early (#19). */
+    fun ringing() = context.getSystemService(AudioManager::class.java)?.mode == AudioManager.MODE_RINGTONE
+
     fun allowed() = ContextCompat.checkSelfPermission(context, Manifest.permission.ANSWER_PHONE_CALLS) == PackageManager.PERMISSION_GRANTED
 
     @SuppressLint("MissingPermission")

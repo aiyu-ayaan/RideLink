@@ -168,6 +168,7 @@ class RideNotificationListener : NotificationListenerService() {
             // WhatsApp swaps the ringing notification for a separate ongoing one: end only when no call is left.
             sbn.notification.category == Notification.CATEGORY_CALL ->
                 if (runCatching { activeNotifications }.getOrNull().orEmpty().none { it.key != sbn.key && it.notification.category == Notification.CATEGORY_CALL }) {
+                    if (controller.caller.value != null) controller.note("Call ended: ${sbn.packageName} call notification removed")
                     controller.onCallEnded()
                 }
             sbn.packageName == smsPackage -> controller.onSmsRead()
