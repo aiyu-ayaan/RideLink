@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.2.5](https://github.com/aiyu-ayaan/RideLink/compare/v1.2.4...v1.2.5) (2026-12-08)
+
+### Bug fixes
+
+* Release(Fix) : Smaller cloud backups, Raider gear, range and call button fixes
+
+### Other changes
+
+* Test(Care) : Check the Raider range estimate from road-log frames
+* Core(Backup) : Mark the schema only before a rewrite and skip it on a fresh install
+* Docs(TODO) : Keep the section spacing
+* Docs(TODO) : Close the Raider v1.2.1 road test and track the backup layout check
+* Core(Calls) : Let the scooter button answer a call the phone still rings
+* Core(Telemetry) : Read the Raider gear without the shift flag and a zero range as unknown
+* Core(Backup) : Pack each cloud document into one gzipped field
+* Docs(TODO) : Close the OEM kill recovery, checked on a real phone
+* Refactor screenshot showcase to a scroll story format
+* Docs(Site) : Add the display band, roadmap, help wanted and developer sections
+* Ci(Pages) : Deploy the docs of any ref by hand
+* Ci(Pages) : Deploy the docs site by hand from pages-deploy.yml
+* Ci(Release) : Deploy the docs site by hand with mode site
+* Docs(Site) : Show a live scooter display and the latest release notes
+* Ci(Release) : Deploy the docs site only after a stable release
+
 ## [1.2.4](https://github.com/aiyu-ayaan/RideLink/compare/v1.2.3...v1.2.4) (2026-12-05)
 
 ### New
