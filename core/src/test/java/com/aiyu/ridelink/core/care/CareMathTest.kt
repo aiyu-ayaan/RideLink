@@ -153,6 +153,17 @@ class CareMathTest {
         assertEquals(1.0, CareMath.fuelFraction(bars = 7, gaugeSize = 5, percent = null)!!, 0.001)
     }
 
+    /** Raider road log (#19): DTE comes as 00 00, so the estimate fills in from the gauge, the tank and the display's mileage. */
+    @Test fun raiderZeroRangeFallsBackToTheEstimate() {
+        fun f(hex: String) = hex.split(' ').map { it.toInt(16).toByte() }.toByteArray()
+        val t = com.aiyu.ridelink.core.protocol.DisplayTelemetry()
+            .merge(f("5a 10 00 01 91 cc 13 1e 00 6f 00 00 00 3b 28 2e 00 00 06 ff"), com.aiyu.ridelink.core.protocol.ClusterFamily.N360)
+            .merge(f("5a 19 00 00 00 00 03 00 00 03 00 00 00 00 00 00 00 00 86 ff"), com.aiyu.ridelink.core.protocol.ClusterFamily.N360)
+        assertNull(t.rangeKm)
+        val est = CareMath.rangeEstimate(t, com.aiyu.ridelink.core.protocol.ClusterModel.RAIDER, null, null, null)
+        assertTrue("estimate $est", est != null && est > 0)
+    }
+
     @Test fun estimatedRangeNeedsEveryInput() {
         assertNull(CareMath.estimatedRangeKm(null, 6.0, 45.0))
         assertNull(CareMath.estimatedRangeKm(0.5, 6.0, null))
