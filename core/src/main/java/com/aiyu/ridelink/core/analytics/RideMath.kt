@@ -361,6 +361,10 @@ object RideMath {
         )
     }
 
+    /** km ridden on each local day that has a ride, for the riding calendar. */
+    fun dailyKm(all: List<RideRecord>, zone: ZoneId): Map<LocalDate, Double> =
+        all.groupBy { Instant.ofEpochMilli(it.summary.start).atZone(zone).toLocalDate() }.mapValues { (_, r) -> r.sumOf { it.summary.distanceKm } }
+
     /** km per hour of day: moving time per hour sets the share; a ride with none counts at its start hour. */
     fun hourKm(rides: List<RideSummary>, zone: ZoneId): List<Double> {
         val out = DoubleArray(24)

@@ -72,7 +72,7 @@ class CareStore @Inject constructor(@ApplicationContext context: Context, settin
 
     suspend fun updateFill(f: Fill) = withContext(Dispatchers.IO) {
         val v = ContentValues().apply {
-            put("odo", f.odometerTenths); put("litres", f.litres); put("cost", f.cost); put("full", if (f.full) 1 else 0)
+            put("t", f.t); put("odo", f.odometerTenths); put("litres", f.litres); put("cost", f.cost); put("full", if (f.full) 1 else 0)
         }
         db.writableDatabase.update(T_FILLS, v, "id = ?", arrayOf(f.id.toString()))
         reload()

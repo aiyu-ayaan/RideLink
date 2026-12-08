@@ -102,6 +102,14 @@ class RideMathTest {
     private fun record(id: Long, daysAgo: Long, kmh: Int) =
         RideRecord(id, false, RideMath.summarize(steady(kmh, t0 - daysAgo * 86_400_000L), zone)!!)
 
+    @Test fun dailyKmSumsRidesOfOneDay() {
+        val rides = listOf(record(1, 0, 36), record(2, 0, 60), record(3, 2, 36))
+        val days = RideMath.dailyKm(rides, zone)
+        assertEquals(2, days.size)
+        val day0 = java.time.Instant.ofEpochMilli(rides[0].summary.start).atZone(zone).toLocalDate()
+        assertEquals(rides[0].summary.distanceKm + rides[1].summary.distanceKm, days[day0]!!, 0.001)
+    }
+
     @Test fun weekStatsBucketsAndChange() {
         val today = LocalDate.of(2026, 11, 3)
         val rides = listOf(record(1, 0, 36), record(2, 1, 60), record(3, 3, 36), record(4, 9, 36))
