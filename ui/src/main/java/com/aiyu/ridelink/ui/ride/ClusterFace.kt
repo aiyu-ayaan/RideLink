@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -131,7 +132,7 @@ internal fun ClusterFace(d: FaceData, modifier: Modifier = Modifier) = DisplayTh
                         nav?.maneuver?.icon() ?: Icons.Rounded.TwoWheeler,
                         contentDescription = null,
                         tint = c.primary,
-                        modifier = Modifier.size(40.dp),
+                        modifier = Modifier.size(32.dp),
                     )
                     Column(Modifier.padding(start = Dimens.sm)) {
                         val top = when {
@@ -158,7 +159,8 @@ internal fun ClusterFace(d: FaceData, modifier: Modifier = Modifier) = DisplayTh
                     }
                 }
                 HorizontalDivider(color = c.primary)
-                Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                // Wraps whole readings, never a number, on a narrow screen or at a large font size.
+                FlowRow(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                     Reading(d.tripKm?.let { "%.1f".format(it) }, stringResource(R.string.face_trip), lcd)
                     Reading(d.odometerKm?.let { "%,d".format(it.toInt()) }, stringResource(R.string.face_odo), lcd)
                 }
@@ -193,8 +195,8 @@ private fun Clock(lcd: FontFamily) {
 @Composable
 private fun Reading(value: String?, unit: String, lcd: FontFamily) {
     Row(verticalAlignment = Alignment.Bottom) {
-        Text(value ?: "--", fontFamily = lcd, fontStyle = FontStyle.Italic, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-        Text(" $unit", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value ?: "--", fontFamily = lcd, fontStyle = FontStyle.Italic, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
+        Text(" $unit", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
     }
 }
 
@@ -266,7 +268,7 @@ private fun EnergyBars(d: FaceData, lcd: FontFamily) {
     val c = MaterialTheme.colorScheme
     val level = d.energy
     if (level == null && d.rangeKm == null) return
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Icon(
             if (d.ev) Icons.Rounded.BatteryChargingFull else Icons.Rounded.LocalGasStation,
             contentDescription = null,
@@ -274,14 +276,14 @@ private fun EnergyBars(d: FaceData, lcd: FontFamily) {
             modifier = Modifier.size(14.dp),
         )
         if (level != null) {
-            // Ten narrow segments for a percent reading, wider ones for a 5 or 6 bar gauge.
-            val w = if (d.energySegments > 6) 5.dp else 8.dp
-            Row(Modifier.padding(start = Dimens.xs), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            // Segments share the width left beside the range, so the row fits any dial size.
+            Row(Modifier.padding(start = Dimens.xs).weight(1f), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 repeat(d.energySegments) { i ->
                     val lit = level > 0 && i < Math.round(level * d.energySegments).coerceAtLeast(1)
                     Box(
                         Modifier
-                            .size(width = w, height = 12.dp)
+                            .weight(1f)
+                            .height(12.dp)
                             .clip(MaterialTheme.shapes.extraSmall)
                             .background(
                                 when {
@@ -301,6 +303,7 @@ private fun EnergyBars(d: FaceData, lcd: FontFamily) {
                 style = MaterialTheme.typography.labelMedium,
                 color = c.onSurface,
                 maxLines = 1,
+                softWrap = false,
             )
         }
     }
