@@ -12,112 +12,62 @@
       "indexes": []
     },
     {
+      "collectionGroup": "fills",
+      "fieldPath": "d",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "fills",
+      "fieldPath": "h",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "care",
+      "fieldPath": "d",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "care",
+      "fieldPath": "h",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "readings",
+      "fieldPath": "d",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "readings",
+      "fieldPath": "h",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "bikes",
+      "fieldPath": "d",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "bikes",
+      "fieldPath": "h",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "settings",
+      "fieldPath": "d",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "settings",
+      "fieldPath": "h",
+      "indexes": []
+    },
+    {
       "collectionGroup": "rides",
       "fieldPath": "samples",
       "indexes": []
     },
     {
       "collectionGroup": "rides",
-      "fieldPath": "turns",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "fills",
-      "fieldPath": "d",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "fills",
-      "fieldPath": "h",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "fills",
-      "fieldPath": "samples",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "fills",
-      "fieldPath": "turns",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "care",
-      "fieldPath": "d",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "care",
-      "fieldPath": "h",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "care",
-      "fieldPath": "samples",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "care",
-      "fieldPath": "turns",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "readings",
-      "fieldPath": "d",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "readings",
-      "fieldPath": "h",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "readings",
-      "fieldPath": "samples",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "readings",
-      "fieldPath": "turns",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "bikes",
-      "fieldPath": "d",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "bikes",
-      "fieldPath": "h",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "bikes",
-      "fieldPath": "samples",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "bikes",
-      "fieldPath": "turns",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "settings",
-      "fieldPath": "d",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "settings",
-      "fieldPath": "h",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "settings",
-      "fieldPath": "samples",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "settings",
       "fieldPath": "turns",
       "indexes": []
     }

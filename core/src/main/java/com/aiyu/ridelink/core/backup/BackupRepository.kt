@@ -289,11 +289,10 @@ class BackupRepository @Inject constructor(
 
         // Documents in an older layout: rewrite every one in place (same paths, nothing deleted that the phone has).
         // The reader takes both layouts, so a run cut off half way loses nothing, and the local layout stays old until a
-        // run finishes, so the next one rewrites again. Marking the summary first makes an older app on another phone
+        // run finishes, so the next one rewrites again. Marking the summary just before the writes makes an older app on another phone
         // stop with "update the app" instead of reading documents it does not understand.
         val metaSchema = if (meta.exists()) meta.getLong(F_SCHEMA) ?: 1L else BackupCodec.SCHEMA.toLong()
         val rewrite = metaSchema < BackupCodec.SCHEMA || state.layout < BackupCodec.SCHEMA
-        if (meta.exists() && metaSchema < BackupCodec.SCHEMA) net { root.update(F_SCHEMA, BackupCodec.SCHEMA.toLong()).await() }
         fun hashes(h: Map<String, String>) = if (rewrite) h.mapValues { "" } else h
 
         _progress.value = BackupProgress(BackupPhase.READING_PHONE)
@@ -336,6 +335,7 @@ class BackupRepository @Inject constructor(
         // shortcut: documents are written before the revision check below, so a phone backing up at the same moment can be
         // partly overwritten (the run then fails with CHANGED and the next one asks again); a lock document would fix it.
         // A first backup that dies before the summary write leaves documents without a summary; the next run mirrors over them.
+        if (meta.exists() && metaSchema < BackupCodec.SCHEMA && plan.size > 0) net { root.update(F_SCHEMA, BackupCodec.SCHEMA.toLong()).await() }
         write(root, plan, BackupPhase.UPLOADING)
         _progress.value = BackupProgress(BackupPhase.FINISHING)
         val sizes = target.mapValues { BackupCodec.approxBytes(BackupCodec.toCloud(it.value)) }
@@ -447,7 +447,7 @@ class BackupRepository @Inject constructor(
         val hashes = r.query(T_SYNCED, null, null, null, null, null, null).use { c ->
             buildMap { while (c.moveToNext()) put(c.getString(0), c.getString(1)) }
         }
-        return Sync(meta(KEY_UID), meta(KEY_REVISION)?.toLongOrNull() ?: 0L, hashes, meta(KEY_LAYOUT)?.toLongOrNull() ?: 1L)
+        return Sync(meta(KEY_UID), meta(KEY_REVISION)?.toLongOrNull() ?: 0L, hashes, meta(KEY_LAYOUT)?.toLongOrNull() ?: if (meta(KEY_UID) == null) BackupCodec.SCHEMA.toLong() else 1L)
     }
 
     private fun saveSync(uid: String?, revision: Long, hashes: Map<String, String>, sizes: Map<String, Long> = emptyMap()) {
