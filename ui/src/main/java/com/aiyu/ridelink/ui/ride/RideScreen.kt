@@ -212,11 +212,18 @@ fun RideScreen(vm: MainViewModel, onConnect: () -> Unit, onDisconnect: () -> Uni
                         name = settings.deviceName,
                         tripKm = telemetry.tripKm,
                         odometerKm = telemetry.odometerKm,
-                        fuelBars = telemetry.fuelGauge(model, bars),
-                        gaugeSize = bars,
+                        energy = when {
+                            model.capabilities.battery -> telemetry.evBatteryPercent?.takeIf { it in 0..100 }?.div(100f)
+                            !model.capabilities.fuel -> null
+                            model.fuelPercent -> telemetry.fuelPercent(model)?.div(100f)
+                            else -> telemetry.fuelGauge(model, bars)?.let { it.toFloat() / bars }
+                        },
+                        energySegments = if (model.capabilities.battery || model.fuelPercent) 10 else bars,
+                        ev = !model.capabilities.fuel,
                         rangeKm = telemetry.rangeKm?.takeIf { it > 0 }
                             ?: CareMath.rangeEstimate(telemetry, model, settings.fuelGaugeBars, settings.tankDecilitres?.div(10.0), logKmpl),
                         warning = (telemetry.milCode ?: 0) > 0,
+                        gear = telemetry.gear.takeIf { model.capabilities.gear },
                     ),
                 )
             } else HeroCard(link, paired, settings.deviceName, demo)

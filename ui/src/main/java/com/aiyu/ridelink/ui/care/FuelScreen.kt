@@ -334,7 +334,7 @@ private fun LazyListScope.fuelCharts(ui: FuelView) {
 }
 
 @Composable
-private fun FillSheet(fill: Fill, onDismiss: () -> Unit, onDelete: () -> Unit, onSave: (Fill) -> Unit) {
+internal fun FillSheet(fill: Fill, onDismiss: () -> Unit, onDelete: () -> Unit, onSave: (Fill) -> Unit) {
     var odo by remember { mutableStateOf(if (fill.odometerTenths > 0) km(fill.odometerTenths) else "") }
     var litres by remember { mutableStateOf(fill.litres?.toString().orEmpty()) }
     var cost by remember { mutableStateOf(fill.cost?.let { if (it % 1.0 == 0.0) it.toLong().toString() else it.toString() }.orEmpty()) }

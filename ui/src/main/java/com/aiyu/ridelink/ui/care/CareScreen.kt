@@ -46,6 +46,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -108,6 +109,8 @@ fun CareScreen(onBack: () -> Unit, onOpenFuel: () -> Unit, vm: CareViewModel = h
     val s by vm.settings.collectAsStateWithLifecycle()
     var editingItem by remember { mutableStateOf<CareRecord?>(null) }
     var pickingDate by remember { mutableStateOf<CareRecord?>(null) }
+    // null = closed; a Fill with id 0 = new stop.
+    var editingFill by remember { mutableStateOf<Fill?>(null) }
     val scroll = adaptiveScrollBehavior()
 
     Scaffold(
@@ -123,7 +126,14 @@ fun CareScreen(onBack: () -> Unit, onOpenFuel: () -> Unit, vm: CareViewModel = h
     ) { padding ->
         val service: LazyListScope.() -> Unit = {
             // The fuel log has its own page; EVs have none.
-            if (!ui.ev) item { FuelLinkCard(ui, onOpenFuel) }
+            if (!ui.ev) item {
+                FuelLinkCard(
+                    ui,
+                    onOpen = onOpenFuel,
+                    onAdd = { editingFill = Fill(0, null, System.currentTimeMillis(), ui.odometerTenths ?: 0, null, null, full = true, auto = false) },
+                    onEdit = { editingFill = it },
+                )
+            }
             item { Header(R.string.care_service) }
             item { Hint(stringResource(R.string.care_service_hint)) }
             items(ui.statuses.filter { !it.record.item.byDate }, key = { it.record.item.name }) { st ->
@@ -156,6 +166,12 @@ fun CareScreen(onBack: () -> Unit, onOpenFuel: () -> Unit, vm: CareViewModel = h
         }
     }
 
+    editingFill?.let { e ->
+        FillSheet(e, onDismiss = { editingFill = null }, onDelete = { vm.deleteFill(e.id); editingFill = null }) { saved ->
+            if (saved.id == 0L) vm.addFill(saved) else vm.updateFill(saved)
+            editingFill = null
+        }
+    }
     editingItem?.let { r ->
         ItemSheet(r, ui.odometerTenths, onDismiss = { editingItem = null }) { vm.save(it); editingItem = null }
     }
@@ -164,32 +180,81 @@ fun CareScreen(onBack: () -> Unit, onOpenFuel: () -> Unit, vm: CareViewModel = h
     }
 }
 
-/** Opens the Fuel page: the log's mileage and the distance on the current fill, or the refuel waiting for litres. */
+/**
+ * The fuel log at a glance: mileage, distance on the current fill and this month's spend, the last three stops, and
+ * a button to log one. The header opens the Fuel page.
+ */
 @Composable
-private fun FuelLinkCard(ui: CareUi, onOpen: () -> Unit) {
-    val pending = ui.pendingRefuel
-    val container = if (pending != null) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer
-    val content = if (pending != null) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer
-    val line = when {
-        pending != null -> stringResource(R.string.care_card_refuel, km(pending.odometerTenths))
-        ui.fills.isEmpty() -> stringResource(R.string.care_card_empty_fuel)
-        else -> listOfNotNull(
-            ui.averageKmpl?.let { stringResource(R.string.care_card_mileage, one(it)) },
-            ui.sinceFillKm?.let { stringResource(R.string.care_card_since_fill, Fmt.km(it)) },
-        ).joinToString(" · ").ifEmpty { stringResource(R.string.care_mileage_none) }
-    }
+private fun FuelLinkCard(ui: CareUi, onOpen: () -> Unit, onAdd: () -> Unit, onEdit: (Fill) -> Unit) {
+    val content = MaterialTheme.colorScheme.onPrimaryContainer
+    val month = CareMath.monthlySpend(ui.fills, YearMonth.now(), 1, ZoneId.systemDefault()).first().second
     Card(
-        colors = CardDefaults.cardColors(containerColor = container),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
         shape = MaterialTheme.shapes.extraLarge,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.gutter).clickable(role = Role.Button, onClick = onOpen),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.gutter),
     ) {
         ListItem(
             headlineContent = { Text(stringResource(R.string.fuel_title), style = MaterialTheme.typography.titleMediumEmphasized) },
-            supportingContent = { Text(line) },
+            supportingContent = { if (ui.fills.isEmpty()) Text(stringResource(R.string.care_card_empty_fuel)) },
             leadingContent = { Icon(Icons.Rounded.LocalGasStation, contentDescription = null) },
-            trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null) },
+            trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = stringResource(R.string.fuel_see_all)) },
             colors = cardItemColors(content),
+            modifier = Modifier.clickable(role = Role.Button, onClick = onOpen),
         )
+        Column(Modifier.padding(horizontal = Dimens.lg).padding(bottom = Dimens.lg), verticalArrangement = Arrangement.spacedBy(Dimens.sm)) {
+            ui.pendingRefuel?.let { p ->
+                Text(
+                    stringResource(R.string.care_card_refuel, km(p.odometerTenths)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.clickable(role = Role.Button) { onEdit(p) },
+                )
+            }
+            TileGrid(
+                listOf(
+                    TileSpec(stringResource(R.string.care_mileage), ui.averageKmpl?.let(::one), stringResource(R.string.unit_kmpl)),
+                    TileSpec(stringResource(R.string.care_since_fill), ui.sinceFillKm?.let(Fmt::km), stringResource(R.string.unit_km)),
+                    TileSpec(stringResource(R.string.fuel_this_month), month.takeIf { it > 0 }?.let(::moneyWhole)),
+                ),
+                content,
+                perRow = 3,
+            )
+            ui.tanks.take(3).forEach { t -> RecentStop(t, content) { onEdit(t.fill) } }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.sm, Alignment.End)) {
+                if (ui.fills.size > 3) TextButton(onClick = onOpen) { Text(stringResource(R.string.fuel_see_all)) }
+                FilledTonalButton(onClick = onAdd) { Text(stringResource(R.string.care_add_fill)) }
+            }
+        }
+    }
+}
+
+/** One recent stop on one line: date, litres and price, and the km ridden on it. */
+@Composable
+private fun RecentStop(t: Tank, content: Color, onClick: () -> Unit) {
+    val f = t.fill
+    Row(
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(onClick = onClick).padding(vertical = Dimens.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                f.litres?.let { stringResource(R.string.care_fill_line, one(it), f.cost?.let(::money) ?: "--") } ?: stringResource(R.string.care_fill_line_unknown),
+                style = MaterialTheme.typography.bodyLarge,
+                color = content,
+            )
+            Text(
+                Instant.ofEpochMilli(f.t).atZone(ZoneId.systemDefault()).toLocalDate().format(dateFormat),
+                style = MaterialTheme.typography.bodySmall,
+                color = content.copy(alpha = 0.8f),
+            )
+        }
+        t.km?.let { km ->
+            Text(
+                stringResource(if (t.open) R.string.fuel_km_so_far else R.string.fuel_km_ridden, Fmt.km(km)),
+                style = MaterialTheme.typography.labelLarge,
+                color = content,
+            )
+        }
     }
 }
 

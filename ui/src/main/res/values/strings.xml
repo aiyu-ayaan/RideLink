@@ -50,6 +50,7 @@
     <string name="face_ready">Connected</string>
     <string name="face_trip">km trip</string>
     <string name="face_odo">km</string>
+    <string name="face_gear">Gear %1$d</string>
     <string name="face_eta">ETA %1$d min · %2$s</string>
     <string name="weather_temp">%1$d°C</string>
     <string name="weather_aqi">AQI</string>
@@ -511,9 +512,12 @@
     <string name="care_reminders">Service reminders</string>
     <string name="care_reminders_hint">On connect, shows what is due on the display; a notification at most once a day.</string>
     <string name="fuel_title">Fuel</string>
+    <string name="fuel_see_all">See all</string>
+    <string name="fuel_this_month">This month</string>
+    <string name="fuel_km_ridden">%1$s km ridden</string>
+    <string name="fuel_km_so_far">%1$s km so far</string>
     <string name="fuel_none_in_period">No fuel stops in this period.</string>
     <string name="care_card_empty_fuel">Log fuel stops to see real mileage and spend</string>
-    <string name="care_card_since_fill">%1$s km since the last fill</string>
     <string name="care_mileage_all">No full tank closed in this period; the figure is from your whole log.</string>
     <string name="care_since_fill">Since last fill</string>
     <string name="care_insights">Fuel insights</string>

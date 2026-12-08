@@ -33,6 +33,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.BatteryAlert
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -68,11 +72,20 @@ internal data class FaceData(
     val name: String?,
     val tripKm: Double?,
     val odometerKm: Double?,
-    val fuelBars: Int?,
-    val gaugeSize: Int,
+    /** Fuel or battery left, 0..1, as the display shows it; null when it sends none. */
+    val energy: Float?,
+    /** Segments of the gauge: the fuel gauge's bars, or 10 for a percent reading. */
+    val energySegments: Int,
+    /** Electric: battery icon instead of the pump. */
+    val ev: Boolean,
     val rangeKm: Int?,
     val warning: Boolean,
-)
+    /** Gear on displays that send one; 0 = neutral. */
+    val gear: Int? = null,
+) {
+    /** Low like the display's own warning: the last bar of a 5 or 6 bar gauge, or a fifth of a percent gauge. */
+    val low get() = energy != null && energy <= 0.2f
+}
 
 private const val SEGMENTS = 32
 /** The last share of the dial is drawn in the error role, like a redline. */
@@ -106,7 +119,7 @@ internal fun ClusterFace(d: FaceData, modifier: Modifier = Modifier) = DisplayTh
             Telltale(Icons.Rounded.Navigation, d.nav != null, c.tertiary)
             Telltale(Icons.Rounded.Call, d.caller != null, c.tertiary)
             Telltale(Icons.Rounded.Warning, d.warning, c.error)
-            Telltale(Icons.Rounded.LocalGasStation, d.fuelBars != null && d.fuelBars <= 1, c.error)
+            Telltale(if (d.ev) Icons.Rounded.BatteryAlert else Icons.Rounded.LocalGasStation, d.low, c.error)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1.1f), verticalArrangement = Arrangement.spacedBy(Dimens.xs)) {
@@ -152,8 +165,8 @@ internal fun ClusterFace(d: FaceData, modifier: Modifier = Modifier) = DisplayTh
             }
             Spacer(Modifier.width(Dimens.md))
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Speedo(d.speedKmh, d.rpm, kmh, lcd)
-                FuelBars(d.fuelBars, d.gaugeSize, d.rangeKm, lcd)
+                Speedo(d.speedKmh, d.rpm, d.gear, kmh, lcd)
+                EnergyBars(d, lcd)
             }
         }
     }
@@ -187,12 +200,14 @@ private fun Reading(value: String?, unit: String, lcd: FontFamily) {
 
 /** Segmented dial: lit segments follow the speed (scale 120, or 160 past it), a thin inner arc the RPM. */
 @Composable
-private fun Speedo(speed: Int?, rpm: Int?, unit: String, lcd: FontFamily) {
+private fun Speedo(speed: Int?, rpm: Int?, gear: Int?, unit: String, lcd: FontFamily) {
     val c = MaterialTheme.colorScheme
     val scale = if ((speed ?: 0) > 120) 160f else 120f
     val shown by animateFloatAsState(((speed ?: 0) / scale).coerceIn(0f, 1f), MaterialTheme.motionScheme.defaultSpatialSpec(), label = "speed")
     val rev by animateFloatAsState(((rpm ?: 0) / 10_000f).coerceIn(0f, 1f), MaterialTheme.motionScheme.defaultSpatialSpec(), label = "rpm")
-    Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
+        // The number follows the dial, not the font scale, so it fits on a small phone and stays big on a tablet.
+        val digits = with(LocalDensity.current) { (maxWidth * 0.30f).toSp() }
         Canvas(Modifier.matchParentSize()) {
             val r = size.minDimension / 2
             val center = Offset(size.width / 2, size.height / 2)
@@ -228,42 +243,64 @@ private fun Speedo(speed: Int?, rpm: Int?, unit: String, lcd: FontFamily) {
                 speed?.toString() ?: "--",
                 fontFamily = lcd,
                 fontStyle = FontStyle.Italic,
-                style = MaterialTheme.typography.displayMedium,
+                style = MaterialTheme.typography.displayMedium.copy(fontSize = digits, lineHeight = digits),
                 color = c.onSurface,
+                maxLines = 1,
             )
-            Text(unit, style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant)
+            Text(unit, style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant, maxLines = 1)
+            if (gear != null) {
+                Text(
+                    if (gear == 0) "N" else stringResource(R.string.face_gear, gear),
+                    fontFamily = lcd,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = c.tertiary,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun FuelBars(bars: Int?, size: Int, rangeKm: Int?, lcd: FontFamily) {
+private fun EnergyBars(d: FaceData, lcd: FontFamily) {
     val c = MaterialTheme.colorScheme
+    val level = d.energy
+    if (level == null && d.rangeKm == null) return
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Rounded.LocalGasStation, contentDescription = null, tint = c.onSurfaceVariant, modifier = Modifier.size(14.dp))
-        Row(Modifier.padding(start = Dimens.xs), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            repeat(size) { i ->
-                val lit = bars != null && i < bars
-                Box(
-                    Modifier
-                        .size(width = 8.dp, height = 12.dp)
-                        .clip(MaterialTheme.shapes.extraSmall)
-                        .background(
-                            when {
-                                !lit -> c.onSurface.copy(alpha = 0.12f)
-                                bars <= 1 -> c.error
-                                else -> c.primary
-                            },
-                        ),
-                )
+        Icon(
+            if (d.ev) Icons.Rounded.BatteryChargingFull else Icons.Rounded.LocalGasStation,
+            contentDescription = null,
+            tint = c.onSurfaceVariant,
+            modifier = Modifier.size(14.dp),
+        )
+        if (level != null) {
+            // Ten narrow segments for a percent reading, wider ones for a 5 or 6 bar gauge.
+            val w = if (d.energySegments > 6) 5.dp else 8.dp
+            Row(Modifier.padding(start = Dimens.xs), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                repeat(d.energySegments) { i ->
+                    val lit = level > 0 && i < Math.round(level * d.energySegments).coerceAtLeast(1)
+                    Box(
+                        Modifier
+                            .size(width = w, height = 12.dp)
+                            .clip(MaterialTheme.shapes.extraSmall)
+                            .background(
+                                when {
+                                    !lit -> c.onSurface.copy(alpha = 0.12f)
+                                    d.low -> c.error
+                                    else -> c.primary
+                                },
+                            ),
+                    )
+                }
             }
         }
-        if (rangeKm != null) {
+        if (d.rangeKm != null) {
             Text(
-                " $rangeKm ${stringResource(R.string.unit_km)}",
+                " ${d.rangeKm} ${stringResource(R.string.unit_km)}",
                 fontFamily = lcd,
                 style = MaterialTheme.typography.labelMedium,
                 color = c.onSurface,
+                maxLines = 1,
             )
         }
     }
