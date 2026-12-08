@@ -446,7 +446,7 @@ private fun StatTiles(s: PeriodStats) {
 }
 
 @Composable
-private fun ChartCard(title: String, subtitle: String? = null, content: @Composable () -> Unit) {
+internal fun ChartCard(title: String, subtitle: String? = null, content: @Composable () -> Unit) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = MaterialTheme.shapes.extraLarge,
