@@ -34,7 +34,7 @@ object FrameDecoder {
             }
             // Raider custom line 1: feedback id and TFT state before the text (sendMobileData51).
             family == ClusterFamily.N360 && start == 0x5B && did == 0x4C -> "TEXT line1 feedback=${u(2)} tft=${u(3)} '${text(4)}'"
-            family == ClusterFamily.N360 && start == 0x5A && did == 0x11 -> "SPEEDO2 gear=${u(5)} service=${u(4)} sw=${u(7)} mil=${u(8)} model=${u(9)}"
+            family == ClusterFamily.N360 && start == 0x5A && did == 0x11 -> "SPEEDO2 gear=${u(5)?.and(0x0F)} service=${u(4)} sw=${u(7)} mil=${u(8)} model=${u(9)}"
             start == 0x5B && did == 0x4C && u(2) == 0 -> "SCREEN id=0x%02x".format(u(3))
             start == 0x5B && did == 0x9C -> {
                 val wa = u(2)!!; val fb = u(3)!!

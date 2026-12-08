@@ -178,6 +178,15 @@ class DisplayTelemetryTest {
         assertEquals(null, t.averageEconomy)
     }
 
+    /** Road log from a Raider 125 (#19): a shift sets 0x20 in the gear byte, and DTE comes as 00 00 while the dash shows it. */
+    @Test fun raiderGearDropsTheShiftFlagAndZeroRangeIsUnknown() {
+        val t = DisplayTelemetry(rangeKm = 150)
+            .merge(frame("5a 11 00 00 00 22 00 02 00 e3 00 00 00 00 00 40 00 00 4d ff"), ClusterFamily.N360)
+            .merge(frame("5a 19 00 00 00 00 03 00 00 03 00 00 00 00 00 00 00 00 86 ff"), ClusterFamily.N360)
+        assertEquals(2, t.gear)
+        assertEquals(null, t.rangeKm)
+    }
+
     /** U368DataParser: gear low nibble, mode [17] & 0x0F, 5A 19 trips in 0.1 km and range, fuel is a percentage. */
     @Test fun roninGearModeTripsAndRange() {
         val t = DisplayTelemetry()

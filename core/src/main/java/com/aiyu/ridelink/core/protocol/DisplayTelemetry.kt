@@ -100,6 +100,9 @@ data class DisplayTelemetry(
             return v
         }
         val did = frame[1].toInt() and 0xFF
+        // Distance to empty at [11..12]. A Raider sends 00 00 while its dash shows DTE, so 0 means "not sent": the app's
+        // own estimate takes over (FuelWatch reads 0 the same way).
+        fun dte() = if (frame.size >= 13) be(11, 2)?.takeIf { it > 0 } else rangeKm
         // U368DataParser.getParsedData: gear is the low hex digit of 5A 11 [5], ride mode [17] & 0x0F; 5A 19 trip A
         // [5..6] and trip B [8..9] in 0.1 km, distance to empty [11..12]. 5A 10 / 12 / 16 match the Apache classes.
         if (family == ClusterFamily.RONIN) when (did) {
@@ -107,7 +110,7 @@ data class DisplayTelemetry(
             0x19 -> return copy(
                 tripA = be(5, 2)?.div(10) ?: tripA,
                 tripB = be(8, 2)?.div(10) ?: tripB,
-                rangeKm = be(11, 2) ?: rangeKm,
+                rangeKm = dte(),
             )
         }
         // Apache (com.tvs.bike.core.protocol.apache) and Ronin (U368 parser, same platform) share the Raider 5A 10 / 5A 11.
@@ -140,10 +143,11 @@ data class DisplayTelemetry(
                 tripTenths = be(14, 2) ?: tripTenths,
                 rpm = be(16, 2) ?: rpm,
             )
-            0x11 -> return merge(frame).copy(gear = u8(5) ?: gear)
+            // readFrame11: gearPosition = [5] & 15 (a shift sets 0x20: 0x22 is 2nd gear).
+            0x11 -> return merge(frame).copy(gear = u8(5)?.and(0x0F) ?: gear)
             // Stock runs vehicle 29 on N360HelperService, so N360ClusterDataReceiver.readFrame19 applies, not the unified
             // RaiderSpeedOMeter3: trip A [5..6], trip B [8..9] (raw, as stock keeps them), distance to empty [11..12].
-            0x19 -> return copy(tripA = be(5, 2) ?: tripA, tripB = be(8, 2) ?: tripB, rangeKm = be(11, 2) ?: rangeKm)
+            0x19 -> return copy(tripA = be(5, 2) ?: tripA, tripB = be(8, 2) ?: tripB, rangeKm = dte())
         }
         return when (did) {
             // Speedometer 1.
@@ -176,7 +180,7 @@ data class DisplayTelemetry(
             0x19 -> copy(
                 averageEconomy = u8(8) ?: averageEconomy,
                 instantEconomy = u8(9) ?: instantEconomy,
-                rangeKm = be(11, 2) ?: rangeKm,
+                rangeKm = dte(),
             )
             // Speedometer 4.
             0x18 -> copy(
