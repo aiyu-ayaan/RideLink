@@ -729,4 +729,13 @@
     <string name="settings_tank_hint">यदा पटलः परिधिं न प्रेषयति तदा परिधेः अनुमानाय: अवशिष्टम् इन्धनम् × कोशः × इन्धनपञ्जिकातः भवतः माइलेज।</string>
     <string name="settings_tank_reset">पुनः स्थापयतु</string>
     <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
+    <string name="perm_oem_title">स्वदूरभाषं RideLink पिधानात् वारयतु</string>
+    <string name="perm_oem_body">विद्युत्कोश-अनुकूलनं निष्क्रियं सति अपि अयं दूरभाषः पृष्ठभूमौ अनुप्रयोगान् पिदधाति। App info मध्ये Battery usage उद्घाट्य Allow background activity तथा Auto launch चालयतु (Xiaomi मध्ये: Autostart तथा No restrictions)।</string>
+    <string name="settings_headlamp">अनुगामी अग्रदीपः</string>
+    <string name="settings_headlamp_hint">यन्त्रस्य पिधानात् परं कति कालं यावत् अग्रदीपः प्रज्वलितः तिष्ठति। यदा भवान् एकं चिनोति तदा पटलाय प्रेष्यते।</string>
+    <string name="settings_headlamp_seconds">%1$d क्ष</string>
+    <string name="companion_link">Android द्वारा RideLink प्रबोधयतु</string>
+    <string name="companion_link_desc">एतत् स्कूटरं Android सह योजयति येन दूरभाषेण पिहिते अपि प्रज्वलने सति RideLink आरभते। स्कूटरं चालयित्वा प्रथमं वियोजयतु नुदतु, ततः सूच्याम् एतत् चिनोतु।</string>
+    <string name="companion_linked">Android सह योजितम्</string>
+    <string name="companion_linked_desc">यदा एतत् स्कूटरं प्रवर्तते तदा Android RideLink आरभते।</string>
 </resources>

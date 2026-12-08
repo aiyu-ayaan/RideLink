@@ -727,4 +727,13 @@
     <string name="settings_tank_hint">جب ڈسپلے رینج نہیں بھیجتا تو رینج کا اندازہ لگانے کے لیے: بچا ہوا فیول × ٹینک × فیول لاگ سے آپ کی مائلیج۔</string>
     <string name="settings_tank_reset">ری سیٹ</string>
     <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
+    <string name="perm_oem_title">اپنے فون کو RideLink بند کرنے سے روکیں</string>
+    <string name="perm_oem_body">بیٹری آپٹیمائزیشن بند ہونے کے باوجود یہ فون بیک گراؤنڈ میں ایپس بند کر دیتا ہے۔ App info میں، Battery usage کھولیں اور Allow background activity اور Auto launch آن کریں (Xiaomi پر: Autostart اور No restrictions)۔</string>
+    <string name="settings_headlamp">فالو-می ہیڈ لیمپ</string>
+    <string name="settings_headlamp_hint">انجن بند ہونے کے بعد ہیڈ لیمپ کتنی دیر تک آن رہتا ہے۔ جب آپ کوئی منتخب کرتے ہیں تو ڈسپلے کو بھیجا جاتا ہے۔</string>
+    <string name="settings_headlamp_seconds">%1$d سی</string>
+    <string name="companion_link">Android کو RideLink جگانے دیں</string>
+    <string name="companion_link_desc">اس اسکوٹر کو Android سے لنک کرتا ہے تاکہ فون کے بند کرنے کے بعد بھی اگنیشن آن ہونے پر RideLink شروع ہو جائے۔ اسکوٹر آن کریں اور پہلے منقطع کریں پر ٹیپ کریں، پھر فہرست میں اسے منتخب کریں۔</string>
+    <string name="companion_linked">Android سے منسلک</string>
+    <string name="companion_linked_desc">جب یہ اسکوٹر آن ہوتا ہے تو Android RideLink شروع کرتا ہے۔</string>
 </resources>

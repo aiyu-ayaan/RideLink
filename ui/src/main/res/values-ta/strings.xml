@@ -727,4 +727,13 @@
     <string name="settings_tank_hint">திரை வரம்பை அனுப்பாதபோது வரம்பைக் கணிக்கப் பயன்படும்: மீதமுள்ள எரிபொருள் × டேங்க் × எரிபொருள் பதிவிலிருந்து உங்கள் மைலேஜ்.</string>
     <string name="settings_tank_reset">மீட்டமை</string>
     <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
+    <string name="perm_oem_title">உங்கள் தொலைபேசி RideLink-ஐ மூடுவதைத் தடுக்கவும்</string>
+    <string name="perm_oem_body">பேட்டரி உகப்பாக்கம் அணைக்கப்பட்டிருந்தாலும் இந்தத் தொலைபேசி பின்னணியில் செயலிகளை மூடுகிறது. App info-இல், Battery usage-ஐத் திறந்து Allow background activity மற்றும் Auto launch ஆகியவற்றை இயக்கவும் (Xiaomi-இல்: Autostart மற்றும் No restrictions).</string>
+    <string name="settings_headlamp">ஃபாலோ-மீ ஹெட்லேம்ப்</string>
+    <string name="settings_headlamp_hint">எஞ்சின் அணைக்கப்பட்ட பிறகு ஹெட்லேம்ப் எவ்வளவு நேரம் எரியும். நீங்கள் ஒன்றைத் தேர்ந்தெடுக்கும்போது திரைக்கு அனுப்பப்படும்.</string>
+    <string name="settings_headlamp_seconds">%1$d வி</string>
+    <string name="companion_link">Android RideLink-ஐ எழுப்ப அனுமதிக்கவும்</string>
+    <string name="companion_link_desc">தொலைபேசி மூடிய பிறகும் பற்றவைப்பு இயக்கப்படும்போது RideLink தொடங்குமாறு இந்த ஸ்கூட்டரை Android உடன் இணைக்கிறது. ஸ்கூட்டரை இயக்கி முதலில் துண்டி என்பதைத் தட்டவும், பின்னர் பட்டியலில் அதைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="companion_linked">Android உடன் இணைக்கப்பட்டது</string>
+    <string name="companion_linked_desc">இந்த ஸ்கூட்டர் இயக்கப்படும்போது Android RideLink-ஐத் தொடங்குகிறது.</string>
 </resources>

@@ -727,4 +727,13 @@
     <string name="settings_tank_hint">جڏهن ڊسپلي رينج نه موڪلي ته رينج جو اندازو لڳائڻ لاءِ: بچيل ٻارڻ × ٽانڪي × ٻارڻ لاگ مان توهان جي مائليج.</string>
     <string name="settings_tank_reset">ريسيٽ ڪريو</string>
     <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
+    <string name="perm_oem_title">پنهنجي فون کي RideLink بند ڪرڻ کان روڪيو</string>
+    <string name="perm_oem_body">بيٽري آپٽيمائيزيشن بند هجڻ جي باوجود هي فون بيڪگرائونڊ ۾ ايپس بند ڪري ڇڏيندو آهي. App info ۾، Battery usage کوليو ۽ Allow background activity ۽ Auto launch آن ڪريو (Xiaomi تي: Autostart ۽ No restrictions).</string>
+    <string name="settings_headlamp">فالو-مي هيڊ ليمپ</string>
+    <string name="settings_headlamp_hint">انجن بند ٿيڻ کان پوءِ هيڊ ليمپ ڪيتري دير تائين آن رهي ٿو. جڏهن توهان هڪ چونڊيو ٿا ته ڊسپلي ڏانهن موڪليو ويندو آهي.</string>
+    <string name="settings_headlamp_seconds">%1$d سي</string>
+    <string name="companion_link">Android کي RideLink جاڳائڻ ڏيو</string>
+    <string name="companion_link_desc">هن اسڪوٽر کي Android سان لنڪ ڪري ٿو ته جيئن فون پاران بند ڪرڻ کان پوءِ به اگنيشن آن ٿيڻ تي RideLink شروع ٿئي. اسڪوٽر آن ڪريو ۽ پهرين ڊسڪنيڪٽ تي ٽيپ ڪريو، پوءِ فهرست مان ان کي چونڊيو.</string>
+    <string name="companion_linked">Android سان لنڪ ٿيل</string>
+    <string name="companion_linked_desc">جڏهن هي اسڪوٽر آن ٿيندو آهي ته Android RideLink شروع ڪندو آهي.</string>
 </resources>

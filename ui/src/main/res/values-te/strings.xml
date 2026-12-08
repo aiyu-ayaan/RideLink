@@ -727,4 +727,13 @@
     <string name="settings_tank_hint">డిస్‌ప్లే రేంజ్ పంపనప్పుడు రేంజ్‌ను అంచనా వేయడానికి: మిగిలిన ఇంధనం × ట్యాంక్ × ఇంధన లాగ్ నుండి మీ మైలేజ్.</string>
     <string name="settings_tank_reset">రీసెట్</string>
     <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
+    <string name="perm_oem_title">మీ ఫోన్ RideLink ను మూసివేయకుండా ఆపండి</string>
+    <string name="perm_oem_body">బ్యాటరీ ఆప్టిమైజేషన్ ఆఫ్‌లో ఉన్నప్పటికీ ఈ ఫోన్ బ్యాక్‌గ్రౌండ్‌లో యాప్‌లను మూసివేస్తుంది. App info లో, Battery usage తెరిచి Allow background activity మరియు Auto launch ఆన్ చేయండి (Xiaomi లో: Autostart మరియు No restrictions).</string>
+    <string name="settings_headlamp">ఫాలో-మీ హెడ్‌ల్యాంప్</string>
+    <string name="settings_headlamp_hint">ఇంజిన్ ఆఫ్ చేసిన తర్వాత హెడ్‌ల్యాంప్ ఎంతసేపు ఆన్‌లో ఉంటుంది. మీరు ఒకదాన్ని ఎంచుకున్నప్పుడు డిస్‌ప్లేకు పంపబడుతుంది.</string>
+    <string name="settings_headlamp_seconds">%1$d సె</string>
+    <string name="companion_link">Android RideLink ను మేల్కొలపనివ్వండి</string>
+    <string name="companion_link_desc">ఫోన్ మూసివేసిన తర్వాత కూడా ఇగ్నిషన్ ఆన్ అయినప్పుడు RideLink ప్రారంభమయ్యేలా ఈ స్కూటర్‌ను Android కు లింక్ చేస్తుంది. స్కూటర్‌ను ఆన్ చేసి ముందుగా డిస్‌కనెక్ట్ పై ట్యాప్ చేయండి, ఆపై జాబితాలో దాన్ని ఎంచుకోండి.</string>
+    <string name="companion_linked">Android తో లింక్ చేయబడింది</string>
+    <string name="companion_linked_desc">ఈ స్కూటర్ ఆన్ అయినప్పుడు Android RideLink ను ప్రారంభిస్తుంది.</string>
 </resources>

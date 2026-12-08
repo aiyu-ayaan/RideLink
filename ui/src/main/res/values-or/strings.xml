@@ -695,4 +695,13 @@
     <string name="settings_tank_hint">ଡିସପ୍ଲେ ରେଞ୍ଜ ନ ପଠାଇଲେ ରେଞ୍ଜ ଆକଳନ ପାଇଁ ବ୍ୟବହୃତ: ବାକି ଇନ୍ଧନ × ଟାଙ୍କି × ଇନ୍ଧନ ଲଗ୍‌ରୁ ଆପଣଙ୍କ ମାଇଲେଜ୍।</string>
     <string name="settings_tank_reset">ରିସେଟ୍</string>
     <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
+    <string name="perm_oem_title">ଆପଣଙ୍କ ଫୋନ୍‌କୁ RideLink ବନ୍ଦ କରିବାରୁ ରୋକନ୍ତୁ</string>
+    <string name="perm_oem_body">ବ୍ୟାଟେରୀ ଅପ୍ଟିମାଇଜେସନ୍ ବନ୍ଦ ଥିଲେ ମଧ୍ୟ ଏହି ଫୋନ୍ ପୃଷ୍ଠଭୂମିରେ ଆପ୍‌ଗୁଡ଼ିକୁ ବନ୍ଦ କରିଦିଏ। App info ରେ, Battery usage ଖୋଲନ୍ତୁ ଏବଂ Allow background activity ଓ Auto launch ଅନ୍ କରନ୍ତୁ (Xiaomi ରେ: Autostart ଏବଂ No restrictions)।</string>
+    <string name="settings_headlamp">ଫଲୋ-ମି ହେଡ୍‌ଲ୍ୟାମ୍ପ</string>
+    <string name="settings_headlamp_hint">ଇଞ୍ଜିନ୍ ବନ୍ଦ କରିବା ପରେ ହେଡ୍‌ଲ୍ୟାମ୍ପ କେତେ ସମୟ ପର୍ଯ୍ୟନ୍ତ ଅନ୍ ରହିବ। ଆପଣ ଗୋଟିଏ ବାଛିଲେ ଡିସପ୍ଲେକୁ ପଠାଯାଏ।</string>
+    <string name="settings_headlamp_seconds">%1$d ସେ</string>
+    <string name="companion_link">Android କୁ RideLink ଉଠାଇବାକୁ ଦିଅନ୍ତୁ</string>
+    <string name="companion_link_desc">ଏହି ସ୍କୁଟରକୁ Android ସହିତ ଲିଙ୍କ୍ କରେ ଯାହାଫଳରେ ଫୋନ୍ ଏହାକୁ ବନ୍ଦ କରିବା ପରେ ମଧ୍ୟ ଇଗ୍ନିସନ୍ ଅନ୍ ହେଲେ RideLink ଆରମ୍ଭ ହୁଏ। ସ୍କୁଟର ଅନ୍ କରନ୍ତୁ ଏବଂ ପ୍ରଥମେ ବିଚ୍ଛିନ୍ନ କରନ୍ତୁ ଟ୍ୟାପ୍ କରନ୍ତୁ, ତା\'ପରେ ତାଲିକାରୁ ଏହାକୁ ବାଛନ୍ତୁ।</string>
+    <string name="companion_linked">Android ସହିତ ଲିଙ୍କ୍ ହୋଇଛି</string>
+    <string name="companion_linked_desc">ଏହି ସ୍କୁଟର ଅନ୍ ହେଲେ Android RideLink ଆରମ୍ଭ କରେ।</string>
 </resources>

@@ -727,4 +727,13 @@
     <string name="settings_tank_hint">ییلہِ ڈِسپلے رینج چھُنہٕ سوزان، رینجُک اَندازٕ لاگنہٕ خٲطرٕ: بچومُت تیٖل × ٹینکھ × تیٖل لاگ پؠٹھٕ تُہٕنٛز مائلیج۔</string>
     <string name="settings_tank_reset">ری سیٹ کٔرِو</string>
     <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
+    <string name="perm_oem_title">پنٕنِس فونَس RideLink بند کرنہٕ نِش رُکٲوِو</string>
+    <string name="perm_oem_body">بیٹری آپٹِمایزیشن بند آسنہٕ باوجوٗد تہِ چھُ یِہ فون بیک گراوٗنڈَس منٛز ایپہٕ بند کران۔ App info منٛز Battery usage کھولِو تہٕ Allow background activity تہٕ Auto launch آن کٔرِو (Xiaomi پؠٹھ: Autostart تہٕ No restrictions)۔</string>
+    <string name="settings_headlamp">فالو-می ہیڈ لیمپ</string>
+    <string name="settings_headlamp_hint">اِنجن بند کرنہٕ پتہٕ ہیڈ لیمپ کۄتاہ وَقٕت آن روزان چھُ۔ ییلہِ تُہؠ اکھ ژارِو تیلہِ چھُ ڈِسپلیہِ سوزنہٕ یِوان۔</string>
+    <string name="settings_headlamp_seconds">%1$d سیکنڈ</string>
+    <string name="companion_link">Android اَس RideLink جگاونُک اِجازت دِیِو</string>
+    <string name="companion_link_desc">یِہ سکوٗٹر چھُ Android سۭتؠ لِنک کران تاکہ فونہٕ طرفہٕ بند کرنہٕ پتہٕ تہِ اِگنِشن آن گژھنَس پؠٹھ RideLink شُروٗع گژھِ۔ گۄڈٕ سکوٗٹر آن کٔرِو تہٕ ڈِسکنیکٹ پؠٹھ ٹیپ کٔرِو، پتہٕ فہرستَس منٛز یِہ ژارِو۔</string>
+    <string name="companion_linked">Android سۭتؠ لِنک شُدٕ</string>
+    <string name="companion_linked_desc">ییلہِ یِہ سکوٗٹر آن گژھان چھُ تیلہِ چھُ Android RideLink شُروٗع کران۔</string>
 </resources>

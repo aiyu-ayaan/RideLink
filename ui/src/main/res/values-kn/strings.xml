@@ -727,4 +727,13 @@
     <string name="settings_tank_hint">ಡಿಸ್‌ಪ್ಲೇ ರೇಂಜ್ ಕಳುಹಿಸದಿದ್ದಾಗ ರೇಂಜ್ ಅಂದಾಜಿಸಲು ಬಳಸಲಾಗುತ್ತದೆ: ಉಳಿದ ಇಂಧನ × ಟ್ಯಾಂಕ್ × ಇಂಧನ ಲಾಗ್‌ನಿಂದ ನಿಮ್ಮ ಮೈಲೇಜ್.</string>
     <string name="settings_tank_reset">ಮರುಹೊಂದಿಸಿ</string>
     <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
+    <string name="perm_oem_title">ನಿಮ್ಮ ಫೋನ್ RideLink ಅನ್ನು ಮುಚ್ಚುವುದನ್ನು ತಡೆಯಿರಿ</string>
+    <string name="perm_oem_body">ಬ್ಯಾಟರಿ ಆಪ್ಟಿಮೈಸೇಶನ್ ಆಫ್ ಆಗಿದ್ದರೂ ಸಹ ಈ ಫೋನ್ ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಆ್ಯಪ್‌ಗಳನ್ನು ಮುಚ್ಚುತ್ತದೆ. App info ನಲ್ಲಿ Battery usage ತೆರೆಯಿರಿ ಮತ್ತು Allow background activity ಹಾಗೂ Auto launch ಆನ್ ಮಾಡಿ (Xiaomi ಯಲ್ಲಿ: Autostart ಮತ್ತು No restrictions).</string>
+    <string name="settings_headlamp">ಫಾಲೋ-ಮಿ ಹೆಡ್‌ಲ್ಯಾಂಪ್</string>
+    <string name="settings_headlamp_hint">ಎಂಜಿನ್ ಆಫ್ ಮಾಡಿದ ನಂತರ ಹೆಡ್‌ಲ್ಯಾಂಪ್ ಎಷ್ಟು ಸಮಯ ಆನ್ ಆಗಿರುತ್ತದೆ. ನೀವು ಒಂದನ್ನು ಆರಿಸಿದಾಗ ಡಿಸ್‌ಪ್ಲೇಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.</string>
+    <string name="settings_headlamp_seconds">%1$d ಸೆ</string>
+    <string name="companion_link">Android ಗೆ RideLink ಎಚ್ಚರಿಸಲು ಅನುಮತಿಸಿ</string>
+    <string name="companion_link_desc">ಈ ಸ್ಕೂಟರ್ ಅನ್ನು Android ಗೆ ಲಿಂಕ್ ಮಾಡುತ್ತದೆ, ಇದರಿಂದ ಫೋನ್ ಮುಚ್ಚಿದ ನಂತರವೂ ಇಗ್ನಿಷನ್ ಆನ್ ಆದಾಗ RideLink ಪ್ರಾರಂಭವಾಗುತ್ತದೆ. ಮೊದಲು ಸ್ಕೂಟರ್ ಆನ್ ಮಾಡಿ ಮತ್ತು ಸಂಪರ್ಕ ಕಡಿತಗೊಳಿಸಿ ಟ್ಯಾಪ್ ಮಾಡಿ, ನಂತರ ಪಟ್ಟಿಯಲ್ಲಿ ಅದನ್ನು ಆರಿಸಿ.</string>
+    <string name="companion_linked">Android ನೊಂದಿಗೆ ಲಿಂಕ್ ಆಗಿದೆ</string>
+    <string name="companion_linked_desc">ಈ ಸ್ಕೂಟರ್ ಆನ್ ಆದಾಗ Android RideLink ಅನ್ನು ಪ್ರಾರಂಭಿಸುತ್ತದೆ.</string>
 </resources>

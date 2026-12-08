@@ -727,4 +727,13 @@
     <string name="settings_tank_hint">ഡിസ്പ്ലേ റേഞ്ച് അയയ്ക്കാത്തപ്പോൾ റേഞ്ച് കണക്കാക്കാൻ: ബാക്കിയുള്ള ഇന്ധനം × ടാങ്ക് × ഇന്ധന ലോഗിൽ നിന്നുള്ള നിങ്ങളുടെ മൈലേജ്.</string>
     <string name="settings_tank_reset">റീസെറ്റ് ചെയ്യുക</string>
     <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
+    <string name="perm_oem_title">നിങ്ങളുടെ ഫോൺ RideLink അടയ്ക്കുന്നത് തടയുക</string>
+    <string name="perm_oem_body">ബാറ്ററി ഒപ്റ്റിമൈസേഷൻ ഓഫ് ആണെങ്കിൽ പോലും ഈ ഫോൺ പശ്ചാത്തലത്തിൽ ആപ്പുകൾ അടയ്ക്കുന്നു. App info-യിൽ Battery usage തുറന്ന് Allow background activity, Auto launch എന്നിവ ഓൺ ആക്കുക (Xiaomi-യിൽ: Autostart, No restrictions എന്നിവ).</string>
+    <string name="settings_headlamp">ഫോളോ-മി ഹെഡ്‌ലാംപ്</string>
+    <string name="settings_headlamp_hint">എഞ്ചിൻ ഓഫ് ചെയ്ത ശേഷം ഹെഡ്‌ലാംപ് എത്ര നേരം ഓൺ ആയിരിക്കും. നിങ്ങൾ ഒരെണ്ണം തിരഞ്ഞെടുക്കുമ്പോൾ ഡിസ്പ്ലേയിലേക്ക് അയയ്ക്കും.</string>
+    <string name="settings_headlamp_seconds">%1$d സെ</string>
+    <string name="companion_link">RideLink ഉണർത്താൻ Android-നെ അനുവദിക്കുക</string>
+    <string name="companion_link_desc">ഫോൺ അടച്ചതിനു ശേഷവും ഇഗ്നിഷൻ ഓൺ ആകുമ്പോൾ RideLink ആരംഭിക്കുന്നതിനായി ഈ സ്കൂട്ടറിനെ Android-ലേക്ക് ലിങ്ക് ചെയ്യുന്നു. ആദ്യം സ്കൂട്ടർ ഓൺ ആക്കി വിച്ഛേദിക്കുക ടാപ്പ് ചെയ്യുക, തുടർന്ന് ലിസ്റ്റിൽ നിന്ന് അത് തിരഞ്ഞെടുക്കുക.</string>
+    <string name="companion_linked">Android-മായി ലിങ്ക് ചെയ്തു</string>
+    <string name="companion_linked_desc">ഈ സ്കൂട്ടർ ഓൺ ആകുമ്പോൾ Android RideLink ആരംഭിക്കുന്നു.</string>
 </resources>

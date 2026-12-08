@@ -727,4 +727,13 @@
     <string name="settings_tank_hint">दिसप्लेआ रेन्ज दैथाय होनो रेन्जखौ अनजिमा खालामनो बाहायो: थानाय थाव × टैंक × थाव लगनिफ्राय नोंथांनि माइलेज.</string>
     <string name="settings_tank_reset">रिसेट खालाम</string>
     <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
+    <string name="perm_oem_title">नोंथांनि फनआ RideLink खौ बन्द\' खालामनायखौ होबथा</string>
+    <string name="perm_oem_body">बेटारि अपतिमाइजेसन बन्द\' थाब्लाबो बे फनआ बेकग्राउन्दाव एपफोरखौ बन्द\' खालामो. App info आव Battery usage खौ खेव आरो Allow background activity आरो Auto launch खौ अन खालाम (Xiaomi आव: Autostart आरो No restrictions).</string>
+    <string name="settings_headlamp">फल\'-मि हेदलेम्प</string>
+    <string name="settings_headlamp_hint">इनजिन बन्द\' खालामनायनि उनाव हेदलेम्पआ बेसेबां सम अन थायो. नोंथाङा मोनसे सायख\'ब्ला दिसप्लेआव दैथायहरो.</string>
+    <string name="settings_headlamp_seconds">%1$d s</string>
+    <string name="companion_link">Android खौ RideLink फोजांहोनो हो</string>
+    <string name="companion_link_desc">बे स्कुटारखौ Android जों लिंक खालामो जाहाते फनआ बन्द\' खालामनायनि उनावबो इग्निसन अन जानायाव RideLink आ जागायजेनो. स्कुटारखौ अन खालाम आरो गिबियाव दान आव थु, बेनि उनाव फारिलाइनिफ्राय बेखौ सायख\'.</string>
+    <string name="companion_linked">Android जों लिंक खालामबाय</string>
+    <string name="companion_linked_desc">बे स्कुटारखौ अन खालामब्ला Android आ RideLink खौ जागायजेनो.</string>
 </resources>

@@ -729,4 +729,13 @@
     <string name="settings_tank_hint">डिस्प्ले रेंज पाठवत नसेल तेव्हा रेंजचा अंदाज लावण्यासाठी: उरलेले इंधन × टाकी × इंधन लॉगमधील तुमचे मायलेज.</string>
     <string name="settings_tank_reset">रीसेट करा</string>
     <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
+    <string name="perm_oem_title">तुमचा फोन RideLink बंद करणे थांबवा</string>
+    <string name="perm_oem_body">बॅटरी ऑप्टिमायझेशन बंद असतानाही हा फोन पार्श्वभूमीतील ॲप्स बंद करतो. App info मध्ये Battery usage उघडा आणि Allow background activity व Auto launch चालू करा (Xiaomi वर: Autostart आणि No restrictions).</string>
+    <string name="settings_headlamp">फॉलो-मी हेडलॅम्प</string>
+    <string name="settings_headlamp_hint">इंजिन बंद केल्यानंतर हेडलॅम्प किती वेळ चालू राहतो. तुम्ही निवडल्यावर डिस्प्लेला पाठवले जाते.</string>
+    <string name="settings_headlamp_seconds">%1$d से</string>
+    <string name="companion_link">Android ला RideLink जागे करू द्या</string>
+    <string name="companion_link_desc">हा स्कूटर Android शी लिंक करतो जेणेकरून फोनने बंद केल्यानंतरही इग्निशन चालू होताच RideLink सुरू होईल. आधी स्कूटर चालू करा आणि डिस्कनेक्टवर टॅप करा, मग सूचीमधून तो निवडा.</string>
+    <string name="companion_linked">Android शी लिंक केलेले</string>
+    <string name="companion_linked_desc">हा स्कूटर चालू होतो तेव्हा Android RideLink सुरू करतो.</string>
 </resources>

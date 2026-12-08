@@ -727,4 +727,13 @@
     <string name="settings_tank_hint">ਜਦੋਂ ਡਿਸਪਲੇ ਰੇਂਜ ਨਹੀਂ ਭੇਜਦਾ ਤਾਂ ਰੇਂਜ ਦਾ ਅੰਦਾਜ਼ਾ ਲਾਉਣ ਲਈ: ਬਚਿਆ ਬਾਲਣ × ਟੈਂਕੀ × ਬਾਲਣ ਲੌਗ ਤੋਂ ਤੁਹਾਡੀ ਮਾਈਲੇਜ।</string>
     <string name="settings_tank_reset">ਰੀਸੈੱਟ</string>
     <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
+    <string name="perm_oem_title">ਆਪਣੇ ਫ਼ੋਨ ਨੂੰ RideLink ਬੰਦ ਕਰਨ ਤੋਂ ਰੋਕੋ</string>
+    <string name="perm_oem_body">ਬੈਟਰੀ ਓਪਟੀਮਾਈਜ਼ੇਸ਼ਨ ਬੰਦ ਹੋਣ ਤੇ ਵੀ ਇਹ ਫ਼ੋਨ ਬੈਕਗ੍ਰਾਊਂਡ ਵਿੱਚ ਐਪਾਂ ਬੰਦ ਕਰ ਦਿੰਦਾ ਹੈ। App info ਵਿੱਚ, Battery usage ਖੋਲ੍ਹੋ ਅਤੇ Allow background activity ਅਤੇ Auto launch ਚਾਲੂ ਕਰੋ (Xiaomi ਤੇ: Autostart ਅਤੇ No restrictions)।</string>
+    <string name="settings_headlamp">ਫਾਲੋ-ਮੀ ਹੈੱਡਲੈਂਪ</string>
+    <string name="settings_headlamp_hint">ਇੰਜਣ ਬੰਦ ਕਰਨ ਤੋਂ ਬਾਅਦ ਹੈੱਡਲੈਂਪ ਕਿੰਨੀ ਦੇਰ ਚਾਲੂ ਰਹਿੰਦਾ ਹੈ। ਜਦੋਂ ਤੁਸੀਂ ਕੋਈ ਚੁਣਦੇ ਹੋ ਤਾਂ ਡਿਸਪਲੇ ਨੂੰ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ।</string>
+    <string name="settings_headlamp_seconds">%1$d ਸੈ</string>
+    <string name="companion_link">Android ਨੂੰ RideLink ਜਗਾਉਣ ਦਿਓ</string>
+    <string name="companion_link_desc">ਇਸ ਸਕੂਟਰ ਨੂੰ Android ਨਾਲ ਲਿੰਕ ਕਰਦਾ ਹੈ ਤਾਂ ਜੋ ਫ਼ੋਨ ਵੱਲੋਂ ਬੰਦ ਕੀਤੇ ਜਾਣ ਤੋਂ ਬਾਅਦ ਵੀ ਇਗਨੀਸ਼ਨ ਚਾਲੂ ਹੋਣ ਤੇ RideLink ਸ਼ੁਰੂ ਹੋ ਜਾਵੇ। ਸਕੂਟਰ ਚਾਲੂ ਕਰੋ ਅਤੇ ਪਹਿਲਾਂ ਡਿਸਕਨੈਕਟ ਤੇ ਟੈਪ ਕਰੋ, ਫਿਰ ਸੂਚੀ ਵਿੱਚੋਂ ਇਸ ਨੂੰ ਚੁਣੋ।</string>
+    <string name="companion_linked">Android ਨਾਲ ਲਿੰਕ ਹੈ</string>
+    <string name="companion_linked_desc">ਜਦੋਂ ਇਹ ਸਕੂਟਰ ਚਾਲੂ ਹੁੰਦਾ ਹੈ ਤਾਂ Android RideLink ਸ਼ੁਰੂ ਕਰਦਾ ਹੈ।</string>
 </resources>

@@ -695,4 +695,13 @@
     <string name="settings_tank_hint">ডিসপ্লে রেঞ্জ না পাঠালে রেঞ্জ অনুমান করতে ব্যবহৃত হয়: বাকি জ্বালানি × ট্যাংক × জ্বালানি লগ থেকে আপনার মাইলেজ।</string>
     <string name="settings_tank_reset">রিসেট</string>
     <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
+    <string name="perm_oem_title">আপনার ফোনে RideLink বন্ধ হওয়া আটকান</string>
+    <string name="perm_oem_body">ব্যাটারি অপ্টিমাইজেশন বন্ধ থাকলেও এই ফোনটি ব্যাকগ্রাউন্ডে অ্যাপ বন্ধ করে দেয়। App info-তে Battery usage খুলুন এবং Allow background activity ও Auto launch চালু করুন (Xiaomi-তে: Autostart এবং No restrictions)।</string>
+    <string name="settings_headlamp">ফলো-মি হেডল্যাম্প</string>
+    <string name="settings_headlamp_hint">ইঞ্জিন বন্ধ করার পর হেডল্যাম্প কতক্ষণ চালু থাকবে। আপনি একটি বেছে নিলে ডিসপ্লেতে পাঠানো হয়।</string>
+    <string name="settings_headlamp_seconds">%1$d সে</string>
+    <string name="companion_link">Android-কে RideLink জাগাতে দিন</string>
+    <string name="companion_link_desc">এই স্কুটারটিকে Android-এর সাথে লিঙ্ক করে যাতে ফোন বন্ধ করে দিলেও ইগনিশন অন হলেই RideLink শুরু হয়। প্রথমে স্কুটারটি চালু করে বিচ্ছিন্ন করুন-এ ট্যাপ করুন, তারপর তালিকা থেকে এটি বেছে নিন।</string>
+    <string name="companion_linked">Android-এর সাথে লিঙ্ক করা হয়েছে</string>
+    <string name="companion_linked_desc">এই স্কুটারটি চালু হলে Android RideLink শুরু করে।</string>
 </resources>

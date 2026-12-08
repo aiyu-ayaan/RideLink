@@ -729,4 +729,13 @@
     <string name="settings_tank_hint">डिस्प्लेले दायरा नपठाउँदा दायरा अनुमान गर्न प्रयोग हुन्छ: बाँकी इन्धन × ट्यांकी × इन्धन लगबाट तपाईंको माइलेज।</string>
     <string name="settings_tank_reset">रिसेट गर्नुहोस्</string>
     <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
+    <string name="perm_oem_title">आफ्नो फोनलाई RideLink बन्द गर्नबाट रोक्नुहोस्</string>
+    <string name="perm_oem_body">ब्याट्री अप्टिमाइजेसन बन्द हुँदा पनि यो फोनले पृष्ठभूमिमा एपहरू बन्द गर्छ। App info मा Battery usage खोल्नुहोस् र Allow background activity तथा Auto launch अन गर्नुहोस् (Xiaomi मा: Autostart र No restrictions)।</string>
+    <string name="settings_headlamp">फलो-मी हेडल्याम्प</string>
+    <string name="settings_headlamp_hint">इन्जिन बन्द गरेपछि हेडल्याम्प कति समय अन रहन्छ। तपाईंले छान्नुभएपछि डिस्प्लेमा पठाइन्छ।</string>
+    <string name="settings_headlamp_seconds">%1$d से</string>
+    <string name="companion_link">Android लाई RideLink जगाउन दिनुहोस्</string>
+    <string name="companion_link_desc">फोनले बन्द गरेपछि पनि इग्निसन अन हुँदा RideLink सुरु होस् भनेर यो स्कुटरलाई Android सँग लिङ्क गर्छ। पहिले स्कुटर अन गर्नुहोस् र विच्छेद गर्नुहोस् मा ट्याप गर्नुहोस्, त्यसपछि सूचीबाट छान्नुहोस्।</string>
+    <string name="companion_linked">Android सँग लिङ्क गरिएको</string>
+    <string name="companion_linked_desc">यो स्कुटर अन हुँदा Android ले RideLink सुरु गर्छ।</string>
 </resources>

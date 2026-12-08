@@ -695,4 +695,13 @@
     <string name="settings_tank_hint">जखन डिस्प्ले रेंज नहि पठबैत अछि तखन रेंजक अनुमान लेल: बाँचल ईंधन × टंकी × ईंधन लॉग सँ अहाँक माइलेज।</string>
     <string name="settings_tank_reset">रीसेट करू</string>
     <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
+    <string name="perm_oem_title">अपन फोन केँ RideLink बंद करबा सँ रोकू</string>
+    <string name="perm_oem_body">बैटरी ऑप्टिमाइजेशन बंद रहला पर सेहो ई फोन बैकग्राउंड मे ऐप बंद कए दैत अछि। App info मे Battery usage खोलू आ Allow background activity आ Auto launch चालू करू (Xiaomi पर: Autostart आ No restrictions)।</string>
+    <string name="settings_headlamp">फॉलो-मी हेडलैम्प</string>
+    <string name="settings_headlamp_hint">इंजन बंद केलाक बाद हेडलैम्प कतेक देर तक चालू रहैत अछि। अहाँ एकटा चुनबा पर डिस्प्ले केँ पठाओल जाइत अछि।</string>
+    <string name="settings_headlamp_seconds">%1$d से</string>
+    <string name="companion_link">Android केँ RideLink जगाबए दिअ</string>
+    <string name="companion_link_desc">एहि स्कूटर केँ Android सँ लिंक करैत अछि जाहि सँ फोन द्वारा बंद केलाक बादो इग्निशन ऑन होइते RideLink शुरू भ जाए। पहिने स्कूटर चालू करू आ डिस्कनेक्ट करू पर टैप करू, फेर सूची मे एकरा चुनू।</string>
+    <string name="companion_linked">Android सँ लिंक कएल गेल</string>
+    <string name="companion_linked_desc">जखन ई स्कूटर चालू होइत अछि तँ Android RideLink केँ शुरू करैत अछि।</string>
 </resources>

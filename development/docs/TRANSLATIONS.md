@@ -19,6 +19,4 @@ every other language until a translation lands. Each key below still needs all 2
 
 ## Keys
 
-- `perm_oem_title`, `perm_oem_body` (OEM app-killer card, #94)
-- `settings_headlamp`, `settings_headlamp_hint`, `settings_headlamp_seconds` (follow-me headlamp, #58)
-- `companion_link`, `companion_link_desc`, `companion_linked`, `companion_linked_desc` (companion link, #94)
+_None pending._

@@ -727,4 +727,13 @@
     <string name="settings_tank_hint">ᱰᱤᱥᱯᱞᱮ ᱨᱮᱱᱡᱽ ᱵᱟᱝ ᱠᱩᱞᱤᱡ ᱠᱷᱟᱱ ᱨᱮᱱᱡᱽ ᱟᱱᱫᱟᱡᱽ ᱞᱟᱹᱜᱤᱫ: ᱵᱟᱧᱪᱟᱣ ᱥᱩᱱᱩᱢ × ᱴᱮᱝᱠ × ᱥᱩᱱᱩᱢ ᱞᱚᱜ ᱠᱷᱚᱱ ᱟᱢᱟᱜ ᱢᱟᱭᱤᱞᱮᱡᱽ.</string>
     <string name="settings_tank_reset">ᱨᱤᱥᱮᱴ ᱢᱮ</string>
     <string name="model_apache_u507">Apache RTR 160 4V TFT (U507)</string>
+    <string name="perm_oem_title">ᱟᱢᱟᱜ ᱯᱷᱚᱱ RideLink ᱵᱚᱱᱫᱚᱭ ᱠᱷᱚᱱ ᱟᱴᱠᱟᱣ ᱢᱮ</string>
+    <string name="perm_oem_body">ᱵᱮᱴᱨᱤ ᱚᱯᱴᱤᱢᱟᱭᱡᱮᱥᱚᱱ ᱵᱚᱱᱫᱚ ᱛᱟᱦᱮᱸᱱ ᱨᱮᱦᱚᱸ ᱱᱚᱣᱟ ᱯᱷᱚᱱ ᱫᱚ ᱵᱮᱠᱜᱽᱨᱟᱣᱩᱱᱰ ᱨᱮ ᱮᱯ ᱠᱚ ᱵᱚᱱᱫᱚᱭᱟ. App info ᱨᱮ Battery usage ᱡᱷᱤᱡᱽ ᱢᱮ ᱟᱨ Allow background activity ᱟᱨ Auto launch ᱚᱱ ᱢᱮ (Xiaomi ᱨᱮ: Autostart ᱟᱨ No restrictions).</string>
+    <string name="settings_headlamp">ᱯᱷᱚᱞᱚ-ᱢᱤ ᱦᱮᱰᱞᱮᱢᱯ</string>
+    <string name="settings_headlamp_hint">ᱤᱱᱡᱤᱱ ᱵᱚᱱᱫᱚ ᱛᱟᱭᱚᱢ ᱦᱮᱰᱞᱮᱢᱯ ᱛᱤᱱᱟᱹᱜ ᱜᱷᱟᱹᱲᱤᱡ ᱚᱱ ᱛᱟᱦᱮᱸᱱᱟ. ᱟᱢ ᱢᱤᱫᱴᱟᱹᱝ ᱵᱟᱪᱷᱟᱣ ᱞᱮᱠᱷᱟᱱ ᱰᱤᱥᱯᱞᱮ ᱛᱮ ᱠᱩᱞᱚᱜᱼᱟ.</string>
+    <string name="settings_headlamp_seconds">%1$d s</string>
+    <string name="companion_link">Android ᱫᱚ RideLink ᱡᱟᱜᱟᱣ ᱦᱚᱪᱚᱭ ᱢᱮ</string>
+    <string name="companion_link_desc">ᱱᱚᱣᱟ ᱥᱠᱩᱴᱟᱨ ᱫᱚ Android ᱥᱟᱶ ᱞᱤᱝᱠᱟ ᱡᱟᱦᱟᱸ ᱛᱮ ᱯᱷᱚᱱ ᱵᱚᱱᱫᱚ ᱠᱟᱛᱮ ᱦᱚᱸ ᱤᱜᱽᱱᱤᱥᱚᱱ ᱚᱱ ᱞᱮᱱᱠᱷᱟᱱ RideLink ᱮᱛᱚᱦᱚᱵᱚᱜᱼᱟ. ᱯᱩᱭᱞᱩ ᱥᱠᱩᱴᱟᱨ ᱚᱱ ᱢᱮ ᱟᱨ ᱵᱷᱮᱜᱟᱨ ᱢᱮ ᱨᱮ ᱴᱮᱯ ᱢᱮ, ᱛᱟᱨᱯᱚᱨᱮ ᱛᱟᱹᱞᱠᱟᱹ ᱨᱮ ᱱᱚᱣᱟ ᱵᱟᱪᱷᱟᱣ ᱢᱮ.</string>
+    <string name="companion_linked">Android ᱥᱟᱶ ᱞᱤᱝᱠ ᱟᱠᱟᱱᱟ</string>
+    <string name="companion_linked_desc">ᱱᱚᱣᱟ ᱥᱠᱩᱴᱟᱨ ᱚᱱ ᱞᱮᱱᱠᱷᱟᱱ Android ᱫᱚ RideLink ᱮᱛᱚᱦᱚᱵᱟ.</string>
 </resources>
