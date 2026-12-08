@@ -105,15 +105,20 @@ display fixed. More detail per vehicle: [vehicle support](docs/VEHICLE_SUPPORT.m
 
 ## Screenshots
 
-| Ride (Demo Mode) | Ride (Dark Theme) | Analytics | Fuel & Service | Garage & Model |
+| Ride (Demo Mode) | Ride (Dark Theme) | Analytics | Ride History | Ride Detail |
 |:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/ride-light.png" width="180" alt="Ride Screen with Live Demo Ride" /> | <img src="docs/screenshots/ride-dark.png" width="180" alt="Ride Screen Dark Theme" /> | <img src="docs/screenshots/analytics.png" width="180" alt="Analytics and Ride History" /> | <img src="docs/screenshots/care.png" width="180" alt="Fuel and Service Care Screen" /> | <img src="docs/screenshots/garage.png" width="180" alt="Scooter Garage and Protocol Picker" /> |
-| Active navigation turn, speed & live telemetry | Material 3 dark theme with scooter chips | Period stats, distance chart & ride records | Full-to-full mileage, ₹/km & fuel log | Multi-scooter garage & cluster model picker |
+| <img src="docs/screenshots/ride-light.png" width="180" alt="Ride Screen with Full Instrument Cluster and Live Demo Ride" /> | <img src="docs/screenshots/ride-dark.png" width="180" alt="Ride Screen Dark Theme with Full Instrument Cluster" /> | <img src="docs/screenshots/analytics.png" width="180" alt="Analytics with 30-day Chart and Fuel Summary" /> | <img src="docs/screenshots/history.png" width="180" alt="Searchable Ride History with Period Filters" /> | <img src="docs/screenshots/ride-detail.png" width="180" alt="Ride Detail Telemetry Breakdown" /> |
+| Full instrument cluster face, turn-by-turn & live telemetry | Material 3 dark theme with cluster face & scooter chips | 30-day distance chart, ride stats & fuel summary | Searchable ride log with period filters & bookmarks | Per-ride distance source, RPM, fuel drop & speed stats |
 
-| Welcome & Sign-in | Cloud Backup | Settings | 23 Languages | Developer Console |
-|:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/welcome.png" width="180" alt="Welcome and Optional Google Sign-in" /> | <img src="docs/screenshots/backup.png" width="180" alt="Cloud Backup Screen" /> | <img src="docs/screenshots/settings.png" width="180" alt="Settings Screen" /> | <img src="docs/screenshots/languages.png" width="180" alt="Language Picker (23 Languages)" /> | <img src="docs/screenshots/console.png" width="180" alt="Developer Console" /> |
-| Optional Google sign-in or skip for local-only | Firestore backup for rides, care & scooters | Modular settings sections & account status | English + 22 Scheduled Indian Languages | Live BLE frame log & diagnostic test injection |
+| Fuel Log & Insights | Fuel & Service | Garage & Model | Welcome & Sign-in |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/fuel.png" width="180" alt="Fuel Log and Period Insights" /> | <img src="docs/screenshots/care.png" width="180" alt="Fuel and Service Care Screen" /> | <img src="docs/screenshots/garage.png" width="180" alt="Scooter Garage and Protocol Picker" /> | <img src="docs/screenshots/welcome.png" width="180" alt="Welcome and Optional Google Sign-in" /> |
+| Full-to-full mileage, ₹/km cost & period fuel insights | Recent fuel stops & service interval trackers | Multi-scooter garage & cluster model picker | Optional Google sign-in or skip for local-only |
+
+| Cloud Backup | Settings | 23 Languages | Developer Console |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/backup.png" width="180" alt="Cloud Backup Screen" /> | <img src="docs/screenshots/settings.png" width="180" alt="Settings Screen" /> | <img src="docs/screenshots/languages.png" width="180" alt="Language Picker (23 Languages)" /> | <img src="docs/screenshots/console.png" width="180" alt="Developer Console" /> |
+| Firestore backup for rides, care & scooters | Modular settings sections & account status | English + 22 Scheduled Indian Languages | Live BLE frame log & diagnostic test injection |
 
 ## How it works
 

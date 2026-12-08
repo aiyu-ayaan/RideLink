@@ -55,6 +55,9 @@
       "https://aiyu-ayaan.github.io/RideLink/screenshots/ride-light.png",
       "https://aiyu-ayaan.github.io/RideLink/screenshots/analytics.png",
       "https://aiyu-ayaan.github.io/RideLink/screenshots/care.png",
+      "https://aiyu-ayaan.github.io/RideLink/screenshots/fuel.png",
+      "https://aiyu-ayaan.github.io/RideLink/screenshots/history.png",
+      "https://aiyu-ayaan.github.io/RideLink/screenshots/ride-detail.png",
       "https://aiyu-ayaan.github.io/RideLink/screenshots/garage.png",
       "https://aiyu-ayaan.github.io/RideLink/screenshots/welcome.png",
       "https://aiyu-ayaan.github.io/RideLink/screenshots/backup.png",
@@ -176,7 +179,7 @@
               <span>v1.2.2</span>
             </div>
             <div class="hero-phone-frame">
-              <img id="hero-preview-img" src="screenshots/ride-light.png" data-light-src="screenshots/ride-light.png" data-dark-src="screenshots/ride-dark.png" alt="RideLink Ride screen showing live telemetry, turn-by-turn navigation, and SmartXonnect controls" width="1080" height="2400">
+              <img id="hero-preview-img" src="screenshots/ride-light.png" data-light-src="screenshots/ride-light.png" data-dark-src="screenshots/ride-dark.png" alt="RideLink Ride screen showing full instrument cluster face, turn-by-turn navigation, and live telemetry" width="1080" height="2400">
             </div>
           </div>
         </div>
@@ -364,9 +367,12 @@
             <div class="story-phone">
               <div class="story-glow" aria-hidden="true"></div>
               <div class="story-frame">
-                <img class="story-shot is-active" data-screen="ride" src="screenshots/ride-light.png" data-light-src="screenshots/ride-light.png" data-dark-src="screenshots/ride-dark.png" alt="RideLink Ride screen showing turn-by-turn navigation, scooter chips, and live telemetry" loading="eager" width="1080" height="2400">
-                <img class="story-shot" data-screen="analytics" src="screenshots/analytics.png" data-light-src="screenshots/analytics.png" data-dark-src="screenshots/analytics-dark.png" alt="RideLink Analytics screen showing monthly ride summary, distance bar chart, and sample rides" loading="lazy" width="1080" height="2400">
-                <img class="story-shot" data-screen="care" src="screenshots/care.png" data-light-src="screenshots/care.png" data-dark-src="screenshots/care-dark.png" alt="RideLink Fuel and Service Care screen showing full-to-full mileage, cost per km, and fuel log" loading="lazy" width="1080" height="2400">
+                <img class="story-shot is-active" data-screen="ride" src="screenshots/ride-light.png" data-light-src="screenshots/ride-light.png" data-dark-src="screenshots/ride-dark.png" alt="RideLink Ride screen showing full instrument cluster face, turn-by-turn navigation, scooter chips, and live telemetry" loading="eager" width="1080" height="2400">
+                <img class="story-shot" data-screen="analytics" src="screenshots/analytics.png" data-light-src="screenshots/analytics.png" data-dark-src="screenshots/analytics-dark.png" alt="RideLink Analytics screen showing 30-day distance bar chart, ride stats, and fuel summary" loading="lazy" width="1080" height="2400">
+                <img class="story-shot" data-screen="care" src="screenshots/care.png" data-light-src="screenshots/care.png" data-dark-src="screenshots/care-dark.png" alt="RideLink Fuel and Service Care screen showing recent fuel stops and service interval trackers" loading="lazy" width="1080" height="2400">
+                <img class="story-shot" data-screen="fuel" src="screenshots/fuel.png" data-light-src="screenshots/fuel.png" data-dark-src="screenshots/fuel-dark.png" alt="RideLink Fuel Insights screen showing full-to-full real mileage, cost per km, and period fuel stats" loading="lazy" width="1080" height="2400">
+                <img class="story-shot" data-screen="history" src="screenshots/history.png" data-light-src="screenshots/history.png" data-dark-src="screenshots/history-dark.png" alt="RideLink Ride History screen with search, period filters, and bookmarked rides" loading="lazy" width="1080" height="2400">
+                <img class="story-shot" data-screen="ride-detail" src="screenshots/ride-detail.png" data-light-src="screenshots/ride-detail.png" data-dark-src="screenshots/ride-detail-dark.png" alt="RideLink Ride Detail screen showing distance source, speed, RPM, fuel gauge drop, and odometer" loading="lazy" width="1080" height="2400">
                 <img class="story-shot" data-screen="garage" src="screenshots/garage.png" data-light-src="screenshots/garage.png" data-dark-src="screenshots/garage-dark.png" alt="RideLink Garage screen showing multi-scooter switcher and cluster model picker" loading="lazy" width="1080" height="2400">
                 <img class="story-shot" data-screen="welcome" src="screenshots/welcome.png" data-light-src="screenshots/welcome.png" data-dark-src="screenshots/welcome-dark.png" alt="RideLink Welcome screen with optional Google sign-in and Skip for now button" loading="lazy" width="1080" height="2400">
                 <img class="story-shot" data-screen="backup" src="screenshots/backup.png" data-light-src="screenshots/backup.png" data-dark-src="screenshots/backup-dark.png" alt="RideLink Cloud Backup screen for optional Firestore sync" loading="lazy" width="1080" height="2400">
@@ -379,6 +385,9 @@
               <li data-screen="ride" class="is-active"></li>
               <li data-screen="analytics"></li>
               <li data-screen="care"></li>
+              <li data-screen="fuel"></li>
+              <li data-screen="history"></li>
+              <li data-screen="ride-detail"></li>
               <li data-screen="garage"></li>
               <li data-screen="welcome"></li>
               <li data-screen="backup"></li>
@@ -391,45 +400,60 @@
             <article class="story-step is-active" data-screen="ride">
               <span class="story-num">01</span>
               <h3 data-i18n="screen.ride.label">Ride</h3>
-              <p data-i18n="screen.ride.caption">Live ride screen with navigation &amp; telemetry</p>
+              <p data-i18n="screen.ride.caption">Full instrument cluster face, navigation &amp; live telemetry</p>
             </article>
             <article class="story-step" data-screen="analytics">
               <span class="story-num">02</span>
               <h3 data-i18n="screen.analytics.label">Analytics</h3>
-              <p data-i18n="screen.analytics.caption">Ride history, monthly charts, and CSV export</p>
+              <p data-i18n="screen.analytics.caption">30-day distance chart, ride stats, and fuel summary</p>
             </article>
             <article class="story-step" data-screen="care">
               <span class="story-num">03</span>
               <h3 data-i18n="screen.care.label">Fuel &amp; Care</h3>
               <p data-i18n="screen.care.caption">Full-to-full mileage, ₹/km cost, and service care</p>
             </article>
-            <article class="story-step" data-screen="garage">
+            <article class="story-step" data-screen="fuel">
               <span class="story-num">04</span>
+              <h3 data-i18n="screen.fuel.label">Fuel Insights</h3>
+              <p data-i18n="screen.fuel.caption">Full-to-full mileage, ₹/km cost, and per-period fuel insights</p>
+            </article>
+            <article class="story-step" data-screen="history">
+              <span class="story-num">05</span>
+              <h3 data-i18n="screen.history.label">Ride History</h3>
+              <p data-i18n="screen.history.caption">Searchable ride log with period filters and bookmarks</p>
+            </article>
+            <article class="story-step" data-screen="ride-detail">
+              <span class="story-num">06</span>
+              <h3 data-i18n="screen.rideDetail.label">Ride Detail</h3>
+              <p data-i18n="screen.rideDetail.caption">Distance source, RPM, fuel drop, and full ride telemetry</p>
+            </article>
+            <article class="story-step" data-screen="garage">
+              <span class="story-num">07</span>
               <h3 data-i18n="screen.garage.label">Garage</h3>
               <p data-i18n="screen.garage.caption">Multi-scooter garage and cluster model picker</p>
             </article>
             <article class="story-step" data-screen="welcome">
-              <span class="story-num">05</span>
+              <span class="story-num">08</span>
               <h3 data-i18n="screen.welcome.label">Welcome</h3>
               <p data-i18n="screen.welcome.caption">Optional sign-in — skip anytime and ride local-first</p>
             </article>
             <article class="story-step" data-screen="backup">
-              <span class="story-num">06</span>
+              <span class="story-num">09</span>
               <h3 data-i18n="screen.backup.label">Cloud Backup</h3>
               <p data-i18n="screen.backup.caption">Optional Google Firestore cloud backup &amp; sync</p>
             </article>
             <article class="story-step" data-screen="settings">
-              <span class="story-num">07</span>
+              <span class="story-num">10</span>
               <h3 data-i18n="screen.settings.label">Settings</h3>
               <p data-i18n="screen.settings.caption">Ride settings, backup, and updater channels</p>
             </article>
             <article class="story-step" data-screen="languages">
-              <span class="story-num">08</span>
+              <span class="story-num">11</span>
               <h3 data-i18n="screen.languages.label">Languages</h3>
               <p data-i18n="screen.languages.caption">In-app picker for 23 languages in native scripts</p>
             </article>
             <article class="story-step" data-screen="console">
-              <span class="story-num">09</span>
+              <span class="story-num">12</span>
               <h3 data-i18n="screen.console.label">Console</h3>
               <p data-i18n="screen.console.caption">Live BLE frame log, demo ride, and arrow sweeps</p>
             </article>
@@ -437,12 +461,15 @@
               <li><button type="button" data-screen="ride"><span>01</span><b data-i18n="screen.ride.label">Ride</b></button></li>
               <li><button type="button" data-screen="analytics"><span>02</span><b data-i18n="screen.analytics.label">Analytics</b></button></li>
               <li><button type="button" data-screen="care"><span>03</span><b data-i18n="screen.care.label">Fuel &amp; Care</b></button></li>
-              <li><button type="button" data-screen="garage"><span>04</span><b data-i18n="screen.garage.label">Garage</b></button></li>
-              <li><button type="button" data-screen="welcome"><span>05</span><b data-i18n="screen.welcome.label">Welcome</b></button></li>
-              <li><button type="button" data-screen="backup"><span>06</span><b data-i18n="screen.backup.label">Cloud Backup</b></button></li>
-              <li><button type="button" data-screen="settings"><span>07</span><b data-i18n="screen.settings.label">Settings</b></button></li>
-              <li><button type="button" data-screen="languages"><span>08</span><b data-i18n="screen.languages.label">Languages</b></button></li>
-              <li><button type="button" data-screen="console"><span>09</span><b data-i18n="screen.console.label">Console</b></button></li>
+              <li><button type="button" data-screen="fuel"><span>04</span><b data-i18n="screen.fuel.label">Fuel Insights</b></button></li>
+              <li><button type="button" data-screen="history"><span>05</span><b data-i18n="screen.history.label">Ride History</b></button></li>
+              <li><button type="button" data-screen="ride-detail"><span>06</span><b data-i18n="screen.rideDetail.label">Ride Detail</b></button></li>
+              <li><button type="button" data-screen="garage"><span>07</span><b data-i18n="screen.garage.label">Garage</b></button></li>
+              <li><button type="button" data-screen="welcome"><span>08</span><b data-i18n="screen.welcome.label">Welcome</b></button></li>
+              <li><button type="button" data-screen="backup"><span>09</span><b data-i18n="screen.backup.label">Cloud Backup</b></button></li>
+              <li><button type="button" data-screen="settings"><span>10</span><b data-i18n="screen.settings.label">Settings</b></button></li>
+              <li><button type="button" data-screen="languages"><span>11</span><b data-i18n="screen.languages.label">Languages</b></button></li>
+              <li><button type="button" data-screen="console"><span>12</span><b data-i18n="screen.console.label">Console</b></button></li>
             </ol>
           </div>
         </div>
