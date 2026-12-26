@@ -38,3 +38,6 @@ Thumbs.db
 
 # Firebase config names the project; CI writes it from the GOOGLE_SERVICES_JSON secret
 google-services.json
+
+# Dwell connect file (server address + app key); CI writes it from the DWELL_SERVICES_JSON secret
+dwell-services.json

@@ -359,6 +359,18 @@ jobs:
           fi
           printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
 
+      # Gitignored like google-services.json. Without it the app sends no analytics or feedback.
+      - name: Dwell config
+        env:
+          DWELL_SERVICES_JSON: ${{ secrets.DWELL_SERVICES_JSON }}
+        run: |
+          if [ -z "$DWELL_SERVICES_JSON" ]; then
+            echo "::error::Add the DWELL_SERVICES_JSON secret (contents of app/src/main/assets/dwell-services.json)."
+            exit 1
+          fi
+          mkdir -p app/src/main/assets
+          printf '%s' "$DWELL_SERVICES_JSON" > app/src/main/assets/dwell-services.json
+
       - name: Unit tests
         run: ./gradlew :core:testDebugUnitTest --stacktrace
 
