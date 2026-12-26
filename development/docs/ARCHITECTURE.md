@@ -168,3 +168,11 @@ UI share the process); `queued` follows the unique `backup_now` work. A cloud or
 
 `ClusterLink` and `ClusterController` are Hilt singletons, so the service, the notification
 listener and the UI all share one session.
+
+## Analytics and feedback
+
+```
+Settings.usageStats -> account/UsageStats -> Dwell.setConsent + Firebase Analytics
+app events -> account/Track -> Dwell (queued on the phone, then the Dwell server)
+ui/settings/FeedbackForm -> Dwell.feedback
+```
