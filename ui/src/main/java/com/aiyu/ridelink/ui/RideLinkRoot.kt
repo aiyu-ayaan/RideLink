@@ -177,7 +177,13 @@ private fun RideLinkApp(onConnect: () -> Unit, onDisconnect: () -> Unit, openPag
     BackHandler(enabled = stack.isEmpty() && tab != 0) { tab = 0 }
 
     // One name per page shown; ride ids and other arguments stay on the phone.
-    val screen = stack.lastOrNull()?.let { if (it.startsWith(RIDE)) "RideDetail" else it } ?: listOf("Ride", "Analytics", "Settings")[tab]
+    val screen = stack.lastOrNull()?.let {
+        when {
+            it.startsWith(RIDE) -> "RideDetail"
+            it.startsWith(SETTINGS) -> "Settings/" + it.removePrefix(SETTINGS).lowercase()
+            else -> it
+        }
+    } ?: listOf("Ride", "Analytics", "Settings")[tab]
     LaunchedEffect(screen) { Track.screen(screen) }
 
     AutoConnect(vm, onConnect)
