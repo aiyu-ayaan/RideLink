@@ -204,6 +204,11 @@ class ClusterController @Inject constructor(
     /** See [ClusterModel.resolve]. */
     private fun model(s: Settings) = ClusterModel.resolve(s.model, _detected.value)
 
+    /** For statistics: null while nothing picked or detected, so the fallback is never reported as a fact. */
+    private fun knownModel(s: Settings) = if (s.model == null && _detected.value == null) null else model(s)
+
+    suspend fun knownModel(): ClusterModel? = knownModel(settings.current())
+
     /**
      * The rider's model pick, the only source of the [FrameCrypto] keys. Cached because every frame needs it.
      * shortcut: Auto never XORs: detect() cannot tell U716 / U577 base / U577 premium apart, and a wrong key blanks
@@ -368,6 +373,7 @@ class ClusterController @Inject constructor(
     fun start() {
         if (session?.isActive == true) return
         connectTracked = false
+        navTracked = false
         session = scope.launch {
             val s = settings.current()
             val address = s.deviceAddress ?: return@launch
@@ -406,12 +412,23 @@ class ClusterController @Inject constructor(
 
     /** One scooter_connected event a session, not one a reconnect. */
     private var connectTracked = false
+    /** One navigation_started a route, counted only once a scooter shows it. */
+    @Volatile private var navTracked = false
 
     private suspend fun onReady() {
         val s = settings.current()
         if (!connectTracked) {
             connectTracked = true
-            Track.scooterConnected(model(s), VirtualDisplay.isVirtual(s.deviceAddress), s, garage.bikes.value.size)
+            scope.launch {
+                // An Auto scooter is detected from its first frames.
+                delay(MODEL_SETTLE_MS)
+                if (link.state.value !is LinkState.Ready) {
+                    connectTracked = false
+                    return@launch
+                }
+                val now = settings.current()
+                Track.scooterConnected(knownModel(now), VirtualDisplay.isVirtual(now.deviceAddress), now, garage.bikes.value.size)
+            }
         }
         if (s.riderName.isNotBlank()) send(ClusterProtocol.riderName(s.riderName))
         if (model(s).family == ClusterFamily.SMARTXONNECT) sendSmartXonnectSetup()
@@ -519,9 +536,13 @@ class ClusterController @Inject constructor(
     /** A Google Maps step. Ignored while Demo navigation runs, so the two routes do not mix on the display. */
     fun onNavigation(step: NavStep) {
         if (_demoNav.value || _arrowSweep.value) return
-        if (_nav.value == null && !step.stopped) scope.launch {
-            val s = settings.current()
-            if (s.forwardNavigation) Track.navigationStarted(model(s), VirtualDisplay.isVirtual(s.deviceAddress))
+        if (!navTracked && !step.stopped && link.state.value is LinkState.Ready) {
+            navTracked = true
+            scope.launch {
+                val s = settings.current()
+                if (s.forwardNavigation) Track.navigationStarted(knownModel(s), VirtualDisplay.isVirtual(s.deviceAddress))
+                else navTracked = false
+            }
         }
         postNav(step)
     }
@@ -591,6 +612,7 @@ class ClusterController @Inject constructor(
     }
 
     fun onNavigationEnded() {
+        navTracked = false
         if (_demoNav.value) return
         endNav()
     }
@@ -784,7 +806,7 @@ class ClusterController @Inject constructor(
         callJob = scope.launch {
             val s = settings.current()
             if (!s.forwardCalls) return@launch
-            if (_caller.value == null && !_demo.value) Track.callShown(model(s), VirtualDisplay.isVirtual(s.deviceAddress))
+            if (_caller.value == null && !_demo.value && link.state.value is LinkState.Ready) Track.callShown(knownModel(s), VirtualDisplay.isVirtual(s.deviceAddress))
             _caller.value = nameOrNumber
             callState = CallState.RINGING
             if (_nav.value == null) sendDisplayText(settings.current(), force = false)
@@ -1260,6 +1282,7 @@ class ClusterController @Inject constructor(
         const val RAIDER_LCD_CODE = 0xE3
         const val FIND_ME_FRAMES = 10
         /** SppSendDataToCluster waits 100 ms between lines. */
+        const val MODEL_SETTLE_MS = 10_000L
         const val SPP_LINE_GAP_MS = 100L
         /** Keep-alive poll while turns are held (call, pop-up) or the link is down; never a busy loop. */
         const val NAV_KEEPALIVE_MIN_WAIT_MS = 250L

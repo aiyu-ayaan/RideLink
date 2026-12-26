@@ -11,9 +11,9 @@ import io.github.aiyuayaan.dwell.Dwell
 object Track {
     fun screen(name: String) = send("screen_viewed", "screen" to name)
 
-    fun scooterPaired(model: ClusterModel, virtual: Boolean) = send("scooter_paired", *scooter(model, virtual))
+    fun scooterPaired(model: ClusterModel?, virtual: Boolean) = send("scooter_paired", *scooter(model, virtual))
 
-    fun scooterConnected(model: ClusterModel, virtual: Boolean, s: Settings, savedScooters: Int) = send(
+    fun scooterConnected(model: ClusterModel?, virtual: Boolean, s: Settings, savedScooters: Int) = send(
         "scooter_connected",
         *scooter(model, virtual),
         "navigation" to s.forwardNavigation,
@@ -27,11 +27,11 @@ object Track {
         "language" to (s.languageTag ?: "system"),
     )
 
-    fun navigationStarted(model: ClusterModel, virtual: Boolean) = send("navigation_started", *scooter(model, virtual))
+    fun navigationStarted(model: ClusterModel?, virtual: Boolean) = send("navigation_started", *scooter(model, virtual))
 
-    fun callShown(model: ClusterModel, virtual: Boolean) = send("call_shown", *scooter(model, virtual))
+    fun callShown(model: ClusterModel?, virtual: Boolean) = send("call_shown", *scooter(model, virtual))
 
-    fun rideRecorded(model: ClusterModel, virtual: Boolean) = send("ride_recorded", *scooter(model, virtual))
+    fun rideRecorded(model: ClusterModel?, virtual: Boolean) = send("ride_recorded", *scooter(model, virtual))
 
     fun backupFinished(result: String, mode: String) = send("backup_finished", "result" to result, "mode" to mode)
 
@@ -40,8 +40,8 @@ object Track {
     fun feedbackSent(kind: String, score: Int?) =
         send("feedback_sent", *listOfNotNull("kind" to kind, score?.let { "score" to it }).toTypedArray())
 
-    private fun scooter(model: ClusterModel, virtual: Boolean): Array<Pair<String, Any>> =
-        arrayOf("model" to model.name, "family" to model.family.name, "virtual" to virtual)
+    private fun scooter(model: ClusterModel?, virtual: Boolean): Array<Pair<String, Any>> =
+        arrayOf("model" to (model?.name ?: "unknown"), "family" to (model?.family?.name ?: "unknown"), "virtual" to virtual)
 
     private fun send(name: String, vararg fields: Pair<String, Any>) = Dwell.track(name, mapOf(*fields))
 }

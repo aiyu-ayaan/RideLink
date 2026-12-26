@@ -132,7 +132,7 @@ class RideRecorder @Inject constructor(
         if (!RideMath.worthKeeping(summary)) return
         val demo = currentIsDemo
         val bike = currentBike
-        if (!demo) Track.rideRecorded(controller.currentModel(), VirtualDisplay.isVirtual(bike))
+        if (!demo) Track.rideRecorded(controller.knownModel(), VirtualDisplay.isVirtual(bike))
         // The place lookup can take a while (fresh fix + Geocoder); the tick loop must not wait for it.
         scope.launch {
             val to = if (demo) null else placeHere()

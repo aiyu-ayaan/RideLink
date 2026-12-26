@@ -72,7 +72,7 @@ class MainViewModel @Inject constructor(
             ?: Bike(cluster.address, cluster.name, model = null)
         garage.add(bike)
         activate(bike)
-        Track.scooterPaired(ClusterModel.resolve(repo.current().model, detected.value), virtual = false)
+        Track.scooterPaired(bike.model, virtual = false)
     }
 
     /**
