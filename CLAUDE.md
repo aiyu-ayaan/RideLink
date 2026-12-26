@@ -90,7 +90,12 @@ stop there on every phone; only "Back up now" starts again. Restore/merge select
 backed-up selection is missing. Settings -> Scooter -> Re-pair moves a saved scooter's rides, fuel log, care records,
 parked spot and selection to the address picked (`MainViewModel.repair`). The Google account opens as a Play Store style
 dialog (`ui/account/AccountDialog`), with Manage backup, Delete cloud data (Firestore only) and Sign out.
-Analytics follows `Settings.usageStats` (In the app -> Usage statistics, on by default) via `account/UsageStats`.
+Analytics follows `Settings.usageStats` (Settings -> Analytics & feedback, on by default) via `account/UsageStats`.
+Dwell (self-hosted analytics + feedback, app "RideLink"): `core/account/UsageStats` starts it and passes consent from
+`Settings.usageStats`; every event and field is in `core/account/Track` (describe new ones in Dwell; usage only,
+never distances, places, names or numbers). The connect file `app/src/main/assets/dwell-services.json` is gitignored;
+CI writes it from the `DWELL_SERVICES_JSON` secret. Without it nothing is recorded or sent. The rating form is
+`ui/settings/FeedbackForm`. `kotlin-metadata-jvm` is on the app's processor path because Dwell is built with Kotlin 2.5.
 Release builds keep Room's `_Impl` constructors (`app/proguard-rules.pro`): WorkManager crashes at startup without it.
 A new SQLite column is backed up automatically (rows are column maps); a new table or DataStore-only list needs a
 kind in `BackupCodec`. Bump `BackupCodec.SCHEMA` only for layout changes an older app cannot read.

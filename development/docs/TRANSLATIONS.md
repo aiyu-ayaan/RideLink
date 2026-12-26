@@ -19,4 +19,6 @@ every other language until a translation lands. Each key below still needs all 2
 
 ## Keys
 
-_None pending._
+`about_privacy_text`, `settings_usage_stats_desc`, `settings_feedback`, `settings_feedback_desc`, `feedback_title`,
+`feedback_rating`, `feedback_idea`, `feedback_problem`, `feedback_message`, `feedback_message_optional`,
+`feedback_hint`, `feedback_thanks`, `feedback_failed`, `feedback_send`, `feedback_stars` (plural)
