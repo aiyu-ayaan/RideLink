@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.3.1-alpha.1](https://github.com/aiyu-ayaan/RideLink/compare/v1.3.0...v1.3.1-alpha.1) (2026-12-26)
+
+### Other changes
+
+* Build(Dwell) : Release analytics and feedback with Dwell
+* Docs(Architecture) : Add the Dwell analytics flow
+* Analytics(Events) : Name settings screens like the other screens
+* Analytics(Events) : Count calls and routes only with a scooter connected, never a guessed model
+* Docs(Privacy) : Describe Dwell usage statistics and feedback
+* Ui(Settings) : Add Analytics & feedback page with a rating form
+* Analytics(Events) : Track feature usage with coarse custom fields
+* Build(Dwell) : Add Dwell with consent from the usage statistics setting
+
 ## [1.3.0](https://github.com/aiyu-ayaan/RideLink/compare/v1.2.5...v1.3.0) (2026-12-08)
 
 ### Other changes
