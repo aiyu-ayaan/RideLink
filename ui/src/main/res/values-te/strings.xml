@@ -600,7 +600,6 @@
     <string name="settings_fuel_gauge_auto">ఆటో (%1$d)</string>
     <string name="analytics_empty_body">స్కూటర్ కనెక్ట్ అయినప్పుడు రైడ్‌లు వాటంతట అవే రికార్డ్ అవుతాయి: ఓడోమీటర్ నుండి దూరం, వేగం, మైలేజ్ మరియు ఇంధనం ప్రతి 5 సెకన్లకు. మీరు క్లౌడ్ బ్యాకప్‌ను ఆన్ చేయకపోతే అవి ఈ ఫోన్‌లోనే ఉంటాయి. ఈ స్క్రీన్‌ను ప్రివ్యూ చేయడానికి నమూనా రైడ్‌లను లోడ్ చేయండి; వాటికి లేబుల్ ఉంటుంది మరియు ఒక్క ట్యాప్‌తో తీసివేయవచ్చు.</string>
     <string name="settings_record_rides_hint">కనెక్ట్ అయినప్పుడు ప్రతి 5 సెకన్లకు దూరం, వేగం, మైలేజ్ మరియు ఇంధనం. ఈ ఫోన్‌లో, మరియు ఆన్‌లో ఉంటే మీ క్లౌడ్ బ్యాకప్‌లో ఉంచబడుతుంది.</string>
-    <string name="about_privacy_desc">TVS ఖాతా లేదా సర్వర్ లేదు. ప్రైవేట్ బ్యాకప్ కోసం మీరు Google తో సైన్ ఇన్ చేయకపోతే మీ డేటా ఈ ఫోన్‌లోనే ఉంటుంది. అనామక వినియోగ గణాంకాలు (Firebase Analytics), రైడ్ డేటా ఏదీ లేదు.</string>
     <string name="welcome_title">మీ రైడ్‌లను సురక్షితంగా ఉంచండి</string>
     <string name="welcome_body">మీ రైడ్‌లు, ఇంధన లాగ్ మరియు సర్వీస్ చరిత్రను బ్యాకప్ చేయడానికి మరియు కొత్త ఫోన్‌కు తీసుకురావడానికి Google తో సైన్ ఇన్ చేయండి.</string>
     <string name="welcome_point_backup">రైడ్‌లు మరియు సంరక్షణ లాగ్‌ను బ్యాకప్ చేయండి</string>
@@ -712,7 +711,6 @@
     <string name="repair_title">%1$s ని మళ్లీ పెయిర్ చేయి</string>
     <string name="repair_hint">స్కూటర్‌ను ఆన్ చేసి క్రింద ఎంచుకోండి. దాని బ్లూటూత్ చిరునామా మారినప్పటికీ దాని రైడ్‌లు, ఇంధన లాగ్ మరియు సర్వీస్ రికార్డులు దీనికి మారుతాయి.</string>
     <string name="settings_usage_stats">వినియోగ గణాంకాలు</string>
-    <string name="settings_usage_stats_hint">అనామక యాప్ వినియోగాన్ని పంపండి (Firebase Analytics). రైడ్ డేటా, పేర్లు లేదా నంబర్లు లేవు.</string>
     <string name="account_close">మూసివేయి</string>
     <string name="account_manage_backup">బ్యాకప్‌ను నిర్వహించు</string>
     <string name="account_delete_cloud">క్లౌడ్ డేటాను తొలగించు</string>

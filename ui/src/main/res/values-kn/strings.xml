@@ -600,7 +600,6 @@
     <string name="settings_fuel_gauge_auto">ಆಟೋ (%1$d)</string>
     <string name="analytics_empty_body">ಸ್ಕೂಟರ್ ಸಂಪರ್ಕಗೊಂಡಿರುವಾಗ ರೈಡ್‌ಗಳು ತಾವಾಗಿಯೇ ರೆಕಾರ್ಡ್ ಆಗುತ್ತವೆ: ಓಡೋಮೀಟರ್‌ನಿಂದ ದೂರ, ವೇಗ, ಮೈಲೇಜ್ ಮತ್ತು ಇಂಧನ ಪ್ರತಿ 5 ಸೆಕೆಂಡುಗಳಿಗೆ. ನೀವು ಕ್ಲೌಡ್ ಬ್ಯಾಕಪ್ ಆನ್ ಮಾಡದಿದ್ದರೆ ಅವು ಈ ಫೋನ್‌ನಲ್ಲಿಯೇ ಇರುತ್ತವೆ. ಈ ಪರದೆಯನ್ನು ಪೂರ್ವವೀಕ್ಷಿಸಲು ಮಾದರಿ ರೈಡ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಿ; ಅವುಗಳಿಗೆ ಲೇಬಲ್ ಇರುತ್ತದೆ ಮತ್ತು ಒಂದೇ ಟ್ಯಾಪ್‌ನಲ್ಲಿ ತೆಗೆದುಹಾಕಬಹುದು.</string>
     <string name="settings_record_rides_hint">ಸಂಪರ್ಕಗೊಂಡಿರುವಾಗ ಪ್ರತಿ 5 ಸೆಕೆಂಡುಗಳಿಗೆ ದೂರ, ವೇಗ, ಮೈಲೇಜ್ ಮತ್ತು ಇಂಧನ. ಈ ಫೋನ್‌ನಲ್ಲಿ, ಮತ್ತು ಆನ್ ಆಗಿದ್ದರೆ ನಿಮ್ಮ ಕ್ಲೌಡ್ ಬ್ಯಾಕಪ್‌ನಲ್ಲಿ ಇರಿಸಲಾಗುತ್ತದೆ.</string>
-    <string name="about_privacy_desc">TVS ಖಾತೆ ಅಥವಾ ಸರ್ವರ್ ಇಲ್ಲ. ಖಾಸಗಿ ಬ್ಯಾಕಪ್‌ಗಾಗಿ ನೀವು Google ನೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡದಿದ್ದರೆ ನಿಮ್ಮ ಡೇಟಾ ಈ ಫೋನ್‌ನಲ್ಲಿಯೇ ಇರುತ್ತದೆ. ಅನಾಮಧೇಯ ಬಳಕೆಯ ಅಂಕಿಅಂಶಗಳು (Firebase Analytics), ಯಾವುದೇ ರೈಡ್ ಡೇಟಾ ಇಲ್ಲ.</string>
     <string name="welcome_title">ನಿಮ್ಮ ರೈಡ್‌ಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿರಿಸಿ</string>
     <string name="welcome_body">ನಿಮ್ಮ ರೈಡ್‌ಗಳು, ಇಂಧನ ಲಾಗ್ ಮತ್ತು ಸರ್ವಿಸ್ ಇತಿಹಾಸವನ್ನು ಬ್ಯಾಕಪ್ ಮಾಡಲು ಮತ್ತು ಹೊಸ ಫೋನ್‌ಗೆ ತರಲು Google ನೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.</string>
     <string name="welcome_point_backup">ರೈಡ್‌ಗಳು ಮತ್ತು ಆರೈಕೆ ಲಾಗ್ ಅನ್ನು ಬ್ಯಾಕಪ್ ಮಾಡಿ</string>
@@ -712,7 +711,6 @@
     <string name="repair_title">%1$s ಅನ್ನು ಮರು-ಪೇರ್ ಮಾಡಿ</string>
     <string name="repair_hint">ಸ್ಕೂಟರ್ ಅನ್ನು ಆನ್ ಮಾಡಿ ಕೆಳಗೆ ಆಯ್ಕೆಮಾಡಿ. ಅದರ ಬ್ಲೂಟೂತ್ ವಿಳಾಸ ಬದಲಾಗಿದ್ದರೂ ಸಹ, ಅದರ ರೈಡ್‌ಗಳು, ಇಂಧನ ಲಾಗ್ ಮತ್ತು ಸರ್ವಿಸ್ ದಾಖಲೆಗಳು ಇದಕ್ಕೆ ವರ್ಗಾವಣೆಯಾಗುತ್ತವೆ.</string>
     <string name="settings_usage_stats">ಬಳಕೆಯ ಅಂಕಿಅಂಶಗಳು</string>
-    <string name="settings_usage_stats_hint">ಅನಾಮಧೇಯ ಆ್ಯಪ್ ಬಳಕೆಯನ್ನು ಕಳುಹಿಸಿ (Firebase Analytics). ರೈಡ್ ಡೇಟಾ, ಹೆಸರುಗಳು ಅಥವಾ ಸಂಖ್ಯೆಗಳಿಲ್ಲ.</string>
     <string name="account_close">ಮುಚ್ಚಿ</string>
     <string name="account_manage_backup">ಬ್ಯಾಕಪ್ ನಿರ್ವಹಿಸು</string>
     <string name="account_delete_cloud">ಕ್ಲೌಡ್ ಡೇಟಾ ಅಳಿಸು</string>

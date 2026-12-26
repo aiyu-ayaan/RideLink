@@ -341,7 +341,6 @@
     <string name="about_version">संस्करणम् %1$s (%2$d)</string>
     <string name="about_updates_desc">नूतनं प्रकाशनं परीक्षताम्</string>
     <string name="about_privacy">गोपनीयता</string>
-    <string name="about_privacy_desc">कोऽपि TVS लेखा वा परिसेवकः वा नास्ति। यावत् भवान् वैयक्तिक-प्रतिकृतये Google द्वारा प्रवेशं न करोति तावत् भवतः दत्तांशः अस्मिन् दूरभाषे तिष्ठति। अनामिक-उपयोग-सांख्यिकी (Firebase Analytics), कोऽपि यात्रादत्तांशः नास्ति।</string>
     <string name="about_disclaimer">न आधिकारिकः अनुप्रयोगः</string>
     <string name="about_disclaimer_desc">RideLink एकः व्यक्तिगतः प्रकल्पः अस्ति तथा TVS Motor Company इत्यनेन सह न सम्बद्धः न वा अनुमोदितः।</string>
     <string name="about_developer">विकासकः</string>
@@ -714,7 +713,6 @@
     <string name="repair_title">%1$s पुनः युग्मयतु</string>
     <string name="repair_hint">स्कूटरं चालयतु अधश्च चिनोतु। तस्य यात्राः, इन्धन-अभिलेखः सेवा-अभिलेखाश्च तस्मिन् गच्छन्ति, तस्य ब्लूटूथ्-सङ्केतः परिवर्तितः चेदपि।</string>
     <string name="settings_usage_stats">उपयोग-सांख्यिकी</string>
-    <string name="settings_usage_stats_hint">अनामिक-अनुप्रयोग-उपयोगं (Firebase Analytics) प्रेषयतु। कोऽपि यात्रादत्तांशः, नामानि वा संख्याः वा न।</string>
     <string name="account_close">पिदधातु</string>
     <string name="account_manage_backup">प्रतिकृतिं प्रबन्धयतु</string>
     <string name="account_delete_cloud">मेघ-दत्तांशं विलोपयतु</string>

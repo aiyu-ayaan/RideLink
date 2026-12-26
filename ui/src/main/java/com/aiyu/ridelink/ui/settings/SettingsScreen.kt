@@ -4,6 +4,7 @@ import com.aiyu.ridelink.ui.rememberCompanionLinker
 import com.aiyu.ridelink.ui.companionSupported
 import com.aiyu.ridelink.ui.companionLinked
 import com.aiyu.ridelink.ui.analytics.RenameDialog
+import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -291,7 +292,7 @@ fun SettingsScreen(
                         }
                     }
                     item { Section(R.string.settings_group_ride) }
-                    item { SectionGroup(listOf(SettingsSection.SCOOTER, SettingsSection.DISPLAY_TEXT, SettingsSection.ON_DISPLAY, SettingsSection.CALLS, SettingsSection.IN_APP), current, open) }
+                    item { SectionGroup(listOf(SettingsSection.SCOOTER, SettingsSection.DISPLAY_TEXT, SettingsSection.ON_DISPLAY, SettingsSection.CALLS, SettingsSection.IN_APP, SettingsSection.FEEDBACK), current, open) }
                     item { Section(R.string.settings_about) }
                     item {
                         Group {
@@ -434,7 +435,6 @@ fun SettingsScreen(
             }
                 }
                 SettingsSection.IN_APP -> {
-            item { SwitchRow(R.string.settings_usage_stats, R.string.settings_usage_stats_hint, s.usageStats, vm::setUsageStats) }
             item {
                 LanguageRow(
                     selectedTag = s.languageTag,
@@ -451,6 +451,11 @@ fun SettingsScreen(
             item { SwitchRow(R.string.settings_vehicle, R.string.settings_vehicle_hint, s.showVehicle, vm::setShowVehicle) }
             item { SwitchRow(R.string.settings_record_rides, R.string.settings_record_rides_hint, s.recordRides, vm::setRecordRides) }
 
+                }
+                SettingsSection.FEEDBACK -> {
+            item { SwitchRow(R.string.settings_usage_stats, R.string.settings_usage_stats_desc, s.usageStats, vm::setUsageStats) }
+            item { Section(R.string.feedback_title) }
+            item { FeedbackForm() }
                 }
                 SettingsSection.SCOOTER -> {
             if (android.os.Build.VERSION.SDK_INT >= 33) item {
@@ -937,6 +942,7 @@ enum class SettingsSection(val title: Int, val summary: Int, val icon: ImageVect
     ON_DISPLAY(R.string.settings_forwarding, R.string.settings_forwarding_desc, Icons.Rounded.Navigation),
     CALLS(R.string.settings_calls_section, R.string.settings_calls_section_desc, Icons.Rounded.Call),
     IN_APP(R.string.settings_in_app, R.string.settings_in_app_desc, Icons.Rounded.PhoneAndroid),
+    FEEDBACK(R.string.settings_feedback, R.string.settings_feedback_desc, Icons.Rounded.Insights),
     DEVELOPER(R.string.settings_developer, R.string.settings_developer_desc, Icons.Rounded.Code),
 }
 

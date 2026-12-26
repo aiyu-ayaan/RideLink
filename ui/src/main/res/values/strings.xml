@@ -353,7 +353,7 @@
     <string name="about_version">Version %1$s (%2$d)</string>
     <string name="about_updates_desc">Check for a newer release</string>
     <string name="about_privacy">Privacy</string>
-    <string name="about_privacy_desc">No TVS account or server. Your data stays on this phone unless you sign in with Google for a private backup. Anonymous usage statistics (Firebase Analytics), no ride data.</string>
+    <string name="about_privacy_text">No TVS account or server. Your rides and settings stay on this phone unless you sign in with Google for a private backup. Usage statistics (Firebase Analytics and Dwell, our own server) say which screens and features are used, your scooter model and an approximate location (city). No distances, routes, names or numbers. You can turn them off in Settings.</string>
     <string name="about_disclaimer">Not an official app</string>
     <string name="about_disclaimer_desc">RideLink is a personal project and is not affiliated with or endorsed by TVS Motor Company.</string>
     <string name="about_developer">Developer</string>
@@ -739,7 +739,7 @@
     <string name="repair_title">Re-pair %1$s</string>
     <string name="repair_hint">Turn the scooter on and pick it below. Its rides, fuel log and service records move to it, also when its Bluetooth address changed.</string>
     <string name="settings_usage_stats">Usage statistics</string>
-    <string name="settings_usage_stats_hint">Send anonymous app usage (Firebase Analytics). No ride data, names or numbers.</string>
+    <string name="settings_usage_stats_desc">Send which screens and features you use, your scooter model and approximate city. No distances, routes, names or numbers.</string>
     <string name="account_close">Close</string>
     <string name="account_manage_backup">Manage backup</string>
     <string name="account_delete_cloud">Delete cloud data</string>
@@ -789,4 +789,21 @@
     <string name="ride_trip_b">Trip B</string>
     <string name="model_auto_xor_hint">Ntorq 125 (U716) or Ntorq XT TFT (U577 premium)? Pick it below: Auto cannot tell them apart, and these displays need their own frame format. Other scooters (Raider, Apache, Ronin, Jupiter, iQube) must be picked too.</string>
     <string name="model_ntorq_spp">Ntorq 125, first generation (classic Bluetooth)</string>
+
+    <string name="settings_feedback">Analytics &amp; feedback</string>
+    <string name="settings_feedback_desc">Usage statistics, rate the app, send an idea</string>
+    <string name="feedback_title">Feedback</string>
+    <string name="feedback_rating">Rate</string>
+    <string name="feedback_idea">Idea</string>
+    <string name="feedback_problem">Problem</string>
+    <string name="feedback_message">Your message</string>
+    <string name="feedback_message_optional">Your message (optional)</string>
+    <string name="feedback_hint">Goes to the developer. Do not include passwords or personal details.</string>
+    <string name="feedback_thanks">Thank you. It will be sent as soon as there is a network.</string>
+    <string name="feedback_failed">This build cannot send feedback.</string>
+    <string name="feedback_send">Send</string>
+    <plurals name="feedback_stars">
+        <item quantity="one">%d star</item>
+        <item quantity="other">%d stars</item>
+    </plurals>
 </resources>

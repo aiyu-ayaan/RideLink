@@ -321,7 +321,6 @@
     <string name="about_version">ସଂସ୍କରଣ %1$s (%2$d)</string>
     <string name="about_updates_desc">ନୂଆ ରିଲିଜ୍ ପାଇଁ ଯାଞ୍ଚ କରନ୍ତୁ</string>
     <string name="about_privacy">ଗୋପନୀୟତା</string>
-    <string name="about_privacy_desc">କୌଣସି TVS ଆକାଉଣ୍ଟ୍ କିମ୍ବା ସର୍ଭର୍ ନାହିଁ। ବ୍ୟକ୍ତିଗତ ବ୍ୟାକଅପ୍ ପାଇଁ Google ସହିତ ସାଇନ୍ ଇନ୍ ନକରିବା ପର୍ଯ୍ୟନ୍ତ ଆପଣଙ୍କ ଡାଟା ଏହି ଫୋନ୍‌ରେ ରହେ। ଅଜ୍ଞାତ ବ୍ୟବହାର ପରିସଂଖ୍ୟାନ (Firebase Analytics), କୌଣସି ରାଇଡ୍ ଡାଟା ନାହିଁ।</string>
     <string name="about_disclaimer">ଅଫିସିଆଲ୍ ଆପ୍ ନୁହେଁ</string>
     <string name="about_disclaimer_desc">RideLink ଏକ ବ୍ୟକ୍ତିଗତ ପ୍ରୋଜେକ୍ଟ୍ ଏବଂ TVS Motor Company ସହିତ ଜଡ଼ିତ କିମ୍ବା ଅନୁମୋଦିତ ନୁହେଁ।</string>
     <string name="about_developer">ଡେଭଲପର୍</string>
@@ -644,7 +643,6 @@
     <string name="repair_title">%1$s ପୁଣି ପେୟାର କରନ୍ତୁ</string>
     <string name="repair_hint">ସ୍କୁଟର ଅନ୍ କରନ୍ତୁ ଏବଂ ତଳେ ବାଛନ୍ତୁ। ଏହାର ରାଇଡ୍, ଇନ୍ଧନ ଲଗ୍ ଏବଂ ସର୍ଭିସ୍ ରେକର୍ଡ ଏହାକୁ ସ୍ଥାନାନ୍ତରିତ ହେବ, ଏପରିକି ଏହାର ବ୍ଲୁଟୁଥ୍ ଠିକଣା ବଦଳିଥିଲେ ମଧ୍ୟ।</string>
     <string name="settings_usage_stats">ବ୍ୟବହାର ପରିସଂଖ୍ୟାନ</string>
-    <string name="settings_usage_stats_hint">ଅଜ୍ଞାତ ଆପ୍ ବ୍ୟବହାର (Firebase Analytics) ପଠାନ୍ତୁ। କୌଣସି ରାଇଡ୍ ଡାଟା, ନାମ କିମ୍ବା ନମ୍ବର ନୁହେଁ।</string>
     <string name="account_close">ବନ୍ଦ କରନ୍ତୁ</string>
     <string name="account_manage_backup">ବ୍ୟାକଅପ୍ ପରିଚାଳନା କରନ୍ତୁ</string>
     <string name="account_delete_cloud">କ୍ଲାଉଡ୍ ଡାଟା ଡିଲିଟ୍ କରନ୍ତୁ</string>

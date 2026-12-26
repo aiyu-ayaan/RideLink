@@ -1,5 +1,6 @@
 package com.aiyu.ridelink.ui
 
+import com.aiyu.ridelink.core.account.Track
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aiyu.ridelink.core.ClusterController
@@ -71,6 +72,7 @@ class MainViewModel @Inject constructor(
             ?: Bike(cluster.address, cluster.name, model = null)
         garage.add(bike)
         activate(bike)
+        Track.scooterPaired(ClusterModel.resolve(repo.current().model, detected.value), virtual = false)
     }
 
     /**

@@ -600,7 +600,6 @@
     <string name="settings_fuel_gauge_auto">Auto (%1$d)</string>
     <string name="analytics_empty_body">स्कुटारा नांजाबनाय समाव राइडफोरा गावनो रेकर्ड जायो: मोनफ्रोम 5 सेकेन्दआव अद’मिटारनिफ्राय जानथाइ, गोख्रैथि, माइलेज आरो थाव. नोंथाङा क्लाउड बेकआपखौ चालू खालामाब्ला बेफोर बे फनआवनो थायो. बे स्क्रिनखौ सिगांनो नायनो देम’ राइडफोर लड खालाम; बेफोर लेबेल खालामनाय दं आरो मोनसे टेपआवनो बोखांनो हायो.</string>
     <string name="settings_record_rides_hint">नांजायनाय समाव मोनफ्रोम 5 सेकेन्दआव जानथाइ, गोख्रैथि, माइलेज आरो थाव. बे फनआव लाखिनाय जायो, आरो चालू दंब्ला नोंथांनि क्लाउड बेकआपआव.</string>
-    <string name="about_privacy_desc">जेबो TVS एकाउन्त एबा सार्भार गैया. प्राइभेट बेकआपनि थाखाय नोंथाङा Google जों साइन इन खालामाब्ला नोंथांनि दाताया बे फनआवनो थायो. मुं गैयालासै एप बाहायनाय हिसाब (Firebase Analytics), जेबो राइड दाता गैया.</string>
     <string name="welcome_title">नोंथांनि राइडफोरखौ रैखाथियै लाखि</string>
     <string name="welcome_body">नोंथांनि राइड, थाव लग आरो सार्भिस जारिमिनखौ बेकआप खालामनो आरो गोदान फनआव लाबोनो Google जों साइन इन खालाम.</string>
     <string name="welcome_point_backup">राइड आरो केयार लगखौ बेकआप खालाम</string>
@@ -712,7 +711,6 @@
     <string name="repair_title">%1$s खौ फिन पेयार खालाम</string>
     <string name="repair_hint">स्कुटारखौ चालू खालाम आरो गाहायाव बेखौ सायख’. बेनि राइड, थाव लग आरो सार्भिस रेकर्डफोरा बेयाव थांगोन, जुदि बेनि Bluetooth थंआ सोलायदोंब्लाबो.</string>
     <string name="settings_usage_stats">बाहायनाय हिसाब</string>
-    <string name="settings_usage_stats_hint">मुं गैयालासै एप बाहायनाय (Firebase Analytics) दैथायहर. जेबो राइड दाता, मुं एबा अनजिमा गैया.</string>
     <string name="account_close">बन्द’ खालाम</string>
     <string name="account_manage_backup">बेकआप सामलाय</string>
     <string name="account_delete_cloud">क्लाउड दाता हुखुमोर</string>

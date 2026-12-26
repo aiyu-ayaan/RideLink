@@ -341,7 +341,6 @@
     <string name="about_version">संस्करण %1$s (%2$d)</string>
     <string name="about_updates_desc">नयाँ रिलिज जाँच गर्नुहोस्</string>
     <string name="about_privacy">गोपनीयता</string>
-    <string name="about_privacy_desc">कुनै TVS खाता वा सर्भर छैन। निजी ब्याकअपको लागि तपाईंले Google बाट साइन इन नगरेसम्म तपाईंको डेटा यही फोनमा रहन्छ। अनाम प्रयोग तथ्याङ्क (Firebase Analytics), कुनै राइड डेटा छैन।</string>
     <string name="about_disclaimer">आधिकारिक एप होइन</string>
     <string name="about_disclaimer_desc">RideLink एक व्यक्तिगत परियोजना हो र यो TVS Motor Company सँग सम्बद्ध वा अनुमोदित छैन।</string>
     <string name="about_developer">विकासकर्ता</string>
@@ -714,7 +713,6 @@
     <string name="repair_title">%1$s पुनः पेयर गर्नुहोस्</string>
     <string name="repair_hint">स्कुटर अन गर्नुहोस् र तल छान्नुहोस्। यसका राइडहरू, इन्धन लग र सर्भिस अभिलेखहरू यसमा सर्छन्, यसको ब्लुटुथ ठेगाना परिवर्तन भएको बेलामा पनि।</string>
     <string name="settings_usage_stats">प्रयोग तथ्याङ्क</string>
-    <string name="settings_usage_stats_hint">अनाम एप प्रयोग (Firebase Analytics) पठाउनुहोस्। कुनै राइड डेटा, नाम वा नम्बरहरू छैनन्।</string>
     <string name="account_close">बन्द गर्नुहोस्</string>
     <string name="account_manage_backup">ब्याकअप व्यवस्थापन गर्नुहोस्</string>
     <string name="account_delete_cloud">क्लाउड डेटा मेटाउनुहोस्</string>

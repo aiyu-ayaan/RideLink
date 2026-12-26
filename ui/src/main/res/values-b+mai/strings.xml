@@ -321,7 +321,6 @@
     <string name="about_version">संस्करण %1$s (%2$d)</string>
     <string name="about_updates_desc">नव रिलीज़ जाँचू</string>
     <string name="about_privacy">गोपनीयता</string>
-    <string name="about_privacy_desc">कोनो TVS खाता वा सर्वर नहि। निजी बैकअप लेल Google सँ साइन इन करबा धरि अहाँक डेटा एहि फोन पर रहैत अछि। गुमनाम उपयोग आँकड़ा (Firebase Analytics), कोनो राइड डेटा नहि।</string>
     <string name="about_disclaimer">आधिकारिक ऐप नहि अछि</string>
     <string name="about_disclaimer_desc">RideLink एकटा व्यक्तिगत परियोजना अछि आ TVS Motor Company सँ संबद्ध वा अनुमोदित नहि अछि।</string>
     <string name="about_developer">विकासकर्ता</string>
@@ -644,7 +643,6 @@
     <string name="repair_title">%1$s फेर सँ पेयर करू</string>
     <string name="repair_hint">स्कूटर ऑन करू आ नीचाँ चुनू। एकर राइड, ईंधन लॉग आ सर्विस रिकॉर्ड ओहि पर जाएत, जँ एकर ब्लूटूथ पता बदलि गेल होए तइयो।</string>
     <string name="settings_usage_stats">उपयोग आँकड़ा</string>
-    <string name="settings_usage_stats_hint">गुमनाम ऐप उपयोग (Firebase Analytics) पठाउ। कोनो राइड डेटा, नाम वा नंबर नहि।</string>
     <string name="account_close">बंद करू</string>
     <string name="account_manage_backup">बैकअप प्रबंधन करू</string>
     <string name="account_delete_cloud">क्लाउड डेटा मेटाउ</string>

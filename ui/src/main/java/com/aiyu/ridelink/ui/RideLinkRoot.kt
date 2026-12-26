@@ -1,5 +1,6 @@
 package com.aiyu.ridelink.ui
 
+import com.aiyu.ridelink.core.account.Track
 import com.aiyu.ridelink.ui.theme.Dimens
 import com.aiyu.ridelink.ui.nav.FloatingNavBarSpec
 import androidx.compose.foundation.layout.asPaddingValues
@@ -174,6 +175,10 @@ private fun RideLinkApp(onConnect: () -> Unit, onDisconnect: () -> Unit, openPag
 
     // Back on Analytics or Settings goes to the Ride tab first; only Ride (the home tab) leaves the app.
     BackHandler(enabled = stack.isEmpty() && tab != 0) { tab = 0 }
+
+    // One name per page shown; ride ids and other arguments stay on the phone.
+    val screen = stack.lastOrNull()?.let { if (it.startsWith(RIDE)) "RideDetail" else it } ?: listOf("Ride", "Analytics", "Settings")[tab]
+    LaunchedEffect(screen) { Track.screen(screen) }
 
     AutoConnect(vm, onConnect)
     LaunchedEffect(Unit) { updates.checkQuietly() }

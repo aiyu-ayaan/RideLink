@@ -600,7 +600,6 @@
     <string name="settings_fuel_gauge_auto">ਆਟੋ (%1$d)</string>
     <string name="analytics_empty_body">ਸਕੂਟਰ ਕਨੈਕਟ ਹੋਣ ਦੌਰਾਨ ਰਾਈਡਾਂ ਆਪਣੇ ਆਪ ਰਿਕਾਰਡ ਹੁੰਦੀਆਂ ਹਨ: ਓਡੋਮੀਟਰ ਤੋਂ ਦੂਰੀ, ਰਫ਼ਤਾਰ, ਮਾਈਲੇਜ ਅਤੇ ਬਾਲਣ ਹਰ 5 ਸਕਿੰਟ ਵਿੱਚ। ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਕਲਾਊਡ ਬੈਕਅੱਪ ਚਾਲੂ ਨਹੀਂ ਕਰਦੇ, ਇਹ ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਰਹਿੰਦੀਆਂ ਹਨ। ਇਸ ਸਕ੍ਰੀਨ ਦੀ ਝਲਕ ਦੇਖਣ ਲਈ ਨਮੂਨਾ ਰਾਈਡਾਂ ਲੋਡ ਕਰੋ; ਇਹਨਾਂ ਉੱਤੇ ਲੇਬਲ ਲੱਗਿਆ ਹੈ ਅਤੇ ਇੱਕ ਟੈਪ ਨਾਲ ਹਟਾਈਆਂ ਜਾ ਸਕਦੀਆਂ ਹਨ।</string>
     <string name="settings_record_rides_hint">ਕਨੈਕਟ ਹੋਣ ਦੌਰਾਨ ਹਰ 5 ਸਕਿੰਟ ਵਿੱਚ ਦੂਰੀ, ਰਫ਼ਤਾਰ, ਮਾਈਲੇਜ ਅਤੇ ਬਾਲਣ। ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ, ਅਤੇ ਜੇ ਚਾਲੂ ਹੋਵੇ ਤਾਂ ਤੁਹਾਡੇ ਕਲਾਊਡ ਬੈਕਅੱਪ ਵਿੱਚ ਵੀ।</string>
-    <string name="about_privacy_desc">ਕੋਈ TVS ਖਾਤਾ ਜਾਂ ਸਰਵਰ ਨਹੀਂ। ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਨਿੱਜੀ ਬੈਕਅੱਪ ਲਈ Google ਨਾਲ ਸਾਈਨ ਇਨ ਨਹੀਂ ਕਰਦੇ, ਤੁਹਾਡਾ ਡੇਟਾ ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਰਹਿੰਦਾ ਹੈ। ਗੁਮਨਾਮ ਵਰਤੋਂ ਅੰਕੜੇ (Firebase Analytics), ਕੋਈ ਰਾਈਡ ਡੇਟਾ ਨਹੀਂ।</string>
     <string name="welcome_title">ਆਪਣੀਆਂ ਰਾਈਡਾਂ ਸੁਰੱਖਿਅਤ ਰੱਖੋ</string>
     <string name="welcome_body">ਆਪਣੀਆਂ ਰਾਈਡਾਂ, ਬਾਲਣ ਲੌਗ ਅਤੇ ਸਰਵਿਸ ਇਤਿਹਾਸ ਦਾ ਬੈਕਅੱਪ ਲੈਣ ਲਈ Google ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ, ਅਤੇ ਇਹਨਾਂ ਨੂੰ ਨਵੇਂ ਫ਼ੋਨ ਉੱਤੇ ਲਿਆਓ।</string>
     <string name="welcome_point_backup">ਰਾਈਡਾਂ ਅਤੇ ਕੇਅਰ ਲੌਗ ਦਾ ਬੈਕਅੱਪ ਲਓ</string>
@@ -712,7 +711,6 @@
     <string name="repair_title">%1$s ਨੂੰ ਦੁਬਾਰਾ ਪੇਅਰ ਕਰੋ</string>
     <string name="repair_hint">ਸਕੂਟਰ ਚਾਲੂ ਕਰੋ ਅਤੇ ਹੇਠਾਂ ਇਸਨੂੰ ਚੁਣੋ। ਇਸਦੀਆਂ ਰਾਈਡਾਂ, ਬਾਲਣ ਲੌਗ ਅਤੇ ਸਰਵਿਸ ਰਿਕਾਰਡ ਇਸ ਉੱਤੇ ਚਲੇ ਜਾਣਗੇ, ਭਾਵੇਂ ਇਸਦਾ ਬਲੂਟੁੱਥ ਪਤਾ ਬਦਲ ਗਿਆ ਹੋਵੇ।</string>
     <string name="settings_usage_stats">ਵਰਤੋਂ ਅੰਕੜੇ</string>
-    <string name="settings_usage_stats_hint">ਗੁਮਨਾਮ ਐਪ ਵਰਤੋਂ ਭੇਜੋ (Firebase Analytics)। ਕੋਈ ਰਾਈਡ ਡੇਟਾ, ਨਾਮ ਜਾਂ ਨੰਬਰ ਨਹੀਂ।</string>
     <string name="account_close">ਬੰਦ ਕਰੋ</string>
     <string name="account_manage_backup">ਬੈਕਅੱਪ ਪ੍ਰਬੰਧਨ ਕਰੋ</string>
     <string name="account_delete_cloud">ਕਲਾਊਡ ਡੇਟਾ ਮਿਟਾਓ</string>

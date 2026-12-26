@@ -108,7 +108,7 @@ fun AboutScreen(onBack: () -> Unit, onOpenUpdates: () -> Unit, onOpenAcknowledge
                 LinkRow(Icons.Rounded.SystemUpdate, stringResource(R.string.update_title), stringResource(R.string.about_updates_desc), onClick = onOpenUpdates)
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.about_privacy)) },
-                    supportingContent = { Text(stringResource(R.string.about_privacy_desc)) },
+                    supportingContent = { Text(stringResource(R.string.about_privacy_text)) },
                     leadingContent = { Icon(Icons.Rounded.Lock, contentDescription = null) },
                     colors = itemColors(),
                 )
@@ -190,6 +190,7 @@ private val libraries = listOf(
     Library("AndroidX Activity Compose", "https://developer.android.com/jetpack/androidx/releases/activity", APACHE),
     Library("AndroidX DataStore", "https://developer.android.com/jetpack/androidx/releases/datastore", APACHE),
     Library("Hilt (Dagger)", "https://github.com/google/dagger", APACHE),
+    Library("Dwell", "https://central.sonatype.com/artifact/io.github.aiyu-ayaan/dwell", "MIT"),
     Library("Open-Meteo weather and air quality data", "https://open-meteo.com", "CC BY 4.0"),
 )
 

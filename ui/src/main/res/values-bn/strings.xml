@@ -321,7 +321,6 @@
     <string name="about_version">সংস্করণ %1$s (%2$d)</string>
     <string name="about_updates_desc">নতুন রিলিজ পরীক্ষা করুন</string>
     <string name="about_privacy">গোপনীয়তা</string>
-    <string name="about_privacy_desc">কোনো TVS অ্যাকাউন্ট বা সার্ভার নেই। ব্যক্তিগত ব্যাকআপের জন্য Google দিয়ে সাইন ইন না করা পর্যন্ত আপনার ডেটা এই ফোনেই থাকে। বেনামী ব্যবহারের পরিসংখ্যান (Firebase Analytics), কোনো রাইড ডেটা নয়।</string>
     <string name="about_disclaimer">অফিশিয়াল অ্যাপ নয়</string>
     <string name="about_disclaimer_desc">RideLink একটি ব্যক্তিগত প্রকল্প এবং TVS Motor Company-র সাথে যুক্ত বা অনুমোদিত নয়।</string>
     <string name="about_developer">ডেভেলপার</string>
@@ -644,7 +643,6 @@
     <string name="repair_title">%1$s পুনরায় পেয়ার করুন</string>
     <string name="repair_hint">স্কুটারটি অন করুন এবং নিচে থেকে বেছে নিন। এর রাইড, জ্বালানি লগ এবং সার্ভিস রেকর্ড এতে স্থানান্তরিত হবে, এমনকি এর ব্লুটুথ ঠিকানা পরিবর্তন হলেও।</string>
     <string name="settings_usage_stats">ব্যবহারের পরিসংখ্যান</string>
-    <string name="settings_usage_stats_hint">বেনামী অ্যাপ ব্যবহার (Firebase Analytics) পাঠান। কোনো রাইড ডেটা, নাম বা নম্বর নয়।</string>
     <string name="account_close">বন্ধ করুন</string>
     <string name="account_manage_backup">ব্যাকআপ পরিচালনা করুন</string>
     <string name="account_delete_cloud">ক্লাউড ডেটা মুছুন</string>

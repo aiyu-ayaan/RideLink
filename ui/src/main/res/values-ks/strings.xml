@@ -600,7 +600,6 @@
     <string name="settings_fuel_gauge_auto">آٹو (%1$d)</string>
     <string name="analytics_empty_body">سکوٗٹر کنیکٹ آسنہٕ دوران چھِ سوارِ پانَے رِکارڈ گژھان: اوڈومیٖٹر پؠٹھٕ دوٗری، رفتار، مائلیج تہٕ تیٖل ہر 5 سیکنڈن منٛز۔ یوتام تُہؠ کلاؤڈ بیک اپ آن نہٕ کٔرِو، یِم چھِ یَتھ فونَس پؠٹھ روزان۔ یَتھ سکرینُک پٔریوِو وُچھنہٕ خٲطرٕ ڈیمو سوارِ لوڈ کٔرِو؛ تِمن پؠٹھ چھُ لیبل لَگِتھ تہٕ اَکہِ ٹیپ سۭتؠ ہیٚکو ہَٹٲوِتھ۔</string>
     <string name="settings_record_rides_hint">کنیکٹ آسنہٕ دوران ہر 5 سیکنڈن منٛز دوٗری، رفتار، مائلیج تہٕ تیٖل۔ یَتھ فونَس پؠٹھ تھاونہٕ یِوان، تہٕ اگر آن آسہِ تہٕ تُہٕنٛدِس کلاؤڈ بیک اپَس منٛز تہِ۔</string>
-    <string name="about_privacy_desc">کانٛہہ TVS اکاؤنٹ یا سَروَر چھُنہٕ۔ یوتام تُہؠ نِجی بیک اپ خٲطرٕ Google سۭتؠ سائن اِن نہٕ کٔرِو، تُہُنٛد ڈیٹا چھُ یَتھ فونَس پؠٹھ روزان۔ بے ناو اِستعمال شُمارِیات (Firebase Analytics)، کانٛہہ سواری ڈیٹا نہٕ۔</string>
     <string name="welcome_title">پَننہِ سوارِ مَحفوٗظ تھٲوِو</string>
     <string name="welcome_body">پَننؠن سوارِیَن، تیٖل لاگ تہٕ سٔروِس توٲریخُک بیک اپ کرنہٕ خٲطرٕ Google سۭتؠ سائن اِن کٔرِو، تہٕ یِم نٔوِس فونَس پؠٹھ اَنِو۔</string>
     <string name="welcome_point_backup">سوارِیَن تہٕ کیئر لاگُک بیک اپ کٔرِو</string>
@@ -712,7 +711,6 @@
     <string name="repair_title">%1$s دُبارٕ پیئر کٔرِو</string>
     <string name="repair_hint">سکوٗٹر آن کٔرِو تہٕ بۄنہٕ کَنہِ یہِ ژٲرِو۔ اَمہِ چہِ سوارِ، تیٖل لاگ تہٕ سٔروِس رِکارڈ یِین اَتھ پؠٹھ، حالانٛکہِ اَمہِ ہُنٛد بُلوٗٹوٗتھ پَتہٕ تَبدیٖل گوٚومُت آسہِ۔</string>
     <string name="settings_usage_stats">اِستعمال شُمارِیات</string>
-    <string name="settings_usage_stats_hint">بے ناو ایپ اِستعمال سوزِو (Firebase Analytics)۔ کانٛہہ سواری ڈیٹا، ناو یا نَمبر نہٕ۔</string>
     <string name="account_close">بند کٔرِو</string>
     <string name="account_manage_backup">بیک اپ اِنتظام کٔرِو</string>
     <string name="account_delete_cloud">کلاؤڈ ڈیٹا ڈِلیٖٹ کٔرِو</string>

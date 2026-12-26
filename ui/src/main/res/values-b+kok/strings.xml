@@ -341,7 +341,6 @@
     <string name="about_version">आवृत्ती %1$s (%2$d)</string>
     <string name="about_updates_desc">नवे आवृत्ती खातीर तपासात</string>
     <string name="about_privacy">गोपनीयता</string>
-    <string name="about_privacy_desc">कोणतेंच TVS खातें वा सर्व्हर ना. खाजगी बॅकअपा खातीर तुमी Google कडल्यान सायन इन करी मेरेन तुमचो डेटा ह्याच फोनार उरता. निनावी वापर आंकडेवारी (Firebase Analytics), कोणतोच रायड डेटा ना.</string>
     <string name="about_disclaimer">अधिकृत अ‍ॅप न्हय</string>
     <string name="about_disclaimer_desc">RideLink हो एक वैयक्तिक प्रकल्प आसा आनी तो TVS Motor Company कडेन संलग्न वा तांच्या कडल्यान मान्यता प्राप्त ना.</string>
     <string name="about_developer">विकासक</string>
@@ -714,7 +713,6 @@
     <string name="repair_title">%1$s परतून पेअर करात</string>
     <string name="repair_hint">स्कुटर चालू करात आनी सकयल निवडात. ताच्यो रायडी, इंधन लॉग आनी सर्व्हिस नोंदी ताचेर वतल्यो, ताचो ब्लूटूथ पत्तो बदललो जाल्यार लेगीत.</string>
     <string name="settings_usage_stats">वापर आंकडेवारी</string>
-    <string name="settings_usage_stats_hint">निनावी ॲप वापर (Firebase Analytics) धाडात. कोणतोच रायड डेटा, नांवां वा नंबर नात.</string>
     <string name="account_close">बंद करात</string>
     <string name="account_manage_backup">बॅकअप व्यवस्थापन करात</string>
     <string name="account_delete_cloud">क्लाउड डेटा डिलीट करात</string>

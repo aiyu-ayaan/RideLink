@@ -600,7 +600,6 @@
     <string name="settings_fuel_gauge_auto">آٽو (%1$d)</string>
     <string name="analytics_empty_body">اسڪوٽر ڪنيڪٽ هجڻ دوران سواريون پاڻمرادو رڪارڊ ٿين ٿيون: اوڊوميٽر مان مفاصلو، رفتار، مائليج ۽ ٻارڻ هر 5 سيڪنڊن ۾. جيستائين توهان ڪلائوڊ بيڪ اپ آن نه ڪريو، اهي هن فون تي رهن ٿيون. هن اسڪرين جو پيش منظر ڏسڻ لاءِ نموني جون سواريون لوڊ ڪريو؛ انهن تي ليبل لڳل آهي ۽ هڪ ٽيپ ۾ هٽائي سگهجن ٿيون.</string>
     <string name="settings_record_rides_hint">ڪنيڪٽ هجڻ دوران هر 5 سيڪنڊن ۾ مفاصلو، رفتار، مائليج ۽ ٻارڻ. هن فون تي رکيل آهي، ۽ جيڪڏهن آن هجي ته توهان جي ڪلائوڊ بيڪ اپ ۾ پڻ.</string>
-    <string name="about_privacy_desc">ڪو به TVS اڪائونٽ يا سرور ناهي. جيستائين توهان نجي بيڪ اپ لاءِ Google سان سائن ان نه ڪريو، توهان جو ڊيٽا هن فون تي رهي ٿو. گمنام استعمال جا انگ اکر (Firebase Analytics)، ڪو به سواري ڊيٽا ناهي.</string>
     <string name="welcome_title">پنهنجون سواريون محفوظ رکو</string>
     <string name="welcome_body">پنهنجين سوارين، ٻارڻ لاگ ۽ سروس تاريخ جو بيڪ اپ وٺڻ لاءِ Google سان سائن ان ڪريو، ۽ انهن کي نئين فون تي آڻيو.</string>
     <string name="welcome_point_backup">سوارين ۽ ڪيئر لاگ جو بيڪ اپ وٺو</string>
@@ -712,7 +711,6 @@
     <string name="repair_title">%1$s کي ٻيهر پيئر ڪريو</string>
     <string name="repair_hint">اسڪوٽر آن ڪريو ۽ هيٺ ان کي چونڊيو. ان جون سواريون، ٻارڻ لاگ ۽ سروس رڪارڊ ان ڏانهن منتقل ٿيندا، جيتوڻيڪ ان جو بلوٽوٿ پتو تبديل ٿي ويو هجي.</string>
     <string name="settings_usage_stats">استعمال جا انگ اکر</string>
-    <string name="settings_usage_stats_hint">گمنام ايپ استعمال موڪليو (Firebase Analytics). ڪو به سواري ڊيٽا، نالا يا نمبر نه.</string>
     <string name="account_close">بند ڪريو</string>
     <string name="account_manage_backup">بيڪ اپ منظم ڪريو</string>
     <string name="account_delete_cloud">ڪلائوڊ ڊيٽا ڊليٽ ڪريو</string>

@@ -600,7 +600,6 @@
     <string name="settings_fuel_gauge_auto">آٹو (%1$d)</string>
     <string name="analytics_empty_body">اسکوٹر کنیکٹ ہونے کے دوران سواریاں خود بخود ریکارڈ ہوتی ہیں: اوڈومیٹر سے فاصلہ، رفتار، مائلیج اور ایندھن ہر 5 سیکنڈ میں۔ جب تک آپ کلاؤڈ بیک اپ آن نہ کریں، یہ اس فون پر رہتی ہیں۔ اس اسکرین کا پیش نظارہ دیکھنے کے لیے نمونہ سواریاں لوڈ کریں؛ ان پر لیبل لگا ہے اور ایک ٹیپ میں ہٹائی جا سکتی ہیں۔</string>
     <string name="settings_record_rides_hint">کنیکٹ ہونے کے دوران ہر 5 سیکنڈ میں فاصلہ، رفتار، مائلیج اور ایندھن۔ اس فون پر رکھا جاتا ہے، اور اگر آن ہو تو آپ کے کلاؤڈ بیک اپ میں بھی۔</string>
-    <string name="about_privacy_desc">کوئی TVS اکاؤنٹ یا سرور نہیں۔ جب تک آپ نجی بیک اپ کے لیے Google سے سائن ان نہ کریں، آپ کا ڈیٹا اس فون پر رہتا ہے۔ گمنام استعمال کے اعداد و شمار (Firebase Analytics)، کوئی سواری ڈیٹا نہیں۔</string>
     <string name="welcome_title">اپنی سواریاں محفوظ رکھیں</string>
     <string name="welcome_body">اپنی سواریوں، ایندھن لاگ اور سروس کی تاریخ کا بیک اپ لینے کے لیے Google سے سائن ان کریں، اور انہیں نئے فون پر لائیں۔</string>
     <string name="welcome_point_backup">سواریوں اور کیئر لاگ کا بیک اپ لیں</string>
@@ -712,7 +711,6 @@
     <string name="repair_title">%1$s کو دوبارہ پیئر کریں</string>
     <string name="repair_hint">اسکوٹر آن کریں اور نیچے اسے منتخب کریں۔ اس کی سواریاں، ایندھن لاگ اور سروس ریکارڈز اس پر منتقل ہو جائیں گے، چاہے اس کا بلوٹوتھ پتہ تبدیل ہو گیا ہو۔</string>
     <string name="settings_usage_stats">استعمال کے اعداد و شمار</string>
-    <string name="settings_usage_stats_hint">گمنام ایپ استعمال بھیجیں (Firebase Analytics)۔ کوئی سواری ڈیٹا، نام یا نمبر نہیں۔</string>
     <string name="account_close">بند کریں</string>
     <string name="account_manage_backup">بیک اپ منظم کریں</string>
     <string name="account_delete_cloud">کلاؤڈ ڈیٹا حذف کریں</string>
