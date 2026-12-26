@@ -1,5 +1,6 @@
 package com.aiyu.ridelink.core.backup
 
+import com.aiyu.ridelink.core.account.Track
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
@@ -226,7 +227,6 @@ class BackupRepository @Inject constructor(
         val uid = accounts.current()?.uid ?: return@withLock fail(BackupError.SIGNED_OUT)
         try {
             val outcome = withContext(Dispatchers.IO) { runSignedIn(uid, mode, byRider) }
-            android.util.Log.i("RideLink", "Backup $mode byRider=$byRider -> ${when (outcome) { BackupOutcome.Done -> "done"; is BackupOutcome.NeedsChoice -> "needs choice"; is BackupOutcome.Deleted -> "cloud deleted"; is BackupOutcome.Failed -> "failed" }}")
             when (outcome) {
                 is BackupOutcome.NeedsChoice -> {
                     update { it.copy(conflict = outcome.conflict, error = null) }
@@ -235,6 +235,13 @@ class BackupRepository @Inject constructor(
                 is BackupOutcome.Deleted -> update { BackupStatus(deleted = outcome.deleted) }
                 else -> Unit
             }
+            val result = when (outcome) {
+                BackupOutcome.Done -> "done"
+                is BackupOutcome.NeedsChoice -> "needs_choice"
+                is BackupOutcome.Deleted -> "cloud_deleted"
+                is BackupOutcome.Failed -> "failed"
+            }
+            android.util.Log.i("RideLink", "Backup $mode byRider=$byRider -> $result")
             outcome
         } catch (e: TimeoutCancellationException) {
             fail(BackupError.OFFLINE)
@@ -250,6 +257,14 @@ class BackupRepository @Inject constructor(
         } finally {
             _progress.value = null
         }
+    }.also { outcome ->
+        val result = when (outcome) {
+            BackupOutcome.Done -> "done"
+            is BackupOutcome.NeedsChoice -> "needs_choice"
+            is BackupOutcome.Deleted -> "cloud_deleted"
+            is BackupOutcome.Failed -> "failed"
+        }
+        Track.backupFinished(result, mode.name)
     }
 
     private suspend fun runSignedIn(uid: String, mode: BackupMode, byRider: Boolean): BackupOutcome {

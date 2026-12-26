@@ -1,5 +1,7 @@
 package com.aiyu.ridelink.core
 
+import com.aiyu.ridelink.core.protocol.VirtualDisplay
+import com.aiyu.ridelink.core.account.Track
 import com.aiyu.ridelink.core.care.CareMath
 import android.Manifest
 import android.annotation.SuppressLint
@@ -365,6 +367,7 @@ class ClusterController @Inject constructor(
     /** Called by the foreground service. Connects to the saved cluster and keeps the session alive. */
     fun start() {
         if (session?.isActive == true) return
+        connectTracked = false
         session = scope.launch {
             val s = settings.current()
             val address = s.deviceAddress ?: return@launch
@@ -401,8 +404,15 @@ class ClusterController @Inject constructor(
     private val _place = MutableStateFlow<String?>(null)
     val place: StateFlow<String?> = _place.asStateFlow()
 
+    /** One scooter_connected event a session, not one a reconnect. */
+    private var connectTracked = false
+
     private suspend fun onReady() {
         val s = settings.current()
+        if (!connectTracked) {
+            connectTracked = true
+            Track.scooterConnected(model(s), VirtualDisplay.isVirtual(s.deviceAddress), s, garage.bikes.value.size)
+        }
         if (s.riderName.isNotBlank()) send(ClusterProtocol.riderName(s.riderName))
         if (model(s).family == ClusterFamily.SMARTXONNECT) sendSmartXonnectSetup()
         sendDisplayText(s, force = true)
@@ -509,6 +519,10 @@ class ClusterController @Inject constructor(
     /** A Google Maps step. Ignored while Demo navigation runs, so the two routes do not mix on the display. */
     fun onNavigation(step: NavStep) {
         if (_demoNav.value || _arrowSweep.value) return
+        if (_nav.value == null && !step.stopped) scope.launch {
+            val s = settings.current()
+            if (s.forwardNavigation) Track.navigationStarted(model(s), VirtualDisplay.isVirtual(s.deviceAddress))
+        }
         postNav(step)
     }
 
@@ -768,7 +782,9 @@ class ClusterController @Inject constructor(
         if (_caller.value == null) ringStartedAt = System.currentTimeMillis()
         callJob?.cancel()
         callJob = scope.launch {
-            if (!settings.current().forwardCalls) return@launch
+            val s = settings.current()
+            if (!s.forwardCalls) return@launch
+            if (_caller.value == null && !_demo.value) Track.callShown(model(s), VirtualDisplay.isVirtual(s.deviceAddress))
             _caller.value = nameOrNumber
             callState = CallState.RINGING
             if (_nav.value == null) sendDisplayText(settings.current(), force = false)

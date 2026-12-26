@@ -1,5 +1,7 @@
 package com.aiyu.ridelink.core.analytics
 
+import com.aiyu.ridelink.core.protocol.VirtualDisplay
+import com.aiyu.ridelink.core.account.Track
 import com.aiyu.ridelink.core.ClusterController
 import com.aiyu.ridelink.core.ble.LinkState
 import com.aiyu.ridelink.core.protocol.DisplayTelemetry
@@ -130,6 +132,7 @@ class RideRecorder @Inject constructor(
         if (!RideMath.worthKeeping(summary)) return
         val demo = currentIsDemo
         val bike = currentBike
+        if (!demo) Track.rideRecorded(controller.currentModel(), VirtualDisplay.isVirtual(bike))
         // The place lookup can take a while (fresh fix + Geocoder); the tick loop must not wait for it.
         scope.launch {
             val to = if (demo) null else placeHere()

@@ -85,6 +85,7 @@ class AccountRepository @Inject constructor(@ApplicationContext private val cont
             }
             val token = GoogleIdTokenCredential.createFrom(credential.data).idToken
             auth.signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
+            Track.signedIn()
             SignInResult.Done
         } catch (e: GetCredentialCancellationException) {
             SignInResult.Cancelled
