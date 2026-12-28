@@ -1,0 +1,8 @@
+id = "com.aiyu.ridelink"
+name = "RideLink"
+tagline = "Your scooter display, without the account"
+category = "tools"
+website = "https://github.com/aiyu-ayaan/RideLink"
+
+[files]
+android = ["RideLink-*.apk"]
